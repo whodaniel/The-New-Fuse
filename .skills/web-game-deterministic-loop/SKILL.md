@@ -3,11 +3,11 @@ name: web-game-deterministic-loop
 category: games-graphics
 department: design
 description:
-  Build and iterate HTML/JS canvas web games with a deterministic test loop
+  'Build and iterate HTML/JS canvas web games with a deterministic test loop
   using the standard Playwright client. Use when a user asks to implement or fix
   gameplay, controls, collisions, UI states, or regressions in browser games and
   you must validate behavior with screenshots, render_game_to_text output, and
-  console-error checks after each change.
+  console-error checks after each change.'
 ---
 
 # Web Game Deterministic Loop

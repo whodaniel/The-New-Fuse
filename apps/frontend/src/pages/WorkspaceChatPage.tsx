@@ -108,7 +108,7 @@ const MessageItem = React.memo(
               ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white'
               : isAgent
                 ? 'bg-purple-500/20 border border-purple-500/30 text-white'
-                : 'bg-transparent/10 backdrop-blur-sm border border-white/10 text-white'
+                : 'bg-white/10 backdrop-blur-sm border border-white/10 text-white'
           }`}
         >
           {!isOwnMessage && (
@@ -429,7 +429,7 @@ const WorkspaceChat: React.FC = () => {
             </div>
             <button
               onClick={() => toast('Workspace Settings coming soon!', { icon: '⚙️' })}
-              className="p-2 text-gray-400 hover:text-white transition-colors rounded-md hover:bg-transparent/10"
+              className="p-2 text-gray-400 hover:text-white transition-colors rounded-md hover:bg-white/10"
             >
               <Settings className="w-4 h-4" />
             </button>
@@ -463,7 +463,7 @@ const WorkspaceChat: React.FC = () => {
                 <motion.div
                   key={member.id}
                   whileHover={{ x: 4 }}
-                  className="flex items-center gap-3 p-2 rounded-md hover:bg-transparent/5 transition-colors cursor-pointer"
+                  className="flex items-center gap-3 p-2 rounded-md hover:bg-white/5 transition-colors cursor-pointer"
                 >
                   <div className="relative">
                     <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
@@ -503,7 +503,7 @@ const WorkspaceChat: React.FC = () => {
                   className={`flex items-center gap-3 p-2 rounded-md cursor-pointer transition-all ${
                     selectedAgent === agent.id
                       ? 'bg-purple-500/20 border border-purple-500/30'
-                      : 'hover:bg-transparent/5'
+                      : 'hover:bg-white/5'
                   }`}
                 >
                   <div className="relative">
@@ -553,14 +553,14 @@ const WorkspaceChat: React.FC = () => {
             </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="p-2 text-gray-400 hover:text-white transition-colors rounded-md hover:bg-transparent/10">
+                <button className="p-2 text-gray-400 hover:text-white transition-colors rounded-md hover:bg-white/10">
                   <MoreVertical className="w-4 h-4" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="bg-slate-900 border-white/10 text-white">
                 <DropdownMenuItem
                   onClick={() => toast('Channel info', { icon: 'ℹ️' })}
-                  className="hover:bg-transparent/10 cursor-pointer"
+                  className="hover:bg-white/10 cursor-pointer"
                 >
                   <Info className="w-4 h-4 mr-2" />
                   Channel Info
@@ -570,14 +570,14 @@ const WorkspaceChat: React.FC = () => {
                     setMessages([]);
                     toast.success('Chat history cleared');
                   }}
-                  className="hover:bg-transparent/10 cursor-pointer text-red-400 focus:text-red-400"
+                  className="hover:bg-white/10 cursor-pointer text-red-400 focus:text-red-400"
                 >
                   <Trash2 className="w-4 h-4 mr-2" />
                   Clear History
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => toast.error('User blocked')}
-                  className="hover:bg-transparent/10 cursor-pointer text-red-400 focus:text-red-400"
+                  className="hover:bg-white/10 cursor-pointer text-red-400 focus:text-red-400"
                 >
                   <Ban className="w-4 h-4 mr-2" />
                   Block User
@@ -668,20 +668,20 @@ const WorkspaceChat: React.FC = () => {
                 onChange={(e) => setNewMessage(e.target.value)}
                 onKeyDown={handleKeyPress}
                 placeholder="Type a message..."
-                className="w-full p-4 pr-20 bg-transparent/5 border border-white/10 rounded-md text-white placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 resize-none"
+                className="w-full p-4 pr-20 bg-white/5 border border-white/10 rounded-md text-white placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 resize-none"
                 rows={1}
                 style={{ minHeight: '56px', maxHeight: '120px' }}
               />
               <div className="absolute right-3 bottom-3 flex items-center gap-1">
                 <button
                   onClick={handleFileUpload}
-                  className="p-2 text-gray-400 hover:text-white transition-colors rounded-md hover:bg-transparent/10"
+                  className="p-2 text-gray-400 hover:text-white transition-colors rounded-md hover:bg-white/10"
                 >
                   <Paperclip className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => toast('Emoji picker coming soon!', { icon: '😃' })}
-                  className="p-2 text-gray-400 hover:text-white transition-colors rounded-md hover:bg-transparent/10"
+                  className="p-2 text-gray-400 hover:text-white transition-colors rounded-md hover:bg-white/10"
                 >
                   <Smile className="w-4 h-4" />
                 </button>

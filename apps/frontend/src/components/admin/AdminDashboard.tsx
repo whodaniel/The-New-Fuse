@@ -115,52 +115,53 @@ export const AdminDashboard: React.FC = () => {
   };
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold mb-6">Admin Dashboard</h1>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold text-white mb-6">Admin Dashboard</h1>
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div className="p-4 shadow-none-md border border-gray-200 rounded-md">
-          <div className="text-sm text-muted-foreground">Total Users</div>
-          <div className="flex items-center">
-            <FiUsers className="mr-2 text-blue-500" />
-            <div className="text-2xl font-bold">{stats.totalUsers}</div>
+        <div className="p-4 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md">
+          <div className="text-sm text-slate-400">Total Users</div>
+          <div className="flex items-center mt-1">
+            <FiUsers className="mr-2 text-blue-400" />
+            <div className="text-2xl font-bold text-white">{stats.totalUsers}</div>
           </div>
-          <div className="text-sm text-muted-foreground">
-            <span className="text-green-500">↑</span>
+          <div className="text-sm text-slate-400 mt-1">
+            <span className="text-emerald-400">↑</span>
             {stats.userGrowth}% since last month
           </div>
         </div>
 
-        <div className="p-4 shadow-none-md border border-gray-200 rounded-md">
-          <div className="text-sm text-muted-foreground">Active Users</div>
-          <div className="text-2xl font-bold">{stats.activeUsers}</div>
-          <div className="text-sm text-muted-foreground">
-            {Math.round((stats.activeUsers / stats.totalUsers) * 100)}% of total users
+        <div className="p-4 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md">
+          <div className="text-sm text-slate-400">Active Users</div>
+          <div className="text-2xl font-bold text-white mt-1">{stats.activeUsers}</div>
+          <div className="text-sm text-slate-400 mt-1">
+            {stats.totalUsers > 0 ? Math.round((stats.activeUsers / stats.totalUsers) * 100) : 0}%
+            of total users
           </div>
         </div>
 
-        <div className="p-4 shadow-none-md border border-gray-200 rounded-md">
-          <div className="text-sm text-muted-foreground">Total Agents</div>
-          <div className="flex items-center">
-            <FiMessageSquare className="mr-2 text-green-500" />
-            <div className="text-2xl font-bold">{stats.totalAgents}</div>
+        <div className="p-4 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md">
+          <div className="text-sm text-slate-400">Total Agents</div>
+          <div className="flex items-center mt-1">
+            <FiMessageSquare className="mr-2 text-emerald-400" />
+            <div className="text-2xl font-bold text-white">{stats.totalAgents}</div>
           </div>
-          <div className="text-sm text-muted-foreground">
-            <span className="text-green-500">↑</span>
+          <div className="text-sm text-slate-400 mt-1">
+            <span className="text-emerald-400">↑</span>
             {stats.agentGrowth}% since last month
           </div>
         </div>
 
-        <div className="p-4 shadow-none-md border border-gray-200 rounded-md">
-          <div className="text-sm text-muted-foreground">System Health</div>
-          <div className="flex items-center">
-            <FiServer className="mr-2 text-purple-500" />
-            <div className="text-2xl font-bold">{stats.systemHealth}%</div>
+        <div className="p-4 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md">
+          <div className="text-sm text-slate-400">System Health</div>
+          <div className="flex items-center mt-1">
+            <FiServer className="mr-2 text-purple-400" />
+            <div className="text-2xl font-bold text-white">{stats.systemHealth}%</div>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700 mt-2">
+          <div className="w-full bg-white/10 rounded-full h-2.5 mt-2">
             <div
-              className="bg-green-600 h-2.5 rounded-full"
+              className="bg-emerald-500 h-2.5 rounded-full"
               style={{ width: `${stats.systemHealth}%` }}
             ></div>
           </div>
@@ -169,25 +170,25 @@ export const AdminDashboard: React.FC = () => {
 
       {/* Recent Activity and Alerts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-transparent rounded-md shadow-none-md">
-          <div className="p-4 border-b">
-            <h2 className="text-lg font-semibold">Recent Activity</h2>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md">
+          <div className="p-4 border-b border-white/10">
+            <h2 className="text-lg font-semibold text-white">Recent Activity</h2>
           </div>
           <div className="p-4">
-            <div className="divide-y divide-border/50">
+            <div className="divide-y divide-white/10">
               {recentActivities.map((activity) => (
                 <div key={activity.id} className="py-2">
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-2">
                     <div className="flex">
                       <FiActivity
-                        className={`mr-3 ${activity.type === 'user' ? 'text-blue-500' : activity.type === 'agent' ? 'text-green-500' : 'text-muted-foreground'}`}
+                        className={`mr-3 mt-1 shrink-0 ${activity.type === 'user' ? 'text-blue-400' : activity.type === 'agent' ? 'text-emerald-400' : 'text-slate-400'}`}
                       />
                       <div>
-                        <div className="font-semibold">{activity.user}</div>
-                        <div className="text-sm text-muted-foreground">{activity.action}</div>
+                        <div className="font-semibold text-white">{activity.user}</div>
+                        <div className="text-sm text-slate-400">{activity.action}</div>
                       </div>
                     </div>
-                    <div className="text-sm text-muted-foreground">
+                    <div className="text-sm text-slate-400 shrink-0">
                       {formatTime(activity.timestamp)}
                     </div>
                   </div>
@@ -197,18 +198,24 @@ export const AdminDashboard: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-transparent rounded-md shadow-none-md">
-          <div className="p-4 border-b">
-            <h2 className="text-lg font-semibold">System Alerts</h2>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md">
+          <div className="p-4 border-b border-white/10">
+            <h2 className="text-lg font-semibold text-white">System Alerts</h2>
           </div>
           <div className="p-4">
             <div className="space-y-4">
               {alerts.map((alert) => (
                 <div
                   key={alert.id}
-                  className={`p-4 rounded-md flex items-start ${alert.level === 'info' ? 'bg-blue-100 text-blue-800' : alert.level === 'warning' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}
+                  className={`p-4 rounded-md border flex items-start ${
+                    alert.level === 'info'
+                      ? 'bg-blue-500/10 border-blue-500/20 text-blue-200'
+                      : alert.level === 'warning'
+                        ? 'bg-amber-500/10 border-amber-500/20 text-amber-200'
+                        : 'bg-red-500/10 border-red-500/20 text-red-200'
+                  }`}
                 >
-                  <FiAlertCircle className="mr-3 mt-1" />
+                  <FiAlertCircle className="mr-3 mt-1 shrink-0" />
                   <div>
                     <div className="font-semibold">
                       {alert.level.charAt(0).toUpperCase() + alert.level.slice(1)}

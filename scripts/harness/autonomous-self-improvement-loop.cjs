@@ -35,11 +35,13 @@ const checkoutLedger = require('./checkout-ledger.cjs');
 
 function parseArgs(argv) {
   const out = {
+    help: argv.includes('--help') || argv.includes('-h'),
+    dryRun: argv.includes('--dry-run'),
     cmd: argv[0] && !argv[0].startsWith('-') ? argv[0] : 'cycle',
     agent: process.env.TNF_AGENT_ID || 'tnf-cli-agent',
-    repair: !argv.includes('--no-repair'),
+    repair: !argv.includes('--no-repair') && !argv.includes('--dry-run'),
     runAgent: argv.includes('--run-agent'),
-    retainMemory: !argv.includes('--no-memory'),
+    retainMemory: !argv.includes('--no-memory') && !argv.includes('--dry-run'),
     json: argv.includes('--json'),
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -304,6 +306,22 @@ function runAutonomousCycle(opts = {}) {
 
 function main() {
   const opts = parseArgs(process.argv.slice(2));
+  if (opts.help) {
+    console.log(
+      [
+        'Usage: node scripts/harness/autonomous-self-improvement-loop.cjs [cycle|workcycle-doctor] [options]',
+        '',
+        'Options:',
+        '  --agent <id>   Agent identity for D23/D27 authority check (default: TNF_AGENT_ID or tnf-cli-agent)',
+        '  --dry-run      Inspect & triage without mutating injection surfaces, scouts, or memory',
+        '  --no-repair    Skip provision-injection-surfaces and staff-scout-missions actions',
+        '  --no-memory    Skip memory-layer retain step',
+        '  --json         Emit JSON output (default)',
+        '  -h, --help     Print this usage message and exit 0',
+      ].join('\n')
+    );
+    return;
+  }
   const result =
     opts.cmd === 'workcycle-doctor' ? runWorkcycleDoctor(opts) : runAutonomousCycle(opts);
   console.log(JSON.stringify(result, null, 2));

@@ -25,6 +25,7 @@ const AgentHub: React.FC = () => {
     loading,
     error,
     apiOffline,
+    apiAuthRequired,
     fetchAgents,
     startAgent,
     stopAgent,
@@ -85,9 +86,37 @@ const AgentHub: React.FC = () => {
     }
   };
 
+  const handleRediscover = async () => {
+    setStackBusy('Rediscovering local endpoints…');
+    try {
+      await rediscover();
+      await fetchAgents({ force: true });
+      await refresh();
+    } catch (err) {
+      setStackBusy(err instanceof Error ? err.message : String(err));
+      return;
+    }
+    setStackBusy(null);
+  };
+
   const startLocalApi = async () => {
     if (!isTauriRuntime()) {
-      setStackBusy('Start the TNF API from a terminal: pnpm run dev:api');
+      setStackBusy('Checking REST API endpoints on port 3001…');
+      try {
+        await rediscover();
+        await fetchAgents({ force: true });
+        await refresh();
+        const store = useAgentStore.getState();
+        if (store.apiAuthRequired) {
+          setStackBusy('REST API reachable on port 3001 — sign in via Settings to authenticate.');
+        } else if (store.apiOffline) {
+          setStackBusy('Start the TNF API from a terminal: pnpm run dev:api');
+        } else {
+          setStackBusy(null);
+        }
+      } catch (err) {
+        setStackBusy(err instanceof Error ? err.message : String(err));
+      }
       return;
     }
     setStackBusy('Starting API…');
@@ -96,10 +125,11 @@ const AgentHub: React.FC = () => {
       setStackBusy(result?.message || 'API start requested');
       await new Promise((r) => setTimeout(r, 2500));
       await rediscover();
-      await fetchAgents();
+      await fetchAgents({ force: true });
       await refresh();
+      setStackBusy(null);
     } catch (err) {
-      setStackBusy(err instanceof Error ? err.message : String(err));
+      setStackBusy(err instanceof Error ? err.message : 'Failed to start local API');
     }
   };
 
@@ -129,7 +159,39 @@ const AgentHub: React.FC = () => {
         </>
       }
       banner={
-        apiOffline ? (
+        apiAuthRequired ? (
+          <div className="offline-banner">
+            <div>
+              REST API reachable — authentication required to load local agents. Federation agents (
+              {federatedAgents.length}) remain visible via relay
+              {synergy.relayUrl ? ` (${synergy.relayUrl})` : ''}.
+            </div>
+            <div className="offline-banner-actions">
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => void fetchAgents({ force: true })}
+              >
+                Re-check Auth
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => void handleRediscover()}
+              >
+                Rediscover endpoints
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => navigate('/settings')}
+              >
+                Open Settings
+              </button>
+            </div>
+            {stackBusy ? <div className="offline-banner-note">{stackBusy}</div> : null}
+          </div>
+        ) : apiOffline ? (
           <div className="offline-banner">
             <div>
               REST API offline — local agent CRUD unavailable. Federation agents (
@@ -143,7 +205,7 @@ const AgentHub: React.FC = () => {
               <button
                 type="button"
                 className="secondary-button"
-                onClick={() => void rediscover().then(() => fetchAgents())}
+                onClick={() => void handleRediscover()}
               >
                 Rediscover endpoints
               </button>
@@ -237,16 +299,20 @@ const AgentHub: React.FC = () => {
 
       {/* Local Agent Grid */}
       <h2 className="section-title">🏠 Local Agents (REST API)</h2>
-      {apiOffline && error && (
+      {(apiAuthRequired || apiOffline) && error && (
         <div className="offline-banner">
-          <strong>API offline:</strong> {error}
+          <strong>{apiAuthRequired ? 'Authentication required:' : 'API offline:'}</strong> {error}
         </div>
       )}
       {loading ? (
         <div className="loading-state">Loading agents...</div>
       ) : filteredAgents.length === 0 ? (
         <div className="empty-state">
-          {apiOffline ? 'No local agents — start the TNF REST API on port 3001.' : 'No agents yet.'}
+          {apiAuthRequired
+            ? 'REST API on port 3001 requires authentication — re-check auth or sign in via Settings.'
+            : apiOffline
+              ? 'No local agents — start the TNF REST API on port 3001.'
+              : 'No agents yet.'}
         </div>
       ) : (
         <div className="agent-grid">

@@ -59,7 +59,7 @@ const MessageItem = React.memo<{ msg: Message }>(({ msg }) => {
           className={`w-10 h-10 rounded-md shrink-0 flex items-center justify-center border ${
             msg.type === 'user'
               ? 'bg-blue-600 text-white border-blue-400'
-              : 'bg-transparent/5 text-blue-400 border-white/10'
+              : 'bg-white/5 text-blue-400 border-white/10'
           }`}
         >
           {msg.type === 'user' ? <Users className="w-5 h-5" /> : <Bot className="w-5 h-5" />}
@@ -81,7 +81,7 @@ const MessageItem = React.memo<{ msg: Message }>(({ msg }) => {
             className={`p-4 rounded-md text-sm leading-relaxed shadow-none ${
               msg.type === 'user'
                 ? 'bg-blue-600 text-white rounded-tr-none'
-                : 'bg-transparent/10 text-gray-200 border border-white/10 rounded-tl-none'
+                : 'bg-white/10 text-gray-200 border border-white/10 rounded-tl-none'
             }`}
           >
             {msg.text}
@@ -94,7 +94,7 @@ const MessageItem = React.memo<{ msg: Message }>(({ msg }) => {
 MessageItem.displayName = 'MessageItem';
 
 const AgentItem = React.memo<{ agent: ChatAgent }>(({ agent }) => (
-  <div className="flex items-center gap-3 p-3 rounded-md bg-transparent/5 border border-white/10 hover:border-blue-500/30 transition-all cursor-pointer group">
+  <div className="flex items-center gap-3 p-3 rounded-md bg-white/5 border border-white/10 hover:border-blue-500/30 transition-all cursor-pointer group">
     <div className="relative">
       <div className="w-10 h-10 rounded-md bg-gradient-to-br from-blue-600/20 to-indigo-600/20 flex items-center justify-center border border-white/10">
         <Bot className="w-5 h-5 text-blue-400 group-hover:scale-110 transition-transform" />
@@ -270,7 +270,7 @@ export const MultiAgentChat: React.FC = () => {
       {/* Main Area: Coordination Arena */}
       <div className="flex-1 flex flex-col min-w-0 gap-4">
         <GlassCard className="flex-1 flex flex-col overflow-hidden">
-          <div className="p-4 border-b border-white/10 flex justify-between items-center bg-transparent/5">
+          <div className="p-4 border-b border-white/10 flex justify-between items-center bg-white/5">
             <div className="flex items-center gap-3">
               <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <h2 className="font-bold text-white tracking-wide uppercase text-sm">
@@ -306,7 +306,7 @@ export const MultiAgentChat: React.FC = () => {
             className="flex-1 overflow-y-auto p-4 space-y-6 scrollbar-thin scrollbar-thumb-white/10"
           >
             {messages.length === 0 && !isTyping && (
-              <div className="text-sm text-muted-foreground border border-white/10 rounded-md p-4 bg-transparent/5">
+              <div className="text-sm text-muted-foreground border border-white/10 rounded-md p-4 bg-white/5">
                 No conversation yet. Send a command to the orchestration broker.
               </div>
             )}
@@ -317,7 +317,7 @@ export const MultiAgentChat: React.FC = () => {
 
             {isTyping && (
               <div className="flex justify-start animate-in fade-in duration-300">
-                <div className="bg-transparent/5 border border-white/10 px-4 py-2 rounded-full flex gap-1 items-center">
+                <div className="bg-white/5 border border-white/10 px-4 py-2 rounded-full flex gap-1 items-center">
                   <div className="w-1 h-1 bg-blue-400 rounded-full animate-bounce" />
                   <div className="w-1 h-1 bg-blue-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
                   <div className="w-1 h-1 bg-blue-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
@@ -376,7 +376,7 @@ const ParamSlider = React.memo<{ label: string; value: number }>(({ label, value
       <span>{label}</span>
       <span className="text-white">{value}</span>
     </div>
-    <div className="h-1 w-full bg-transparent/5 rounded-full overflow-hidden border border-white/10">
+    <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden border border-white/10">
       <div className="h-full bg-blue-600 rounded-full" style={{ width: `${value * 100}%` }} />
     </div>
   </div>

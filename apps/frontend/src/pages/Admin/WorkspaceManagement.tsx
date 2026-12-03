@@ -210,12 +210,12 @@ const WorkspaceManagement: React.FC = () => {
         {loading
           ? Array.from({ length: 6 }).map((_, i) => (
               <Card key={i} className="animate-pulse p-4">
-                <div className="h-4 bg-transparent/10 rounded mb-4"></div>
-                <div className="h-3 bg-transparent/10 rounded mb-2"></div>
-                <div className="h-3 bg-transparent/10 rounded mb-4"></div>
+                <div className="h-4 bg-white/10 rounded mb-4"></div>
+                <div className="h-3 bg-white/10 rounded mb-2"></div>
+                <div className="h-3 bg-white/10 rounded mb-4"></div>
                 <div className="flex justify-between">
-                  <div className="h-6 bg-transparent/10 rounded w-16"></div>
-                  <div className="h-6 bg-transparent/10 rounded w-12"></div>
+                  <div className="h-6 bg-white/10 rounded w-16"></div>
+                  <div className="h-6 bg-white/10 rounded w-12"></div>
                 </div>
               </Card>
             ))
@@ -266,9 +266,9 @@ const WorkspaceManagement: React.FC = () => {
                         {formatStorage(workspace.storage.used, workspace.storage.limit)}
                       </span>
                     </div>
-                    <div className="w-full bg-transparent/10 rounded-full h-2">
+                    <div className="w-full bg-white/10 rounded-full h-2">
                       <div
-                        className="bg-blue-500 h-2 rounded-full shadow-none-[0_0_10px_rgba(59,130,246,0.5)]"
+                        className="bg-blue-500 h-2 rounded-full shadow-[0_0_10px_rgba(59,130,246,0.5)]"
                         style={{
                           width: `${Math.min(getStoragePercentage(workspace.storage.used, workspace.storage.limit), 100)}%`,
                         }}
@@ -385,9 +385,9 @@ const WorkspaceManagement: React.FC = () => {
                             )}
                           </span>
                         </div>
-                        <div className="w-full bg-transparent/10 rounded-full h-2">
+                        <div className="w-full bg-white/10 rounded-full h-2">
                           <div
-                            className="bg-blue-500 h-2 rounded-full shadow-none-[0_0_10px_rgba(59,130,246,0.5)]"
+                            className="bg-blue-500 h-2 rounded-full shadow-[0_0_10px_rgba(59,130,246,0.5)]"
                             style={{
                               width: `${Math.min(getStoragePercentage(selectedWorkspace.storage.used, selectedWorkspace.storage.limit), 100)}%`,
                             }}

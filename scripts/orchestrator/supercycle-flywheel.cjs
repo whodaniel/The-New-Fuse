@@ -2,6 +2,8 @@
 const fs = require('fs');
 const { execFileSync } = require('child_process');
 const path = require('path');
+const fleetMode = require('../lib/tnf-fleet-mode.cjs');
+const resourceGuard = require('../lib/tnf-resource-guard.cjs');
 
 /**
  * TNF SUPER-CYCLE FLYWHEEL
@@ -135,14 +137,71 @@ function saveCycleReport(report) {
   fs.appendFileSync(HISTORY_LOG_PATH, `${JSON.stringify(report)}\n`);
 }
 
+function checkAdmission({ fleet = fleetMode, guard = resourceGuard } = {}) {
+  if (process.env.SUPERCYCLE_IGNORE_FLEET_GUARD === '1') {
+    return { admit: true, status: 'admitted', reason: 'override' };
+  }
+  const mode = fleet.readFleetMode();
+  if (mode.mode === 'paused') {
+    return {
+      admit: false,
+      status: 'deferred_fleet_paused',
+      reason: mode.reason || 'fleet-paused',
+      updatedBy: mode.updatedBy || null,
+    };
+  }
+  const snapshot = guard.systemSnapshot();
+  const overload = guard.isOverloaded(snapshot);
+  if (overload.overloaded) {
+    return {
+      admit: false,
+      status: 'deferred_host_overloaded',
+      reason: `load1=${Number(snapshot.load1 || 0).toFixed(2)} (max ${overload.thresholds.loadThreshold}), mem=${Number(snapshot.memPressurePercent || 0).toFixed(1)}% (max ${overload.thresholds.memPressureThreshold}%)`,
+      snapshot,
+    };
+  }
+  return { admit: true, status: 'admitted', reason: 'healthy', snapshot };
+}
+
 async function runCycle(cycleNumber) {
   console.log('\n🌀 [Flywheel] Starting Autonomous Super-Cycle...');
   console.log(`[Flywheel] cycle=${cycleNumber}`);
   const start = Date.now();
+
+  const admission = checkAdmission();
+  if (!admission.admit) {
+    const report = {
+      timestamp: new Date().toISOString(),
+      cycle: cycleNumber,
+      durationMs: Date.now() - start,
+      durationSeconds: 0,
+      continuous: CONFIG.continuous,
+      status: admission.status,
+      reason: admission.reason,
+      phaseResults: [],
+    };
+    saveCycleReport(report);
+    console.log(`⏸️ [Flywheel] Cycle deferred (${admission.status}: ${admission.reason})`);
+    return { ok: true, deferred: true, report };
+  }
+
   const phaseResults = [];
 
   for (let index = 0; index < PHASES.length; index += 1) {
     const phase = PHASES[index];
+    const phaseAdmission = checkAdmission();
+    if (!phaseAdmission.admit) {
+      phaseResults.push({
+        key: phase.key,
+        label: phase.label,
+        status: 'skipped',
+        error: `${phaseAdmission.status}: ${phaseAdmission.reason}`,
+      });
+      console.log(
+        `⏸️ [Flywheel] Stopping remaining phases (${phaseAdmission.status}: ${phaseAdmission.reason})`
+      );
+      break;
+    }
     console.log(`\n🔁 Phase ${index + 1}/${PHASES.length}: ${phase.label}`);
     const result = runPhase(phase);
     phaseResults.push(result);
@@ -229,3 +288,5 @@ if (require.main === module) {
     process.exit(1);
   });
 }
+
+module.exports = { checkAdmission, runCycle, PHASES };

@@ -1,6 +1,12 @@
 // @ts-nocheck
-import { Badge } from '@/components/ui';
-import { GlassCard, PremiumButton, PremiumInput, PremiumSelect, StatsCard } from '@/components/ui';
+import {
+  Badge,
+  GlassCard,
+  PremiumButton,
+  PremiumInput,
+  PremiumSelect,
+  StatsCard,
+} from '@/components/ui';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Activity,
@@ -587,7 +593,7 @@ export default function AgentsPage() {
                               .map((capability: string, index: number) => (
                                 <span
                                   key={index}
-                                  className="px-2 py-1 text-xs bg-transparent/5 text-gray-300 rounded-md border border-white/10"
+                                  className="px-2 py-1 text-xs bg-white/5 text-gray-300 rounded-md border border-white/10"
                                 >
                                   {capability}
                                 </span>
@@ -704,7 +710,7 @@ export default function AgentsPage() {
                             key={agent.id}
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="hover:bg-transparent/5 transition-colors"
+                            className="hover:bg-white/5 transition-colors"
                           >
                             <td className="px-3 py-2">
                               <div className="flex items-center gap-3">
@@ -740,7 +746,7 @@ export default function AgentsPage() {
                             </td>
                             <td className="px-3 py-2">
                               <div className="flex items-center gap-2">
-                                <div className="w-16 bg-transparent/10 rounded-full h-2">
+                                <div className="w-16 bg-white/10 rounded-full h-2">
                                   <div
                                     className="bg-gradient-to-r from-emerald-500 to-emerald-400 h-2 rounded-full"
                                     style={{ width: `${agent.successRate}%` }}

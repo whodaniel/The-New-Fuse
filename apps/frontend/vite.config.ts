@@ -336,7 +336,6 @@ export default defineConfig(({ mode }) => {
         ),
         'xmlhttprequest-ssl': path.resolve(import.meta.dirname, 'src/stubs/xmlhttprequest-ssl.ts'),
         'form-data': path.resolve(import.meta.dirname, 'src/stubs/form-data.ts'),
-        'lucide-react': path.resolve(import.meta.dirname, 'src/stubs/lucide-react.tsx'),
       },
     },
     define: {

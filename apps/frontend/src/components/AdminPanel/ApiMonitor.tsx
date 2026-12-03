@@ -33,14 +33,14 @@ export const ApiMonitor: React.FC = () => {
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-        <div className="p-4 bg-transparent dark:bg-transparent rounded-md shadow-none-none">
+        <div className="p-4 bg-transparent dark:bg-transparent rounded-md shadow-sm">
           <h3 className="text-lg font-semibold mb-4">Request Volume</h3>
           {/* TODO: Replace with actual chart component */}
           <div className="h-[200px] flex items-center justify-center text-gray-400">
             Chart placeholder
           </div>
         </div>
-        <div className="p-4 bg-transparent dark:bg-transparent rounded-md shadow-none-none">
+        <div className="p-4 bg-transparent dark:bg-transparent rounded-md shadow-sm">
           <h3 className="text-lg font-semibold mb-4">Response Times</h3>
           {/* TODO: Replace with actual chart component */}
           <div className="h-[200px] flex items-center justify-center text-gray-400">
@@ -50,7 +50,7 @@ export const ApiMonitor: React.FC = () => {
       </div>
 
       {/* Endpoints Table */}
-      <div className="bg-transparent dark:bg-transparent rounded-md shadow-none-none overflow-hidden">
+      <div className="bg-transparent dark:bg-transparent rounded-md shadow-sm overflow-hidden">
         <table className="min-w-full divide-y divide-border/50 dark:divide-border/40">
           <thead className="bg-transparent dark:bg-neutral-900">
             <tr>

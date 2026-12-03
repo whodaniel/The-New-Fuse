@@ -111,16 +111,16 @@ Scope: Federation completion + hosted product packaging + launch-ready controls
 
 - [ ] Build tenant workspace bootstrap endpoint (cloneable preconfigured agent
       packs)
-- [ ] Add template presets: model stack, enabled MCPs, persona/skills profile,
-      sandbox policy
+- [x] Add template presets: model stack, enabled MCPs, persona/skills profile,
+      sandbox policy — `data/distribution/template-presets.json`
 - [ ] Add per-tenant schedule namespace defaults + safe baseline cron pack
 - [ ] Add one-click “spawn managed instance” flow backed by CloudRuntime service
       template/env profile
 
 ### Day 3: Market-Ready Validation + Rollout
 
-- [ ] Run production checklist across Cloudflare/CloudRuntime/Supabase integration
-      points
+- [ ] Run production checklist across Cloudflare/CloudRuntime/Supabase
+      integration points
 - [ ] Validate failover drills: relay outage, worker failure, schedule gate
       deny, self-edit deny
 - [ ] Publish operator docs and customer-facing setup docs
@@ -189,8 +189,8 @@ Scope: Federation completion + hosted product packaging + launch-ready controls
 - [x] Cloudflare gate API live (`https://tnf-sharedstate.bizsynth.workers.dev`)
 - [x] Terminal-awareness cron categories added (`system_terminal_awareness`,
       `tenant_terminal_awareness`)
-- [x] CloudRuntime production services `api` + `relay-server` switched to external
-      gate `warn` mode
+- [x] CloudRuntime production services `api` + `relay-server` switched to
+      external gate `warn` mode
 - [x] Broker runtime switched to `BROKER_FEDERATION_GATE_MODE=enforce`
 - [x] API runtime switched to `TNF_GATE_POLICY_MODE=enforce`
 - [x] Post-enforce telemetry hardening: broker gate counters + synthetic

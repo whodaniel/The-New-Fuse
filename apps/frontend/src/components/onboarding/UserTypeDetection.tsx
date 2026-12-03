@@ -161,7 +161,7 @@ export const UserTypeDetection: React.FC<UserTypeDetectionProps> = ({ onDetectio
         />
       </div>
 
-      <div className="space-y-4 text-left mb-6 bg-transparent/5 rounded-md p-4 border border-white/10">
+      <div className="space-y-4 text-left mb-6 bg-white/5 rounded-md p-4 border border-white/10">
         {detectionSteps.map((step, index) => (
           <div key={index} className="flex items-center gap-3">
             {step.complete ? (
@@ -182,7 +182,7 @@ export const UserTypeDetection: React.FC<UserTypeDetectionProps> = ({ onDetectio
         ))}
       </div>
 
-      <p className="text-sm text-muted-foreground bg-transparent/5 py-2 px-4 rounded-full inline-block">
+      <p className="text-sm text-muted-foreground bg-white/5 py-2 px-4 rounded-full inline-block">
         {loading ? (
           <span className="flex items-center gap-2">
             <Loader2 className="w-3 h-3 animate-spin" />

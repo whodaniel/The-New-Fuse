@@ -39,15 +39,27 @@ export interface ChatSendResult {
 
 export interface ChatSendOptions {
   preserveUserFocus?: boolean;
+  /** Populate and fire editor input events without pressing Enter or clicking Send. */
+  injectOnly?: boolean;
+  /** Optional hostname override (primarily for deterministic adapter testing). */
+  hostnameOverride?: string;
 }
 
 import { DEFAULT_NODES } from '../../shared/constants';
 import { isControlPlaneRelayMessage } from '../../shared/utils';
 import { TnfTranscriptClient } from '../utils/TnfTranscriptClient';
+import {
+  DEFAULT_SITE_ADAPTER,
+  getSiteAdapter,
+  isKnownSiteAdapterHost,
+  type SiteAdapterConfig,
+} from './SiteAdapters';
 
 class SimpleChatBridge {
   private lastResponseText = '';
   private responseObserver: MutationObserver | null = null;
+  private stopObserver: MutationObserver | null = null;
+  private silenceTimer: number | null = null;
   private callbacks: ChatBridgeCallbacks = {};
   private isWaitingForResponse = false;
   private responseCheckInterval: number | null = null;
@@ -109,6 +121,7 @@ class SimpleChatBridge {
         '#fuse-connect-panel-v7',
         '#fuse-connect-panel',
         '#fuse-panel-minimized',
+        '#fuse-auto-send-consent-prompt',
         '[data-testid="fuse-connect-panel"]',
         '[data-testid="fuse-panel-content"]',
         '.fcp6-panel',
@@ -160,15 +173,18 @@ class SimpleChatBridge {
    * Check if current page is a supported chat platform
    * Used to suppress noisy logging on non-chat sites
    */
-  private isSupportedPlatform(): boolean {
-    const hostname = window.location.hostname.toLowerCase();
+  private isSupportedPlatform(hostname?: string): boolean {
+    const resolvedHost = (hostname || window.location.hostname || '').toLowerCase();
     const isDefault = this.SUPPORTED_CHAT_PLATFORMS.some(
-      (platform) => hostname === platform || hostname.endsWith('.' + platform)
+      (platform) => resolvedHost === platform || resolvedHost.endsWith('.' + platform)
     );
 
     if (isDefault) return true;
+    return isKnownSiteAdapterHost(resolvedHost, this.customSites);
+  }
 
-    return this.customSites.some((site) => hostname === site || hostname.endsWith('.' + site));
+  private getActiveAdapter(hostnameOverride?: string): SiteAdapterConfig {
+    return getSiteAdapter(hostnameOverride || window.location.hostname);
   }
 
   /**
@@ -281,13 +297,13 @@ class SimpleChatBridge {
   }
 
   /**
-   * Find chat elements on the page - Enhanced with platform-specific selectors
+   * Find chat elements on the page - Enhanced with per-site adapter configs
    * ORCHESTRATOR IMPROVEMENT: Added caching to reduce DOM scanning overhead
    */
-  findElements(): ChatElements {
-    // Check cache first
+  findElements(hostnameOverride?: string): ChatElements {
+    // Check cache first (skip cache when an explicit hostname override is requested)
     const now = Date.now();
-    if (this.cachedElements?.isReady && now < this.cacheValidUntil) {
+    if (!hostnameOverride && this.cachedElements?.isReady && now < this.cacheValidUntil) {
       return this.cachedElements;
     }
 
@@ -296,178 +312,15 @@ class SimpleChatBridge {
 
     // IMPORTANT: Always attempt generic detection, including unknown sites.
     // We only use support status to tune logging verbosity, not to disable detection.
-    const isSupportedSite = this.isSupportedPlatform();
+    const isSupportedSite = this.isSupportedPlatform(hostnameOverride);
+    const adapter = this.getActiveAdapter(hostnameOverride);
 
-    const hostname = window.location.hostname.toLowerCase();
-    const isQwenHost = hostname === 'chat.qwen.ai' || hostname.endsWith('.qwen.ai');
-    const isKimiHost =
-      hostname === 'kimi.com' ||
-      hostname.endsWith('.kimi.com') ||
-      hostname === 'kimi.moonshot.cn' ||
-      hostname.endsWith('.kimi.moonshot.cn') ||
-      hostname === 'moonshot.cn' ||
-      hostname.endsWith('.moonshot.cn');
-    const isCursorHost =
-      hostname === 'cursor.com' ||
-      hostname.endsWith('.cursor.com') ||
-      hostname === 'cursor.sh' ||
-      hostname.endsWith('.cursor.sh');
-
-    // Platform-specific selectors (most reliable first)
-    const inputSelectors = [
-      // Qwen-specific (activate when on qwen host)
-      ...(isQwenHost
-        ? [
-            'textarea[data-testid*="chat" i]',
-            'textarea[data-testid*="input" i]',
-            'textarea[data-testid*="compose" i]',
-            'textarea[data-testid*="prompt" i]',
-            'textarea[placeholder*="Send" i]',
-            'textarea[placeholder*="message" i]',
-            'textarea[aria-label*="chat" i]',
-            'textarea[aria-label*="message" i]',
-            'form textarea',
-            'main textarea',
-            'textarea',
-            'div[contenteditable="true"][role="textbox"]',
-            'div[contenteditable="true"][data-testid*="input" i]',
-            'div[role="textbox"][contenteditable="true"]',
-          ]
-        : []),
-
-      // The New Fuse (Custom App) - High Priority
-      'input[placeholder="Type a message..."]',
-      'input[placeholder="Type a message..."][type="text"]',
-
-      // OpenClaw Chat UI
-      '.chat-compose textarea',
-      'textarea[placeholder*="Message" i]',
-      'textarea[placeholder*="start chatting" i]',
-
-      // Perplexity (New 2025)
-      'textarea[placeholder*="Ask" i]',
-      'textarea[placeholder*="follow-up" i]',
-      'div[class*="search-bar-input"] textarea',
-
-      // Gemini 2025+ patterns (highest priority - latest interface)
-      'rich-textarea p[contenteditable="true"]',
-      'rich-textarea p[data-placeholder]',
-      'rich-textarea div[contenteditable="true"]',
-      'rich-textarea [contenteditable="true"]',
-      // Gemini-specific (high priority) - EXPANDED for 2024+ Gemini updates
-      '.ql-editor.textarea[contenteditable="true"]',
-      'rich-textarea .ql-editor[contenteditable="true"]',
-      'div.ql-editor.textarea',
-      'div.ql-editor[contenteditable="true"]',
-      // Gemini 2024+ patterns
-      'textarea.ql-editor[contenteditable="true"]',
-      '[data-placeholder*="Ask Gemini" i][contenteditable="true"]',
-      '[data-placeholder*="Enter a prompt" i][contenteditable="true"]',
-      'div[aria-label*="Enter a prompt" i][contenteditable="true"]',
-      'div[aria-label*="Type your message" i][contenteditable="true"]',
-      // Gemini with data attributes
-      'div[contenteditable="true"][data-placeholder*="Enter"]',
-      'div[contenteditable="true"][aria-label*="prompt" i]',
-      'p[contenteditable="true"][data-placeholder]',
-      // ChatGPT-specific
-      '#prompt-textarea',
-      'textarea[data-id="root"]',
-      'textarea[placeholder*="Message" i]',
-      // Kimi / Moonshot
-      ...(isKimiHost
-        ? [
-            '.ProseMirror[contenteditable="true"]',
-            'div[class*="ProseMirror"][contenteditable="true"]',
-            'div[class*="chat-input" i][contenteditable="true"]',
-            'div[class*="input" i] [contenteditable="true"]',
-            'main [contenteditable="true"][role="textbox"]',
-            'main [contenteditable="true"]',
-            'textarea[placeholder*="Ask" i]',
-            'textarea[placeholder*="Send" i]',
-          ]
-        : []),
-      'textarea[placeholder*="Kimi" i]',
-      'textarea[aria-label*="Kimi" i]',
-      'div[contenteditable="true"][aria-label*="Kimi" i]',
-      ...(isCursorHost
-        ? [
-            'div.ProseMirror[contenteditable="true"]',
-            'div[contenteditable="true"][role="textbox"]',
-            'textarea[placeholder*="Agent" i]',
-            'textarea[placeholder*="Ask" i]',
-            'textarea[placeholder*="Plan" i]',
-            'main [contenteditable="true"][role="textbox"]',
-          ]
-        : []),
-      // Claude-specific
-      'div[contenteditable="true"][aria-label*="Message" i]',
-      // Generic fallbacks
-      '.ProseMirror[contenteditable="true"]',
-      'div[class*="ProseMirror"][contenteditable="true"]',
-      'div[contenteditable="true"][role="textbox"]',
-      'p[contenteditable="true"]',
-      'div[contenteditable="true"][data-placeholder]',
-      'div[contenteditable="true"]:not([role="button"])',
-      'textarea[placeholder*="Ask" i]',
-      'form textarea',
-      'main textarea',
-      'textarea',
-      // Ultra-broad fallback (use with caution)
-      'textarea[contenteditable="true"]',
-      'div.textarea[contenteditable="true"]',
-    ];
-
-    const sendButtonSelectors = [
-      // Qwen-specific (activate when on qwen host)
-      ...(isQwenHost
-        ? [
-            'button[data-testid*="send" i]',
-            'button[aria-label*="Send" i]',
-            'button[title*="Send" i]',
-            'form button[type="submit"]',
-          ]
-        : []),
-
-      // The New Fuse (Custom App) - High Priority
-      'button[data-testid="chat-send"]',
-      'button[data-testid*="chat-send" i]',
-      'button[data-testid="send-button"]',
-
-      // OpenClaw Chat UI
-      '.chat-compose button.primary',
-      '.chat-compose .btn.primary',
-      '.chat-compose button[type="submit"]',
-
-      // Perplexity (New 2025)
-      'button[aria-label="Submit"]',
-      'button[aria-label="Send"]',
-      'div[class*="search-bar"] button:not([disabled])',
-
-      // Gemini-specific - EXPANDED
-      'button[aria-label*="Send" i]',
-      'button[aria-label*="submit" i]',
-      'button[data-testid*="send" i]',
-      'button.send-button-container button',
-      'button[aria-label*="Send message" i]',
-      'button[title*="Send" i]',
-      // Look for SVG send icons
-      'button:has(svg[aria-label*="Send" i])',
-      'button:has(path[d*="M2.01"])', // Common send icon path
-      // ChatGPT-specific
-      'button[data-testid="send-button"]',
-      ...(isCursorHost
-        ? [
-            'button[aria-label*="Send" i]',
-            'button[title*="Submit" i]',
-            'form button[type="submit"]',
-          ]
-        : []),
-      // Generic
-      'button.send-button',
-      'button[type="submit"]',
-      // Fallback: buttons near textarea
-      'form button[type="submit"]',
-    ];
+    const inputSelectors = Array.from(
+      new Set([...adapter.inputSelectors, ...DEFAULT_SITE_ADAPTER.inputSelectors])
+    );
+    const sendButtonSelectors = Array.from(
+      new Set([...adapter.sendButtonSelectors, ...DEFAULT_SITE_ADAPTER.sendButtonSelectors])
+    );
 
     if (DEBUG) {
       console.log('[SimpleChatBridge DEBUG] Starting element search...');
@@ -1026,45 +879,38 @@ class SimpleChatBridge {
     return this.isPageStreaming();
   }
 
-  private isPageStreaming(): boolean {
-    // Qwen can keep generic "loading/thinking" classes mounted even after completion.
-    // Use stricter indicators there to avoid permanent streaming=true.
-    if (this.isQwenHost()) {
-      const qwenStreamingIndicators = [
-        '[data-testid*="stop" i]',
-        'button[aria-label*="Stop generating" i]',
-        'button[aria-label*="Stop response" i]',
-        'button[aria-label*="Stop" i]',
-        'button[title*="Stop" i]',
-      ];
-
-      for (const selector of qwenStreamingIndicators) {
-        const matches = this.queryAllIncludingShadow(selector);
-        for (const el of matches) {
-          if (this.isExtensionUiElement(el)) continue;
-          if (this.isVisible(el)) return true;
-        }
+  private hasVisibleStopButton(adapter: SiteAdapterConfig): boolean {
+    const selectors = Array.from(
+      new Set([...adapter.stopButtonSelectors, ...DEFAULT_SITE_ADAPTER.stopButtonSelectors])
+    );
+    for (const selector of selectors) {
+      const matches = this.queryAllIncludingShadow(selector);
+      for (const el of matches) {
+        if (this.isExtensionUiElement(el)) continue;
+        if (this.isVisible(el)) return true;
       }
-      return false;
     }
+    return false;
+  }
 
-    const streamingIndicators = [
-      'span[class*="cursor"][class*="blink"]',
-      '[class*="thinking"]',
-      '[class*="loading-spinner"]',
-      '[class*="generating"]',
-      '[data-testid*="generat" i]',
-      '[data-testid*="typing" i]',
-      'button[aria-label*="Stop response"]',
-      'button[aria-label*="Stop generating"]',
-      '[data-testid*="stop-button"]',
-      'button[aria-label*="Stop" i]',
-      'button[title*="Stop" i]',
-    ];
+  private isPageStreaming(hostnameOverride?: string): boolean {
+    const adapter = this.getActiveAdapter(hostnameOverride);
+    if (this.hasVisibleStopButton(adapter)) return true;
 
-    for (const selector of streamingIndicators) {
-      const el = document.querySelector(selector);
-      if (el && this.isVisible(el as HTMLElement)) return true;
+    // Qwen (strictStreamingIndicators) can keep generic "loading/thinking"
+    // classes mounted even after completion; stop buttons are authoritative there.
+    if (adapter.strictStreamingIndicators) return false;
+
+    const streamingSelectors = Array.from(
+      new Set([...adapter.streamingSelectors, ...DEFAULT_SITE_ADAPTER.streamingSelectors])
+    );
+
+    for (const selector of streamingSelectors) {
+      const matches = this.queryAllIncludingShadow(selector);
+      for (const el of matches) {
+        if (this.isExtensionUiElement(el)) continue;
+        if (this.isVisible(el)) return true;
+      }
     }
     return false;
   }
@@ -1136,6 +982,7 @@ class SimpleChatBridge {
   }
 
   private setNativeTextValue(input: HTMLElement, text: string): void {
+    const previousValue = (input as HTMLInputElement | HTMLTextAreaElement).value ?? '';
     const prototype = Object.getPrototypeOf(input);
     const ownValueSetter = Object.getOwnPropertyDescriptor(input, 'value')?.set;
     const prototypeValueSetter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set;
@@ -1148,22 +995,70 @@ class SimpleChatBridge {
       (input as HTMLInputElement | HTMLTextAreaElement).value = text;
     }
 
+    // React 16+ tracks input values via an internal `_valueTracker`; reset it so
+    // synthetic `input` events reliably trigger controlled onChange handlers.
+    const tracker = (
+      input as HTMLInputElement & { _valueTracker?: { setValue?: (value: string) => void } }
+    )._valueTracker;
+    if (tracker && typeof tracker.setValue === 'function') {
+      tracker.setValue(previousValue === text ? '' : previousValue);
+    }
+
     this.dispatchInputEvents(input, text);
+  }
+
+  private isProseMirrorEditor(input: HTMLElement, adapter: SiteAdapterConfig): boolean {
+    return (
+      adapter.editorKind === 'prosemirror' ||
+      input.classList.contains('ProseMirror') ||
+      input.id === 'prompt-textarea'
+    );
+  }
+
+  private isQuillEditor(input: HTMLElement, adapter: SiteAdapterConfig): boolean {
+    return (
+      adapter.editorKind === 'quill' ||
+      input.classList.contains('ql-editor') ||
+      Boolean(input.closest('rich-textarea'))
+    );
+  }
+
+  private populateRichParagraphs(input: HTMLElement, text: string): void {
+    const lines = String(text ?? '').split(/\r?\n/);
+    input.textContent = '';
+    for (const line of lines) {
+      const p = document.createElement('p');
+      if (line.length > 0) {
+        p.textContent = line;
+      } else {
+        p.appendChild(document.createElement('br'));
+      }
+      input.appendChild(p);
+    }
   }
 
   private setContentEditableText(
     input: HTMLElement,
     text: string,
-    options?: { skipFocus?: boolean }
+    options?: { skipFocus?: boolean; adapter?: SiteAdapterConfig }
   ): void {
+    const adapter = options?.adapter || this.getActiveAdapter();
+    const isRichBlockEditor =
+      this.isProseMirrorEditor(input, adapter) || this.isQuillEditor(input, adapter);
+
     if (!options?.skipFocus) {
       input.focus();
     }
 
-    // execCommand requires the target to be focused; if we must not steal
-    // the injectable composer, write textContent instead.
+    // execCommand requires focus; when preserving focus on our own panel or when
+    // targeting ProseMirror/Quill directly, build structured <p> blocks instead of
+    // blowing away block semantics with flat text.
     if (options?.skipFocus && document.activeElement !== input) {
-      input.textContent = text;
+      if (isRichBlockEditor) {
+        this.populateRichParagraphs(input, text);
+      } else {
+        input.textContent = text;
+      }
       this.dispatchInputEvents(input, text);
       return;
     }
@@ -1184,8 +1079,47 @@ class SimpleChatBridge {
       // Fall through to direct DOM update below.
     }
 
-    input.textContent = text;
+    if (isRichBlockEditor) {
+      this.populateRichParagraphs(input, text);
+    } else {
+      input.textContent = text;
+    }
     this.dispatchInputEvents(input, text);
+  }
+
+  private isSendButtonDisabled(button: HTMLElement): boolean {
+    if (button.hasAttribute('disabled')) return true;
+    if ((button as HTMLButtonElement).disabled === true) return true;
+    return button.getAttribute('aria-disabled') === 'true';
+  }
+
+  private isInputCleared(input: HTMLElement): boolean {
+    if (input.isContentEditable || input.getAttribute('contenteditable') === 'true') {
+      return !input.textContent || input.textContent.trim().length === 0;
+    }
+    return (
+      !(input as HTMLTextAreaElement).value ||
+      (input as HTMLTextAreaElement).value.trim().length === 0
+    );
+  }
+
+  private async waitForSubmissionConfirmation(
+    input: HTMLElement,
+    timeoutMs: number,
+    hostnameOverride?: string
+  ): Promise<{ confirmed: boolean; wasCleared: boolean; isNowStreaming: boolean }> {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() <= deadline) {
+      const wasCleared = this.isInputCleared(input);
+      const isNowStreaming = this.isPageStreaming(hostnameOverride);
+      if (wasCleared || isNowStreaming) {
+        return { confirmed: true, wasCleared, isNowStreaming };
+      }
+      await this.delay(50);
+    }
+    const wasCleared = this.isInputCleared(input);
+    const isNowStreaming = this.isPageStreaming(hostnameOverride);
+    return { confirmed: wasCleared || isNowStreaming, wasCleared, isNowStreaming };
   }
 
   private async verifyInjectedText(input: HTMLElement, text: string): Promise<boolean> {
@@ -1238,7 +1172,8 @@ class SimpleChatBridge {
       error: 'Send in progress',
     };
     this.lastSentText = text.trim();
-    let initialElements = this.findElements();
+    const adapter = this.getActiveAdapter(options?.hostnameOverride);
+    let initialElements = this.findElements(options?.hostnameOverride);
 
     if (!initialElements.input) {
       const maxWaitMs = 4000;
@@ -1246,13 +1181,15 @@ class SimpleChatBridge {
       const start = Date.now();
       while (!initialElements.input && Date.now() - start < maxWaitMs) {
         await this.delay(intervalMs);
-        initialElements = this.findElements();
+        initialElements = this.findElements(options?.hostnameOverride);
       }
     }
 
     if (!initialElements.input) {
-      console.error('[SimpleChatBridge] Chat elements not ready');
-      this.callbacks.onError?.('Chat elements not found');
+      console.warn('[SimpleChatBridge] Chat elements not ready');
+      if (initialElements.sendButton) {
+        this.callbacks.onError?.('Chat elements not found');
+      }
       return this.setLastSendResult({
         success: false,
         injected: false,
@@ -1263,10 +1200,12 @@ class SimpleChatBridge {
 
     // Activate Sending Guard (reduced from 10s to 3s for faster federation)
     // This prevents queue processing during the gap between click and AI streaming start
-    this._sendingGuard = true;
-    setTimeout(() => {
-      this._sendingGuard = false;
-    }, 3000); // 3s protection window - balanced for federation speed vs streaming protection
+    if (!options?.injectOnly) {
+      this._sendingGuard = true;
+      setTimeout(() => {
+        this._sendingGuard = false;
+      }, 3000); // 3s protection window - balanced for federation speed vs streaming protection
+    }
 
     const input = initialElements.input;
 
@@ -1282,7 +1221,7 @@ class SimpleChatBridge {
 
       // Input simulation
       if (isContentEditable) {
-        this.setContentEditableText(input, text, { skipFocus: preserveUserFocus });
+        this.setContentEditableText(input, text, { skipFocus: preserveUserFocus, adapter });
       } else {
         this.setNativeTextValue(input, text);
       }
@@ -1291,7 +1230,7 @@ class SimpleChatBridge {
       if (!(await this.verifyInjectedText(input, text))) {
         console.warn('[SimpleChatBridge] Text injection verification failed; retrying once');
         if (isContentEditable) {
-          this.setContentEditableText(input, text, { skipFocus: preserveUserFocus });
+          this.setContentEditableText(input, text, { skipFocus: preserveUserFocus, adapter });
         } else {
           this.setNativeTextValue(input, text);
         }
@@ -1311,8 +1250,20 @@ class SimpleChatBridge {
         });
       }
 
+      // Draft-only mode (used before unattended auto-send opt-in or on user denial):
+      // leave verified text in the composer without triggering Enter or Send.
+      if (options?.injectOnly) {
+        this._sendingGuard = false;
+        return this.setLastSendResult({
+          success: true,
+          injected: true,
+          submitted: false,
+          method: 'inject-only',
+        });
+      }
+
       // Wait for UI to react to the text input
-      await this.delay(300);
+      await this.delay(200);
 
       // Composer DOM may have changed after injection; drop stale cache.
       this.cachedElements = null;
@@ -1320,21 +1271,21 @@ class SimpleChatBridge {
 
       // RE-FIND the send button AFTER text input - it may have become enabled
       // Gemini and other chat UIs often disable the send button until there's text
-      const updatedElements = this.findElements();
+      const updatedElements = this.findElements(options?.hostnameOverride);
       let sendButton = updatedElements.sendButton;
 
       if (!sendButton) {
         console.warn('[SimpleChatBridge] Send button not found after text input, retrying...');
         await this.delay(200);
-        sendButton = this.findElements().sendButton;
+        sendButton = this.findElements(options?.hostnameOverride).sendButton;
       }
 
       if (sendButton) {
-        // Wait for button to be enabled (check disabled attribute)
+        // Wait for button to be enabled (check both `disabled` and `aria-disabled`)
         let attempts = 0;
-        while (sendButton.hasAttribute('disabled') && attempts < 10) {
+        while (this.isSendButtonDisabled(sendButton) && attempts < 10) {
           await this.delay(100);
-          sendButton = this.findElements().sendButton;
+          sendButton = this.findElements(options?.hostnameOverride).sendButton;
           if (!sendButton) break;
           attempts++;
         }
@@ -1346,121 +1297,134 @@ class SimpleChatBridge {
       const responsesBefore = this.countModelResponses();
       console.log('[SimpleChatBridge] Responses before send:', responsesBefore);
 
-      // FIXED: Try send methods ONE AT A TIME, checking for success after each
-      // Previously all methods executed causing multiple sends!
+      // Try send methods ONE AT A TIME, checking for confirmation after each
       console.log('[SimpleChatBridge] Sending message...');
 
-      // Helper to check if input was cleared (message was sent)
-      const inputWasCleared = (): boolean => {
-        if (input.isContentEditable || input.getAttribute('contenteditable') === 'true') {
-          return !input.textContent || input.textContent.trim().length === 0;
+      const attemptEnter = async (): Promise<boolean> => {
+        const enterKeyInit = {
+          key: 'Enter',
+          code: 'Enter',
+          keyCode: 13,
+          which: 13,
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+        };
+
+        input.dispatchEvent(new KeyboardEvent('keydown', enterKeyInit));
+        await this.delay(50);
+        input.dispatchEvent(new KeyboardEvent('keypress', enterKeyInit));
+        await this.delay(50);
+        input.dispatchEvent(new KeyboardEvent('keyup', enterKeyInit));
+        restoreUserFocus();
+        console.log('[SimpleChatBridge] Dispatched Enter key sequence on input');
+
+        if (!isContentEditable) {
+          const form = input.closest('form');
+          if (form) {
+            form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            console.log('[SimpleChatBridge] Dispatched form submit fallback');
+          }
         }
-        return (
-          !(input as HTMLTextAreaElement).value ||
-          (input as HTMLTextAreaElement).value.trim().length === 0
+
+        const check = await this.waitForSubmissionConfirmation(
+          input,
+          750,
+          options?.hostnameOverride
         );
-      };
-
-      // Method 1: Simulate Enter key press on the input (most reliable for Gemini)
-      const enterKeyInit = {
-        key: 'Enter',
-        code: 'Enter',
-        keyCode: 13,
-        which: 13,
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-      };
-
-      input.dispatchEvent(new KeyboardEvent('keydown', enterKeyInit));
-      await this.delay(50); // Small delay between key events
-      input.dispatchEvent(new KeyboardEvent('keypress', enterKeyInit));
-      await this.delay(50);
-      input.dispatchEvent(new KeyboardEvent('keyup', enterKeyInit));
-      restoreUserFocus();
-      console.log('[SimpleChatBridge] Dispatched Enter key sequence on input');
-
-      // Some textarea-based UIs submit only on form submit handlers.
-      if (!isContentEditable) {
-        const form = input.closest('form');
-        if (form) {
-          form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-          console.log('[SimpleChatBridge] Dispatched form submit fallback');
+        if (check.confirmed) {
+          console.log('[SimpleChatBridge] Message sent via Enter key', {
+            wasCleared: check.wasCleared,
+            isNowStreaming: check.isNowStreaming,
+          });
+          this.startWatchingForResponse(responsesBefore, options?.hostnameOverride);
+          this.setLastSendResult({
+            success: true,
+            injected: true,
+            submitted: true,
+            method: 'enter',
+          });
+          return true;
         }
-      }
+        return false;
+      };
 
-      // Wait and check if it worked - INCREASED DELAY to prevent double-sending
-      await this.delay(1000);
-
-      let wasCleared = inputWasCleared();
-      let isNowStreaming = this.isPageStreaming();
-
-      if (wasCleared || isNowStreaming) {
-        console.log('[SimpleChatBridge] Message sent via Enter key', {
-          wasCleared,
-          isNowStreaming,
-        });
-        this.startWatchingForResponse(responsesBefore);
-        return this.setLastSendResult({
-          success: true,
-          injected: true,
-          submitted: true,
-          method: 'enter',
-        });
-      }
-
-      // Method 2: Direct button click (if Enter didn't work)
-      if (sendButton) {
+      const attemptButtonClick = async (): Promise<boolean> => {
+        if (!sendButton) return false;
         if (!preserveUserFocus) {
           sendButton.focus();
-          await this.delay(100);
+          await this.delay(80);
         }
         sendButton.click();
         restoreUserFocus();
         console.log('[SimpleChatBridge] Clicked send button directly');
-        // Check again with increased delay
-        await this.delay(1000);
 
-        wasCleared = inputWasCleared();
-        isNowStreaming = this.isPageStreaming();
-
-        if (wasCleared || isNowStreaming) {
+        const check = await this.waitForSubmissionConfirmation(
+          input,
+          750,
+          options?.hostnameOverride
+        );
+        if (check.confirmed) {
           console.log('[SimpleChatBridge] Message sent via button click');
-          this.startWatchingForResponse(responsesBefore);
-          return this.setLastSendResult({
+          this.startWatchingForResponse(responsesBefore, options?.hostnameOverride);
+          this.setLastSendResult({
             success: true,
             injected: true,
             submitted: true,
             method: 'button-click',
           });
+          return true;
         }
-      }
+        return false;
+      };
 
-      // Method 3: Dispatch synthetic MouseEvent on button
-      if (sendButton) {
+      const attemptSyntheticPointerClick = async (): Promise<boolean> => {
+        if (!sendButton) return false;
         const mouseEventInit = {
           bubbles: true,
           cancelable: true,
           view: window,
           buttons: 1,
         };
+        if (typeof PointerEvent !== 'undefined') {
+          sendButton.dispatchEvent(new PointerEvent('pointerdown', mouseEventInit));
+        }
         sendButton.dispatchEvent(new MouseEvent('mousedown', mouseEventInit));
         await this.delay(50);
+        if (typeof PointerEvent !== 'undefined') {
+          sendButton.dispatchEvent(new PointerEvent('pointerup', mouseEventInit));
+        }
         sendButton.dispatchEvent(new MouseEvent('mouseup', mouseEventInit));
         sendButton.dispatchEvent(new MouseEvent('click', mouseEventInit));
 
         console.log('[SimpleChatBridge] Dispatched MouseEvent click sequence on button');
-        await this.delay(500);
-        if (inputWasCleared() || this.isPageStreaming()) {
+        const check = await this.waitForSubmissionConfirmation(
+          input,
+          500,
+          options?.hostnameOverride
+        );
+        if (check.confirmed) {
           console.log('[SimpleChatBridge] Message sent via MouseEvent');
-          this.startWatchingForResponse(responsesBefore);
-          return this.setLastSendResult({
+          this.startWatchingForResponse(responsesBefore, options?.hostnameOverride);
+          this.setLastSendResult({
             success: true,
             injected: true,
             submitted: true,
             method: 'mouse-event',
           });
+          return true;
         }
+        return false;
+      };
+
+      if (adapter.submitStrategy === 'click-then-enter') {
+        if (await attemptButtonClick()) return true;
+        if (await attemptEnter()) return true;
+        if (await attemptSyntheticPointerClick()) return true;
+      } else {
+        if (await attemptEnter()) return true;
+        if (await attemptButtonClick()) return true;
+        if (await attemptSyntheticPointerClick()) return true;
       }
 
       console.warn('[SimpleChatBridge] Submission not confirmed after Enter/button fallbacks');
@@ -1496,108 +1460,239 @@ class SimpleChatBridge {
     return this.sendMessage(text, options);
   }
 
+  private resolveChatContainer(adapter: SiteAdapterConfig): HTMLElement | null {
+    const selectors = Array.from(
+      new Set([...adapter.chatContainerSelectors, ...DEFAULT_SITE_ADAPTER.chatContainerSelectors])
+    );
+    for (const selector of selectors) {
+      for (const el of this.queryAllIncludingShadow(selector)) {
+        if (this.isExtensionUiElement(el)) continue;
+        if (this.isVisible(el)) return el;
+      }
+    }
+    return document.body || document.documentElement;
+  }
+
+  private getLatestAssistantNode(adapter: SiteAdapterConfig): HTMLElement | null {
+    const selectors = Array.from(
+      new Set([...adapter.assistantMsgSelectors, ...DEFAULT_SITE_ADAPTER.assistantMsgSelectors])
+    );
+    for (const selector of selectors) {
+      const matches = this.queryAllIncludingShadow(selector).filter(
+        (el) =>
+          !this.isExtensionUiElement(el) &&
+          !this.isLikelyUserMessageNode(el) &&
+          !this.isLikelyNonConversationNode(el)
+      );
+      if (matches.length > 0) {
+        return matches[matches.length - 1];
+      }
+    }
+    const generic = this.getGenericAssistantResponseNodes(true);
+    return generic.length > 0 ? generic[generic.length - 1] : null;
+  }
+
+  private hasDoneActionToolbar(
+    latestNode: HTMLElement | null,
+    adapter: SiteAdapterConfig
+  ): boolean {
+    if (!latestNode) return false;
+    const selectors = Array.from(
+      new Set([...adapter.doneActionSelectors, ...DEFAULT_SITE_ADAPTER.doneActionSelectors])
+    );
+    const parent = latestNode.parentElement;
+    for (const selector of selectors) {
+      try {
+        const inside = latestNode.querySelector(selector);
+        if (inside && !this.isExtensionUiElement(inside)) return true;
+        if (parent) {
+          const sibling = parent.querySelector(selector);
+          if (sibling && !this.isExtensionUiElement(sibling)) return true;
+        }
+      } catch {
+        // Ignore invalid selector in older DOM engines
+      }
+    }
+    return false;
+  }
+
   /**
-   * Start watching for AI response
-   * ENHANCED: Longer timeout for image/video generation, better content detection
+   * Start watching for AI response using a two-signal MutationObserver state machine:
+   *  1. Primary semantic signal: Stop/streaming indicator mounts then unmounts + post-response toolbar appears.
+   *  2. Fallback signal: Trailing debounced DOM silence after assistant content mutates.
    */
-  startWatchingForResponse(responsesBefore: number): void {
+  startWatchingForResponse(responsesBefore: number, hostnameOverride?: string): void {
     this.stopWatching();
     this.isWaitingForResponse = true;
-    let stableCount = 0;
-    let lastContent = '';
-    let lastChangeAt = Date.now();
+
+    const adapter = this.getActiveAdapter(hostnameOverride);
     const startAt = Date.now();
     const initialContent = this.getLatestResponse() || '';
-    const INACTIVITY_TIMEOUT_MS = 180000;
-    const HARD_TIMEOUT_MS = 600000;
 
-    this.responseCheckInterval = window.setInterval(() => {
+    let hasStartedStreaming = false;
+    let sawStopButton = false;
+    let lastContentSignature = '';
+    let lastChangeAt = Date.now();
+    let settled = false;
+    let scheduledFastFlush = false;
+
+    const clearSilenceTimer = () => {
+      if (this.silenceTimer !== null) {
+        clearTimeout(this.silenceTimer);
+        this.silenceTimer = null;
+      }
+      scheduledFastFlush = false;
+    };
+
+    const finalize = () => {
+      if (settled || !this.isWaitingForResponse) return;
+      settled = true;
+
+      let content = this.getLatestResponse();
+      if (!content && this.isQwenHost()) {
+        content = this.getLatestQwenResponse(true);
+      }
+      const hasMedia = this.checkForMediaContent();
+
+      this.stopWatching();
+
+      const finalContent = content || (hasMedia ? '[AI generated media content]' : null);
+      if (finalContent && finalContent !== this.lastResponseText) {
+        this.lastResponseText = finalContent;
+        console.log('[SimpleChatBridge] Response complete!', finalContent.substring(0, 100));
+        this.callbacks.onResponse?.(finalContent);
+      }
+    };
+
+    const scheduleFinalize = (delayMs: number, fastFlush: boolean) => {
+      if (settled) return;
+      if (this.silenceTimer !== null) {
+        // Already armed for fast flush or waiting on the same signature: don't push out.
+        if (scheduledFastFlush || !fastFlush) return;
+        clearTimeout(this.silenceTimer);
+      }
+      scheduledFastFlush = fastFlush;
+      this.silenceTimer = window.setTimeout(finalize, delayMs);
+    };
+
+    const evaluateState = () => {
+      if (settled || !this.isWaitingForResponse) return;
+
       const currentResponseCount = this.countModelResponses();
       let content = this.getLatestResponse();
       if (!content && this.isQwenHost()) {
         content = this.getLatestQwenResponse(true);
       }
+      const hasMedia = this.checkForMediaContent();
+      const streaming = this.isPageStreaming(hostnameOverride);
 
-      // Check if a new response appeared OR existing latest response content changed
       const hasNewResponse = currentResponseCount > responsesBefore;
-      const hasUpdatedLatest = !!content && content !== initialContent;
+      const hasUpdatedLatest = Boolean(content && content !== initialContent);
 
-      if (hasNewResponse || hasUpdatedLatest) {
-        const streaming = this.isStreaming();
-
-        // Also check for image/media content in the latest response
-        const hasMedia = this.checkForMediaContent();
-
-        console.log('[SimpleChatBridge] Checking response...', {
-          newContent: !!content,
-          streaming,
-          contentLength: content?.length || 0,
-          hasMedia,
-          responseCount: currentResponseCount,
-        });
-
-        if (content || hasMedia) {
-          const currentContentSignature = `${content || ''}-${hasMedia}`;
-
-          if (currentContentSignature !== lastContent) {
-            // Content changed
-            stableCount = 0;
-            lastContent = currentContentSignature;
-            lastChangeAt = Date.now();
-          } else {
-            // Content is stable
-            stableCount++;
-            const streamStalled = streaming && Date.now() - lastChangeAt > 12000;
-            if (stableCount >= 3 && (!streaming || streamStalled)) {
-              // If streaming appears stuck but content has been stable for long enough,
-              // finalize anyway (Qwen occasionally leaves stop indicators mounted).
-              this.stopWatching();
-
-              // For media responses, create a placeholder message
-              const finalContent = content || (hasMedia ? '[AI generated media content]' : null);
-
-              if (finalContent && finalContent !== this.lastResponseText) {
-                this.lastResponseText = finalContent;
-                console.log(
-                  '[SimpleChatBridge] Response complete!',
-                  finalContent.substring(0, 100)
-                );
-                this.callbacks.onResponse?.(finalContent);
-              }
-            }
-          }
-        }
+      if (hasNewResponse || hasUpdatedLatest || streaming) {
+        hasStartedStreaming = true;
       }
-    }, 1000);
 
-    this.responseTimeoutTimer = window.setInterval(() => {
-      if (this.isWaitingForResponse) {
-        const elapsedMs = Date.now() - startAt;
-        const inactiveMs = Date.now() - lastChangeAt;
+      const currentSignature = content || hasMedia ? `${content || ''}-${hasMedia}` : '';
+      const contentMutated = Boolean(currentSignature) && currentSignature !== lastContentSignature;
 
-        if (elapsedMs < HARD_TIMEOUT_MS && inactiveMs < INACTIVITY_TIMEOUT_MS) {
+      if (contentMutated) {
+        lastContentSignature = currentSignature;
+        lastChangeAt = Date.now();
+        clearSilenceTimer();
+      }
+
+      if (streaming) {
+        sawStopButton = true;
+        const streamStalled =
+          hasStartedStreaming && Boolean(currentSignature) && Date.now() - lastChangeAt > 12000;
+        if (!streamStalled) {
+          clearSilenceTimer();
           return;
         }
+      }
 
-        const timeoutReason =
-          elapsedMs >= HARD_TIMEOUT_MS
-            ? `hard timeout after ${Math.round(elapsedMs / 1000)}s`
-            : `inactivity timeout after ${Math.round(inactiveMs / 1000)}s`;
-        console.warn(`[SimpleChatBridge] Response timeout (${timeoutReason})`);
-        this.stopWatching();
+      if (!hasStartedStreaming || !currentSignature) {
+        return;
+      }
 
-        // Even on timeout, try to get whatever response is there
-        const finalContent = this.getLatestResponse() || this.getLatestQwenResponse(true);
-        if (finalContent && finalContent !== this.lastResponseText) {
-          console.log(
-            '[SimpleChatBridge] Captured response on timeout:',
-            finalContent.substring(0, 100)
-          );
-          this.lastResponseText = finalContent;
-          this.callbacks.onResponse?.(finalContent);
-        } else {
-          this.callbacks.onError?.('Response timeout');
-        }
+      const latestNode = this.getLatestAssistantNode(adapter);
+      const hasActionToolbar = this.hasDoneActionToolbar(latestNode, adapter);
+
+      if (sawStopButton && hasActionToolbar && !streaming) {
+        // Brief flush allows syntax-highlighted code blocks to swap in after streaming ends.
+        scheduleFinalize(150, true);
+        return;
+      }
+
+      scheduleFinalize(adapter.silenceMs, false);
+    };
+
+    const chatContainer = this.resolveChatContainer(adapter);
+    if (chatContainer && typeof MutationObserver !== 'undefined') {
+      this.responseObserver = new MutationObserver(() => {
+        evaluateState();
+      });
+      this.responseObserver.observe(chatContainer, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ['data-is-streaming', 'data-streaming', 'class'],
+      });
+    }
+
+    if (document.body && typeof MutationObserver !== 'undefined') {
+      this.stopObserver = new MutationObserver(() => {
+        evaluateState();
+      });
+      this.stopObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: [
+          'disabled',
+          'aria-disabled',
+          'data-is-streaming',
+          'data-streaming',
+          'class',
+        ],
+      });
+    }
+
+    // Evaluate once immediately in case the host rendered synchronously.
+    evaluateState();
+
+    // Watchdog enforces hard/inactivity timeouts and rescues stalled streaming indicators.
+    this.responseTimeoutTimer = window.setInterval(() => {
+      if (!this.isWaitingForResponse || settled) return;
+
+      const elapsedMs = Date.now() - startAt;
+      const inactiveMs = Date.now() - lastChangeAt;
+
+      if (elapsedMs < adapter.maxWaitMs && inactiveMs < adapter.inactivityTimeoutMs) {
+        evaluateState();
+        return;
+      }
+
+      const timeoutReason =
+        elapsedMs >= adapter.maxWaitMs
+          ? `hard timeout after ${Math.round(elapsedMs / 1000)}s`
+          : `inactivity timeout after ${Math.round(inactiveMs / 1000)}s`;
+      console.warn(`[SimpleChatBridge] Response timeout (${timeoutReason})`);
+      settled = true;
+      this.stopWatching();
+
+      const finalContent = this.getLatestResponse() || this.getLatestQwenResponse(true);
+      if (finalContent && finalContent !== this.lastResponseText) {
+        console.log(
+          '[SimpleChatBridge] Captured response on timeout:',
+          finalContent.substring(0, 100)
+        );
+        this.lastResponseText = finalContent;
+        this.callbacks.onResponse?.(finalContent);
+      } else {
+        this.callbacks.onError?.('Response timeout');
       }
     }, 1000);
   }
@@ -1640,6 +1735,18 @@ class SimpleChatBridge {
    */
   stopWatching(): void {
     this.isWaitingForResponse = false;
+    if (this.silenceTimer !== null) {
+      clearTimeout(this.silenceTimer);
+      this.silenceTimer = null;
+    }
+    if (this.responseObserver) {
+      this.responseObserver.disconnect();
+      this.responseObserver = null;
+    }
+    if (this.stopObserver) {
+      this.stopObserver.disconnect();
+      this.stopObserver = null;
+    }
     if (this.responseCheckInterval) {
       clearInterval(this.responseCheckInterval);
       this.responseCheckInterval = null;
@@ -1671,10 +1778,6 @@ class SimpleChatBridge {
       submitted: false,
       error: 'No send attempted yet',
     };
-    if (this.responseObserver) {
-      this.responseObserver.disconnect();
-      this.responseObserver = null;
-    }
   }
 
   /**
@@ -1687,9 +1790,13 @@ class SimpleChatBridge {
   private extractCleanText(node: Element | null): string | null {
     if (!node) return null;
     const clone = node.cloneNode(true) as HTMLElement;
+    const adapter = this.getActiveAdapter();
+    const extraNoise = adapter.noiseSelectors?.length
+      ? `, ${adapter.noiseSelectors.join(', ')}`
+      : '';
     clone
       .querySelectorAll(
-        'button, [role="button"], .chip, [class*="action"], .chat-compose, textarea, input'
+        `button, [role="button"], [role="toolbar"], .sr-only, .chip, [class*="action"], .chat-compose, textarea, input${extraNoise}`
       )
       .forEach((el) => el.remove());
     const text = (clone.textContent || '').replace(/\s+/g, ' ').trim();

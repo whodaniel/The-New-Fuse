@@ -1873,15 +1873,18 @@ class BackgroundService {
 
       case 'ERROR': {
         const relayError = message.payload as { message?: string; error?: unknown } | null;
-        const relayErrorDetail =
-          relayError?.message ||
-          (relayError ? JSON.stringify(relayError).slice(0, 500) : 'Unknown error');
-        console.error('[FuseConnect v7] Relay error:', relayErrorDetail, relayError ?? '');
-        this.createNotification(
-          'error',
-          'Error',
-          (message.payload as any).message || 'Unknown error'
-        );
+        const relayErrorJson = relayError
+          ? (() => {
+              try {
+                return JSON.stringify(relayError).slice(0, 500);
+              } catch {
+                return String(relayError);
+              }
+            })()
+          : '';
+        const relayErrorDetail = relayError?.message || relayErrorJson || 'Unknown error';
+        console.error('[FuseConnect v7] Relay error:', relayErrorDetail, relayErrorJson);
+        this.createNotification('error', 'Error', relayError?.message || 'Unknown error');
         break;
       }
 
@@ -2064,10 +2067,11 @@ class BackgroundService {
 
     // Create notification
     if (message.to === this.agentId || message.to === 'broadcast') {
+      const safeContent = this.asSafeString(message?.content);
       this.createNotification(
         'message',
         `Message from ${message.from}`,
-        message.content.substring(0, 100)
+        safeContent.substring(0, 100)
       );
     }
 
@@ -2081,7 +2085,7 @@ class BackgroundService {
    * Execute command from another agent
    */
   private async executeCommand(message: AgentMessage): Promise<void> {
-    const content = message.content;
+    const content = this.asSafeString(message?.content);
 
     if (content.startsWith('/inject ')) {
       const text = content.slice(8);
@@ -5373,7 +5377,9 @@ Format as JSON array:
           // Broadcast to relay so OTHER agents (in other browsers/instances) can receive
           if (this.primaryConnection?.readyState === WebSocket.OPEN && message.content) {
             // Deduplication to prevent echo loops
-            const responseHash = simpleHash(`ai:${message.content.substring(0, 500)}`);
+            const responseHash = simpleHash(
+              `ai:${this.asSafeString(message?.content).substring(0, 500)}`
+            );
             const now = Date.now();
 
             if (!this.recentMessageHashes.has(responseHash)) {
@@ -5551,6 +5557,16 @@ Format as JSON array:
         this.broadcastToTabs({ type: 'TOGGLE_PANEL' });
       }
     });
+  }
+
+  private asSafeString(value: unknown): string {
+    if (typeof value === 'string') return value;
+    if (value === null || value === undefined) return '';
+    try {
+      return typeof value === 'object' ? JSON.stringify(value) : String(value);
+    } catch {
+      return String(value);
+    }
   }
 }
 

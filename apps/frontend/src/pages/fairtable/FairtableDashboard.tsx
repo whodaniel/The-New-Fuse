@@ -1,5 +1,17 @@
 import { WorkspaceApiService } from '@/api/workspace';
 import { isFairtableComponentsFeatureEnabled } from '@/config/featureFlags';
+import { GridView, KanbanView, TableView } from '@the-new-fuse/fairtable-components';
+import {
+  DataType,
+  ViewType,
+  evaluateFormula,
+  type CellValue,
+  type AppState as FairtableAppState,
+  type Column as FairtableColumn,
+  type Row as FairtableRow,
+  type Table as FairtableTable,
+  type View as FairtableView,
+} from '@the-new-fuse/fairtable-core';
 import {
   Activity,
   Calendar,
@@ -13,18 +25,6 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import {
-  DataType,
-  ViewType,
-  evaluateFormula,
-  type AppState as FairtableAppState,
-  type CellValue,
-  type Column as FairtableColumn,
-  type Row as FairtableRow,
-  type Table as FairtableTable,
-  type View as FairtableView,
-} from '@the-new-fuse/fairtable-core';
-import { GridView, KanbanView, TableView } from '@the-new-fuse/fairtable-components';
 
 interface WorkspaceTableSummary {
   id: string;
@@ -155,7 +155,9 @@ const PREVIEW_COLUMNS_TO_DISPLAY = PREVIEW_TABLE.columnOrder
   .map((columnId) => PREVIEW_TABLE.columns.find((column) => column.id === columnId))
   .filter(Boolean) as FairtableColumn[];
 
-const PREVIEW_GRID_VIEW = PREVIEW_TABLE.views.find((view) => view.id === 'view_preview_grid') as FairtableView;
+const PREVIEW_GRID_VIEW = PREVIEW_TABLE.views.find(
+  (view) => view.id === 'view_preview_grid'
+) as FairtableView;
 const PREVIEW_KANBAN_VIEW = PREVIEW_TABLE.views.find(
   (view) => view.id === 'view_preview_kanban'
 ) as FairtableView;
@@ -271,7 +273,10 @@ const FairtableDashboard: React.FC = () => {
     void targetColumnId;
   };
 
-  const onNoopAddRow = (parentId?: string | null, defaultValues?: Partial<FairtableRow['data']>) => {
+  const onNoopAddRow = (
+    parentId?: string | null,
+    defaultValues?: Partial<FairtableRow['data']>
+  ) => {
     void parentId;
     void defaultValues;
   };
@@ -377,7 +382,9 @@ const FairtableDashboard: React.FC = () => {
     <div className="p-4 max-w-7xl mx-auto">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">Fairtable Dashboard</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
+            Fairtable Dashboard
+          </h1>
           <p className="text-muted-foreground dark:text-muted-foreground">
             Manage your databases, tables, and collaborative workspaces
           </p>
@@ -393,12 +400,15 @@ const FairtableDashboard: React.FC = () => {
       </div>
 
       {fairtableComponentsEnabled && (
-        <div className="mb-8 bg-transparent dark:bg-transparent rounded-md border border-blue-200 dark:border-blue-800 p-4">
+        <div className="mb-8 bg-white dark:bg-slate-900/80 rounded-md border border-blue-200 dark:border-blue-800 p-4 shadow-sm">
           <div className="flex items-start justify-between gap-4 mb-3">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Fairtable Engine Preview</h2>
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                Fairtable Engine Preview
+              </h2>
               <p className="text-sm text-muted-foreground dark:text-muted-foreground">
-                Runtime wiring is active for {Object.keys(fairtableComponentRegistry).join(', ')} components.
+                Runtime wiring is active for {Object.keys(fairtableComponentRegistry).join(', ')}{' '}
+                components.
               </p>
             </div>
             <span className="text-xs px-2 py-1 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
@@ -412,7 +422,8 @@ const FairtableDashboard: React.FC = () => {
 
           {selectedView === 'timeline' && (
             <p className="mt-2 text-xs text-muted-foreground dark:text-muted-foreground">
-              Timeline route is enabled; preview currently uses TableView until timeline-specific UI parity is reconnected.
+              Timeline route is enabled; preview currently uses TableView until timeline-specific UI
+              parity is reconnected.
             </p>
           )}
         </div>
@@ -452,14 +463,16 @@ const FairtableDashboard: React.FC = () => {
         ].map((stat, idx) => (
           <div
             key={idx}
-            className="bg-transparent dark:bg-transparent p-4 rounded-md shadow-none border border-gray-200 dark:border-gray-700 flex items-center gap-4"
+            className="bg-white dark:bg-slate-900/80 p-4 rounded-md shadow-sm border border-gray-200 dark:border-gray-700 flex items-center gap-4"
           >
             <div className={`p-3 rounded-md ${stat.bg} ${stat.color} dark:bg-opacity-20`}>
               <stat.icon className="w-6 h-6" />
             </div>
             <div>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">{stat.value}</p>
-              <p className="text-sm text-muted-foreground dark:text-muted-foreground">{stat.label}</p>
+              <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+                {stat.label}
+              </p>
             </div>
           </div>
         ))}
@@ -470,8 +483,10 @@ const FairtableDashboard: React.FC = () => {
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Your Tables</h2>
           <div className="flex items-center gap-3">
-            <span className="text-sm text-muted-foreground dark:text-muted-foreground">View as:</span>
-            <div className="flex bg-gray-100 dark:bg-transparent rounded-md p-1">
+            <span className="text-sm text-muted-foreground dark:text-muted-foreground">
+              View as:
+            </span>
+            <div className="flex bg-gray-100 dark:bg-slate-800/80 rounded-md p-1">
               {[
                 { id: 'grid', icon: Grid },
                 { id: 'kanban', icon: Columns },
@@ -482,7 +497,7 @@ const FairtableDashboard: React.FC = () => {
                   onClick={() => setSelectedView(view.id as FairtableViewMode)}
                   className={`p-1.5 rounded-md transition-all ${
                     selectedView === view.id
-                      ? 'bg-transparent dark:bg-gray-600 text-blue-600 shadow-none'
+                      ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-300 shadow-sm'
                       : 'text-muted-foreground hover:text-foreground dark:text-muted-foreground dark:hover:text-gray-200'
                   }`}
                   aria-label={`${view.id} view`}
@@ -499,12 +514,14 @@ const FairtableDashboard: React.FC = () => {
             <div
               key={table.id}
               onClick={() => openTable(table)}
-              className="group bg-transparent dark:bg-transparent rounded-md shadow-none border border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-md transition-all cursor-pointer p-4 flex flex-col gap-4"
+              className="group bg-white dark:bg-slate-900/80 rounded-md shadow-sm border border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-md transition-all cursor-pointer p-4 flex flex-col gap-4"
             >
               <div className="flex justify-between items-start">
                 <div className="flex flex-col gap-1 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-semibold text-lg text-gray-900 dark:text-white">{table.name}</h3>
+                    <h3 className="font-semibold text-lg text-gray-900 dark:text-white">
+                      {table.name}
+                    </h3>
                     <span
                       className={`px-2 py-0.5 rounded-full text-xs font-medium capitalize ${getStatusColor(table.status)}`}
                     >
@@ -554,7 +571,7 @@ const FairtableDashboard: React.FC = () => {
       </div>
 
       {tables.length === 0 && (
-        <div className="bg-transparent dark:bg-transparent rounded-md shadow-none border border-gray-200 dark:border-gray-700 p-12 flex flex-col items-center justify-center text-center">
+        <div className="bg-white dark:bg-slate-900/80 rounded-md shadow-sm border border-gray-200 dark:border-gray-700 p-12 flex flex-col items-center justify-center text-center">
           <Database className="w-16 h-16 text-gray-300 dark:text-muted-foreground mb-4" />
           <p className="text-muted-foreground dark:text-muted-foreground mb-6">
             No tables found. Create your first table to get started.

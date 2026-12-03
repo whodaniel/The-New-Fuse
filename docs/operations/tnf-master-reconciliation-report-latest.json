@@ -1,15 +1,15 @@
 {
-  "timestamp": "2026-11-11T23:42:13.043Z",
+  "timestamp": "2026-12-02T06:23:59.958Z",
   "user": "danielgoldberg",
   "hostname": "Daniels-MacBook-Pro",
   "steps": {
     "environment": {
       "ok": true,
       "verdict": "clean",
-      "durationMs": 1751,
+      "durationMs": 1400,
       "data": {
-        "branch": "main",
-        "commit": "427ef8cc8b",
+        "branch": "wip/maintenance-20261117-011628",
+        "commit": "e9db1b70cc",
         "platform": "darwin",
         "node": "v22.22.3"
       }
@@ -17,38 +17,48 @@
     "schemaIntegrity": {
       "ok": true,
       "verdict": "clean",
-      "durationMs": 1648,
+      "durationMs": 4111,
       "data": {
         "output": "[protocol-schema-gate] OK"
       }
     },
     "selfEvolution": {
-      "ok": false,
-      "verdict": "unresolved",
-      "durationMs": 0,
+      "ok": true,
+      "verdict": "clean",
+      "durationMs": 322396,
       "data": {
-        "status": "skipped"
+        "status": "scanned",
+        "findings": 0,
+        "duplicateGroups": 62,
+        "reclaimableBytes": 4415658
       }
     },
     "codebaseLineage": {
-      "ok": false,
-      "verdict": "unresolved",
-      "durationMs": 1,
+      "ok": true,
+      "verdict": "clean",
+      "durationMs": 1138,
       "data": {
-        "status": "skipped"
+        "status": "verified",
+        "findings": 0,
+        "counts": {
+          "nodes": 9,
+          "edges": 9,
+          "tenantAdminVisibleEdges": 2,
+          "standardUserVisibleEdges": 1
+        }
       }
     },
     "processHealth": {
       "ok": false,
       "verdict": "findings",
-      "findings": 36,
-      "durationMs": 1702,
+      "findings": 30,
+      "durationMs": 2261,
       "data": {
-        "findings": 36,
-        "healthy": 2,
+        "findings": 30,
+        "healthy": 0,
         "detail": [
           "stale: tenant-continuous-qa-loop",
-          "never-ran: tenant-daily-priority-plan",
+          "stale: tenant-daily-priority-plan",
           "stale: tenant-hourly-attribution-audit",
           "stale: tenant-knowledge-scout-sprint",
           "never-ran: tenant-nightly-maintenance",
@@ -58,29 +68,23 @@
           "stale: tenant-personal-archaeology-master-loop",
           "stale: tenant-self-improvement-loop",
           "stale: tenant-terminal-awareness-default",
-          "error: tnf-agent-census",
-          "stale: tnf-agent-registry-reap",
           "stale: tnf-agent-review-cycle",
           "stale: tnf-auto-git-push",
           "stale: tnf-continuous-correction-flywheel",
-          "error: tnf-finops-dev-usage-collector",
           "stale: tnf-growth-blocker-audit",
           "stale: tnf-llm-arena-intel-collector",
           "stale: tnf-llm-ranking-optimizer",
           "stale: tnf-llm-verified-fleet-cycle",
-          "stale: tnf-master-clock-super-cycle",
+          "stale: tnf-marketplace-curation-cycle",
+          "error: tnf-master-clock-super-cycle",
           "stale: tnf-memory-freshness-sweep",
-          "error: tnf-model-default-steward",
           "stale: tnf-openclaw-runtime-sync",
           "stale: tnf-process-health-watchdog",
-          "stale: tnf-recursive-logic-sieve",
-          "stale: tnf-rotate-logs",
-          "error: tnf-self-improvement-scorecard",
-          "error: tnf-self-improvement-scorecard-light",
-          "stale: tnf-semantic-graph-build",
           "stale: tnf-swarm-director-cycle",
           "error: tnf-swarm-role-call-and-scheduling",
+          "stale: tnf-swarm-stress-test",
           "stale: tnf-terminal-awareness-reminder",
+          "stale: tnf-terminal-heartbeat-pulse",
           "stale: tnf-tmux-reap",
           "stale: tnf-twip-macro-board-refresh"
         ]
@@ -89,19 +93,19 @@
     "goalReconciliation": {
       "ok": true,
       "verdict": "clean",
-      "durationMs": 2,
+      "durationMs": 39,
       "data": {
         "goalsConfigFile": false
       }
     }
   },
   "passed": false,
-  "totalDurationMs": 5152,
+  "totalDurationMs": 331451,
   "summary": {
-    "clean": 3,
+    "clean": 5,
     "findings": 1,
-    "unresolved": 2,
+    "unresolved": 0,
     "errored": 0,
-    "totalFindings": 36
+    "totalFindings": 30
   }
 }

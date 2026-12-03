@@ -56,6 +56,7 @@ function buildBlock(repoRoot) {
     '- Stage A inventory authority: `docs/core/FRONTLOAD_MANIFEST.md`',
     '- lifecycle/write readiness: `docs/protocols/TURN_ZERO_MANDATE.md`',
     '- engineering meta-skill: `.agent/skills/tnf-engineering-context/SKILL.md`',
+    '- live resources (Depth-0 force-injected pulse): `node scripts/harness/live-resource-capsule.cjs` (cloud mirror: `GET tnf-sharedstate /context/tnf-live-capsule`); zoom `D0 Pulse -> D1 Index -> D2 Spec -> D3 Ground Truth`',
     '',
     'Do not maintain a copied Stage A checklist here. Do not trust dated provider/port/model facts without current probes.',
     'Before creating a new TNF abstraction, search current code and active workstreams for the same responsibility.',

@@ -248,28 +248,28 @@ const CommunityHub: React.FC = () => {
           {/* Community Stats */}
           {stats && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-              <GlassCard className="rounded-md p-4 text-center border-white/10 bg-transparent/5">
+              <GlassCard className="rounded-md p-4 text-center border-white/10 bg-white/5">
                 <UserGroupIcon className="w-8 h-8 text-blue-600 mx-auto mb-2" />
                 <div className="text-2xl font-bold text-gray-900 dark:text-white">
                   {stats.totalMembers.toLocaleString()}
                 </div>
                 <div className="text-sm text-muted-foreground dark:text-gray-300">Members</div>
               </GlassCard>
-              <GlassCard className="rounded-md p-4 text-center border-white/10 bg-transparent/5">
+              <GlassCard className="rounded-md p-4 text-center border-white/10 bg-white/5">
                 <FireIcon className="w-8 h-8 text-green-600 mx-auto mb-2" />
                 <div className="text-2xl font-bold text-gray-900 dark:text-white">
                   {stats.activeToday.toLocaleString()}
                 </div>
                 <div className="text-sm text-muted-foreground dark:text-gray-300">Active Today</div>
               </GlassCard>
-              <GlassCard className="rounded-md p-4 text-center border-white/10 bg-transparent/5">
+              <GlassCard className="rounded-md p-4 text-center border-white/10 bg-white/5">
                 <ChatBubbleLeftRightIcon className="w-8 h-8 text-purple-600 mx-auto mb-2" />
                 <div className="text-2xl font-bold text-gray-900 dark:text-white">
                   {stats.totalPosts.toLocaleString()}
                 </div>
                 <div className="text-sm text-muted-foreground dark:text-gray-300">Posts</div>
               </GlassCard>
-              <GlassCard className="rounded-md p-4 text-center border-white/10 bg-transparent/5">
+              <GlassCard className="rounded-md p-4 text-center border-white/10 bg-white/5">
                 <ChatBubbleOvalLeftIcon className="w-8 h-8 text-orange-600 mx-auto mb-2" />
                 <div className="text-2xl font-bold text-gray-900 dark:text-white">
                   {stats.totalComments.toLocaleString()}
@@ -346,7 +346,7 @@ const CommunityHub: React.FC = () => {
         {/* Posts List */}
         <div className="space-y-4">
           {posts.length === 0 && (
-            <GlassCard className="rounded-md p-4 border-white/10 bg-transparent/5 text-sm text-gray-300">
+            <GlassCard className="rounded-md p-4 border-white/10 bg-white/5 text-sm text-gray-300">
               No live community posts available.
             </GlassCard>
           )}

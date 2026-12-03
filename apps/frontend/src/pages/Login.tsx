@@ -27,21 +27,24 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-transparent flex flex-col justify-center py-12 sm:px-3 lg:px-8">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="mt-6 text-center text-2xl font-extrabold text-gray-900">
+        <h2 className="mt-6 text-center text-2xl font-extrabold text-gray-900 dark:text-white">
           Sign in to your account
         </h2>
         <p className="mt-2 text-center text-sm text-muted-foreground">
           Or{' '}
-          <Link to="/register" className="font-medium text-blue-600 hover:text-blue-500">
+          <Link
+            to="/register"
+            className="font-medium text-blue-600 dark:text-blue-400 hover:text-blue-500"
+          >
             create a new account
           </Link>
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-transparent py-8 px-4 shadow sm:rounded-md sm:px-10">
+        <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-white/10 py-8 px-4 shadow-xl sm:rounded-xl sm:px-10">
           {error && (
             <div
               className="bg-red-50 border border-red-400 text-red-700 px-4 py-2 rounded mb-4"
@@ -128,7 +131,9 @@ export const Login: React.FC = () => {
                 <div className="w-full border-t border-gray-300"></div>
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-transparent text-muted-foreground">Or continue with</span>
+                <span className="px-2 bg-white dark:bg-slate-900 text-muted-foreground">
+                  Or continue with
+                </span>
               </div>
             </div>
 
@@ -136,7 +141,7 @@ export const Login: React.FC = () => {
               <div>
                 <button
                   type="button"
-                  className="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-none bg-transparent text-sm font-medium text-muted-foreground hover:bg-muted/20"
+                  className="w-full inline-flex justify-center py-2 px-4 border border-gray-300 dark:border-white/15 rounded-md shadow-sm bg-white dark:bg-slate-800 text-sm font-medium text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700"
                 >
                   <span className="sr-only">Sign in with Google</span>
                   <svg
@@ -153,7 +158,7 @@ export const Login: React.FC = () => {
               <div>
                 <button
                   type="button"
-                  className="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-none bg-transparent text-sm font-medium text-muted-foreground hover:bg-muted/20"
+                  className="w-full inline-flex justify-center py-2 px-4 border border-gray-300 dark:border-white/15 rounded-md shadow-sm bg-white dark:bg-slate-800 text-sm font-medium text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700"
                 >
                   <span className="sr-only">Sign in with GitHub</span>
                   <svg

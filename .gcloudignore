@@ -7,77 +7,10 @@ apps/*
 !apps/api/**
 !apps/api-gateway/
 !apps/api-gateway/**
+# Ship the full packages tree. A selective allowlist drifts from Dockerfile.api
+# COPY lines (e.g. control-plane-contracts, code-graph) and breaks Cloud Build.
 !packages/
-packages/*
-!packages/a2a-core/
-!packages/a2a-core/**
-!packages/agent/
-!packages/agent/**
-!packages/ap2-protocol/
-!packages/ap2-protocol/**
-!packages/api-types/
-!packages/api-types/**
-!packages/core/
-!packages/core/**
-!packages/core-error-handling/
-!packages/core-error-handling/**
-!packages/core-monitoring/
-!packages/core-monitoring/**
-!packages/core-vector-db/
-!packages/core-vector-db/**
-!packages/database/
-!packages/database/**
-!packages/eslint-config-custom/
-!packages/eslint-config-custom/**
-!packages/fairtable-adapters/
-!packages/fairtable-adapters/**
-!packages/fairtable-components/
-!packages/fairtable-components/**
-!packages/fairtable-core/
-!packages/fairtable-core/**
-!packages/fairtable-utils/
-!packages/fairtable-utils/**
-!packages/infrastructure/
-!packages/infrastructure/**
-!packages/coding-agent-delegation/
-!packages/coding-agent-delegation/**
-# Depended on as workspace:* by api-gateway/frontend/extensions. Without this
-# re-include the tarball ships a packages/ tree missing it, and the workspace
-# link resolves to nothing inside the image.
-!packages/llm-catalog/
-!packages/llm-catalog/**
-!packages/mcp-core/
-!packages/mcp-core/**
-!packages/n8n-workflows/
-!packages/n8n-workflows/**
-!packages/port-management/
-!packages/port-management/**
-!packages/proto-definitions/
-!packages/proto-definitions/**
-!packages/protocol-contracts/
-!packages/protocol-contracts/**
-!packages/relay-core/
-!packages/relay-core/**
-!packages/security/
-!packages/security/**
-!packages/shared/
-!packages/shared/**
-!packages/tnf-browser/
-!packages/tnf-browser/**
-!packages/tnf-cli/
-!packages/tnf-cli/**
-!packages/tnf-core/
-!packages/tnf-core/**
-!packages/tnf-note-taking/
-!packages/tnf-note-taking/**
-!packages/workflow-engine/
-!packages/workflow-engine/**
-!packages/types/
-!packages/types/**
-!packages/utils/
-!packages/utils/**
-!packages/web-scraping/
-!packages/web-scraping/**
+!packages/**
 # Essential root files
 !package.json
 !pnpm-lock.yaml
@@ -118,6 +51,8 @@ packages/*
 !.claude/agents/**
 # Exclude node_modules and dist from all (these get rebuilt in Docker)
 **/node_modules/
+**/dist/
+**/*.tsbuildinfo
 **/*.test.ts
 **/*.spec.ts
 **/test/

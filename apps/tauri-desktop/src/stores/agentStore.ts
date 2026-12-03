@@ -34,6 +34,7 @@ interface AgentState {
   loading: boolean;
   error: string | null;
   apiOffline: boolean;
+  apiAuthRequired: boolean;
   selectedAgentId: string | null;
 
   // Actions
@@ -54,6 +55,7 @@ export const useAgentStore = create<AgentState>()(
       loading: false,
       error: null,
       apiOffline: false,
+      apiAuthRequired: false,
       selectedAgentId: null,
 
       fetchAgents: async (opts) => {
@@ -72,6 +74,7 @@ export const useAgentStore = create<AgentState>()(
           !force &&
           get().agents.length > 0 &&
           !get().apiOffline &&
+          !get().apiAuthRequired &&
           now - lastSuccessfulFetchAt < FETCH_TTL_MS
         ) {
           return;
@@ -83,7 +86,13 @@ export const useAgentStore = create<AgentState>()(
           if (response.success && response.data) {
             lastSuccessfulFetchAt = Date.now();
             rateLimitedUntil = 0;
-            set({ agents: response.data, loading: false, apiOffline: false, error: null });
+            set({
+              agents: response.data,
+              loading: false,
+              apiOffline: false,
+              apiAuthRequired: false,
+              error: null,
+            });
             return;
           }
 
@@ -93,8 +102,28 @@ export const useAgentStore = create<AgentState>()(
             set({
               loading: false,
               apiOffline: get().agents.length === 0,
+              apiAuthRequired: false,
               error:
                 'Agent list rate-limited (429). Using cached/federated agents — retry shortly.',
+            });
+            return;
+          }
+
+          const isAuthFailure =
+            response.authError === true ||
+            response.status === 401 ||
+            response.status === 403 ||
+            /\b40[13]\b/.test(String(response.error || ''));
+
+          if (isAuthFailure) {
+            set({
+              agents: force ? [] : get().agents,
+              loading: false,
+              apiOffline: false,
+              apiAuthRequired: true,
+              error:
+                response.error ||
+                'HTTP 401: Unauthorized — REST API reachable, authentication required.',
             });
             return;
           }
@@ -103,11 +132,15 @@ export const useAgentStore = create<AgentState>()(
             agents: force ? [] : get().agents,
             loading: false,
             apiOffline: true,
+            apiAuthRequired: false,
             error:
               response.error ||
               'REST API unavailable at localhost:3001. Use Federated Swarm below or start the TNF API.',
           });
         })().finally(() => {
+          if (get().loading) {
+            set({ loading: false });
+          }
           inflightFetch = null;
         });
 

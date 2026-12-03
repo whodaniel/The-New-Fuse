@@ -1,0 +1,12 @@
+{
+  "role": "verified-view",
+  "authorityRoot": ".agent/skills",
+  "viewRoot": ".skills",
+  "policy": "Edit skill bodies only under .agent/skills. Regenerate views with sync-skills-view.cjs.",
+  "symlinkPolicy": "directory-symlinks-forbidden-by-lint-staged",
+  "generatedAt": "2026-11-17T06:23:24.372Z",
+  "sharedNames": 69,
+  "mismatchedBefore": 11,
+  "viewOnlyNames": 42,
+  "checkOnly": false
+}

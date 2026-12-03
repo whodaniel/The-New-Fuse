@@ -120,6 +120,8 @@ describe('AuthService', () => {
     const payload = jwtService.signAsync.mock.calls[0][0];
     expect(payload.roles).toEqual(expect.arrayContaining(['USER', 'user']));
     expect(payload.permissions).toContain('handoff:publish');
+    expect(payload.permissions).toContain('agents:create');
+    expect(payload.permissions).toContain('agents:write');
     expect(payload.permissions).not.toContain('admin:access');
     expect(payload.permissions).not.toContain('system:access');
   });

@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 const AllPages: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [copiedPath, setCopiedPath] = useState<string | null>(null);
 
   const filteredCategories = useMemo(
     () =>
@@ -66,17 +67,19 @@ const AllPages: React.FC = () => {
           <div className="flex-1">
             <input
               type="text"
+              aria-label="Search cataloged pages"
               placeholder="Search pages by name, path, or description..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-transparent dark:bg-transparent text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 border border-gray-300 dark:border-white/15 rounded-md bg-white dark:bg-slate-900/90 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
           <div>
             <select
+              aria-label="Filter pages by category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-transparent dark:bg-transparent text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-4 py-2 border border-gray-300 dark:border-white/15 rounded-md bg-white dark:bg-slate-900/90 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="All">All Categories</option>
               {ALL_PAGE_CATEGORIES.map((category) => (
@@ -100,7 +103,7 @@ const AllPages: React.FC = () => {
               {category.pages.map((page) => (
                 <div
                   key={`${category.name}:${page.path}`}
-                  className="p-4 border rounded-md bg-transparent dark:bg-transparent shadow-none hover:shadow-md transition-all duration-200 hover:scale-105"
+                  className="p-4 border border-gray-200 dark:border-white/10 rounded-md bg-white dark:bg-slate-900/80 shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5"
                 >
                   {(() => {
                     const architecture = architectureMap.get(page.path);
@@ -141,11 +144,15 @@ const AllPages: React.FC = () => {
                       onClick={() => {
                         const fullUrl = `${window.location.origin}${page.path}`;
                         navigator.clipboard.writeText(fullUrl);
+                        setCopiedPath(page.path);
+                        window.setTimeout(() => {
+                          setCopiedPath((prev) => (prev === page.path ? null : prev));
+                        }, 1800);
                       }}
-                      className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-foreground dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors text-sm"
+                      className="px-4 py-2 bg-gray-200 dark:bg-slate-800 text-gray-800 dark:text-gray-200 rounded hover:bg-gray-300 dark:hover:bg-slate-700 transition-colors text-sm font-medium"
                       title="Copy URL to clipboard"
                     >
-                      Copy URL
+                      {copiedPath === page.path ? 'Copied!' : 'Copy URL'}
                     </button>
                   </div>
                 </div>

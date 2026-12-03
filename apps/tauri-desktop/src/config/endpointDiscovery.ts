@@ -29,17 +29,31 @@ export function isRelayHealthPayload(data: unknown): boolean {
   return record.status === 'ok' && (record.relay === 'running' || 'agents' in record);
 }
 
-export async function probeRelayUrl(relayUrl: string, timeoutMs = 2500): Promise<boolean> {
+async function probeRelayStatus(
+  relayUrl: string,
+  timeoutMs = 2500
+): Promise<{ healthy: boolean; authRequired: boolean }> {
   try {
     const res = await fetch(relayHealthUrl(relayUrl), {
       signal: AbortSignal.timeout(timeoutMs),
     });
-    if (!res.ok) return false;
+    if (!res.ok) return { healthy: false, authRequired: false };
     const data = await res.json();
-    return isRelayHealthPayload(data);
+    const healthy = isRelayHealthPayload(data);
+    const authRequired =
+      healthy &&
+      typeof data === 'object' &&
+      data !== null &&
+      (data as Record<string, unknown>).authRequired === true;
+    return { healthy, authRequired };
   } catch {
-    return false;
+    return { healthy: false, authRequired: false };
   }
+}
+
+export async function probeRelayUrl(relayUrl: string, timeoutMs = 2500): Promise<boolean> {
+  const result = await probeRelayStatus(relayUrl, timeoutMs);
+  return result.healthy;
 }
 
 /** True when a health JSON body looks like the Nest REST API (not relay / WS gateway). */
@@ -60,12 +74,19 @@ export function isRestApiHealthPayload(data: unknown): boolean {
   );
 }
 
+export interface RestApiProbeResult {
+  reachable: boolean;
+  authRequired: boolean;
+}
+
 /**
- * REST API must expose Nest/REST surfaces — bare `/health` on a WS gateway is not enough.
- * Prefer cheap `/api/v1/health` (and cousins), reject relay/gateway-shaped payloads, then
- * fall back to a capability probe that tolerates auth walls without listing all agents.
+ * Inspect REST API reachability while distinguishing 200 healthy responses from
+ * 401/403 auth walls and rejecting non-TNF relay/gateway port collisions.
  */
-export async function probeRestApiUrl(apiUrl: string, timeoutMs = 2500): Promise<boolean> {
+export async function inspectRestApiUrl(
+  apiUrl: string,
+  timeoutMs = 2500
+): Promise<RestApiProbeResult> {
   const base = apiUrl.replace(/\/$/, '');
   let sawRelayHealth = false;
   let sawNonRestHealthJson = false;
@@ -76,6 +97,9 @@ export async function probeRestApiUrl(apiUrl: string, timeoutMs = 2500): Promise
         signal: AbortSignal.timeout(timeoutMs),
       });
       if (res.status === 404) continue;
+      if (res.status === 401 || res.status === 403) {
+        return { reachable: true, authRequired: true };
+      }
       if (!res.ok) continue;
 
       const contentType = res.headers.get('content-type') || '';
@@ -85,14 +109,16 @@ export async function probeRestApiUrl(apiUrl: string, timeoutMs = 2500): Promise
           sawRelayHealth = true;
           continue;
         }
-        if (isRestApiHealthPayload(data)) return true;
+        if (isRestApiHealthPayload(data)) {
+          return { reachable: true, authRequired: false };
+        }
         // Explicit REST health path with non-relay / non-gateway JSON is acceptable.
         if (
           path.startsWith('/api/') &&
           !isRelayHealthPayload(data) &&
           !(typeof data === 'object' && data !== null && 'connectedClients' in data)
         ) {
-          return true;
+          return { reachable: true, authRequired: false };
         }
         // Parsed health JSON that is neither relay nor REST (e.g. WS gateway).
         sawNonRestHealthJson = true;
@@ -100,14 +126,18 @@ export async function probeRestApiUrl(apiUrl: string, timeoutMs = 2500): Promise
       }
 
       // Non-JSON 200 on an `/api/*` health path is still REST evidence.
-      if (path.startsWith('/api/')) return true;
+      if (path.startsWith('/api/')) {
+        return { reachable: true, authRequired: false };
+      }
     } catch {
       continue;
     }
   }
 
   // Definitive relay / non-REST health on this host → do not trust a stray capability surface.
-  if (sawRelayHealth || sawNonRestHealthJson) return false;
+  if (sawRelayHealth || sawNonRestHealthJson) {
+    return { reachable: false, authRequired: false };
+  }
 
   // Capability proof without dumping the agent roster (avoids prior /api/agents rate-limit thrash).
   try {
@@ -115,21 +145,32 @@ export async function probeRestApiUrl(apiUrl: string, timeoutMs = 2500): Promise
       method: 'HEAD',
       signal: AbortSignal.timeout(timeoutMs),
     });
-    if (res.ok || res.status === 401 || res.status === 403 || res.status === 405) {
-      return true;
+    if (res.status === 401 || res.status === 403) {
+      return { reachable: true, authRequired: true };
+    }
+    if (res.ok || res.status === 405) {
+      return { reachable: true, authRequired: false };
     }
     // Some servers reject HEAD — retry cheap GET and accept auth walls as "surface exists".
     if (res.status === 404 || res.status === 501) {
       const getRes = await fetch(`${base}/api/agents?limit=1`, {
         signal: AbortSignal.timeout(timeoutMs),
       });
-      return getRes.ok || getRes.status === 401 || getRes.status === 403;
+      if (getRes.status === 401 || getRes.status === 403) {
+        return { reachable: true, authRequired: true };
+      }
+      return { reachable: getRes.ok, authRequired: false };
     }
   } catch {
     // fall through
   }
 
-  return false;
+  return { reachable: false, authRequired: false };
+}
+
+export async function probeRestApiUrl(apiUrl: string, timeoutMs = 2500): Promise<boolean> {
+  const inspected = await inspectRestApiUrl(apiUrl, timeoutMs);
+  return inspected.reachable;
 }
 
 let discoveryCache: { at: number; result: DiscoveredLocalEndpoints } | null = null;
@@ -151,11 +192,19 @@ export async function discoverLocalEndpoints(): Promise<DiscoveredLocalEndpoints
   }
 
   let relayUrl: string | null = null;
+  let authRequiredRelayUrl: string | null = null;
   for (const candidate of LOCAL_RELAY_CANDIDATES) {
-    if (await probeRelayUrl(candidate)) {
+    const probe = await probeRelayStatus(candidate);
+    if (probe.healthy && !probe.authRequired) {
       relayUrl = candidate;
       break;
     }
+    if (probe.healthy && !authRequiredRelayUrl) {
+      authRequiredRelayUrl = candidate;
+    }
+  }
+  if (!relayUrl) {
+    relayUrl = authRequiredRelayUrl;
   }
 
   let apiUrl: string | null = null;

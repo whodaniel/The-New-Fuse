@@ -26,13 +26,31 @@ function bootstrapTempRepo() {
       path.join(protocolScriptsDir, scriptName)
     );
   }
+  const sourceLibDir = path.join(process.cwd(), 'scripts', 'lib');
+  const tempLibDir = path.join(scriptsDir, 'lib');
+  fs.mkdirSync(tempLibDir, { recursive: true });
+  for (const libName of [
+    'tnf-single-instance-guard.cjs',
+    'tnf-fleet-mode.cjs',
+    'tnf-resource-guard.cjs',
+  ]) {
+    const src = path.join(sourceLibDir, libName);
+    if (fs.existsSync(src)) {
+      fs.copyFileSync(src, path.join(tempLibDir, libName));
+    }
+  }
 
   return { tempRoot, protocolsDir, scriptsDir };
 }
 
-function runSupervisor(scriptPath, args) {
+function runSupervisor(scriptPath, args, tempRoot) {
   const stdout = execFileSync('node', [scriptPath, ...args], {
     cwd: process.cwd(),
+    env: {
+      ...process.env,
+      ...(tempRoot ? { HOME: tempRoot } : {}),
+      TNF_CRON_LOAD_GUARD: '0',
+    },
     encoding: 'utf8',
   });
   return JSON.parse(stdout);
@@ -125,14 +143,11 @@ test('dont-die-supervisor remediates stale run window and sweeps stale lock', ()
   });
 
   const scriptPath = path.join(process.cwd(), 'scripts', 'protocols', 'dont-die-supervisor.cjs');
-  const parsed = runSupervisor(scriptPath, [
-    '--repo-root',
-    tempRoot,
-    '--json',
-    '--no-write-report',
-    '--now',
-    nowIso,
-  ]);
+  const parsed = runSupervisor(
+    scriptPath,
+    ['--repo-root', tempRoot, '--json', '--no-write-report', '--now', nowIso],
+    tempRoot
+  );
 
   assert.equal(parsed.ok, true);
   assert.equal(parsed.report.before.summary.escalations.critical > 0, true);

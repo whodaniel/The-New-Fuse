@@ -22,7 +22,7 @@ import { PremiumButton } from './ui/premium/PremiumButton';
 // Skeleton component for StatsCard
 function StatsCardSkeleton() {
   return (
-    <div className="bg-transparent/10 p-4 rounded-md animate-pulse">
+    <div className="bg-white/10 p-4 rounded-md animate-pulse">
       <div className="h-4 bg-slate-700/50 rounded w-3/4 mb-4"></div>
       <div className="h-8 bg-slate-700/50 rounded w-1/2 mb-4"></div>
       <div className="h-3 bg-slate-700/50 rounded w-1/4"></div>
@@ -179,7 +179,7 @@ export function Dashboard() {
                 Mesh: {isRealtimeConnected ? 'Connected' : 'Degraded'}
               </span>
               {lastRealtimeSignal && (
-                <span className="px-2 py-1 rounded-full bg-transparent/5 border border-white/10 text-slate-300">
+                <span className="px-2 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300">
                   Last signal {new Date(lastRealtimeSignal).toLocaleTimeString()}
                 </span>
               )}
@@ -295,7 +295,7 @@ export function Dashboard() {
           title="Agent Collaboration Network"
           gradient="blue"
         >
-          <div className="h-full min-h-[300px] border border-dashed border-white/10 rounded-md bg-transparent/5 p-4">
+          <div className="h-full min-h-[300px] border border-dashed border-white/10 rounded-md bg-white/5 p-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="rounded-md bg-black/25 border border-white/10 p-4">
                 <p className="text-xs uppercase tracking-wide text-slate-400">Connected Agents</p>
@@ -339,7 +339,7 @@ export function Dashboard() {
                 <span className="text-gray-400">CPU Usage</span>
                 <span className="text-white font-bold">{healthSnapshot.cpu}%</span>
               </div>
-              <div className="w-full bg-transparent/10 rounded-full h-2">
+              <div className="w-full bg-white/10 rounded-full h-2">
                 <div
                   className="bg-green-500 h-2 rounded-full"
                   style={{ width: `${healthSnapshot.cpu}%` }}
@@ -350,7 +350,7 @@ export function Dashboard() {
                 <span className="text-gray-400">Memory</span>
                 <span className="text-white font-bold">{healthSnapshot.memory}%</span>
               </div>
-              <div className="w-full bg-transparent/10 rounded-full h-2">
+              <div className="w-full bg-white/10 rounded-full h-2">
                 <div
                   className="bg-blue-500 h-2 rounded-full"
                   style={{ width: `${healthSnapshot.memory}%` }}
@@ -361,7 +361,7 @@ export function Dashboard() {
                 <span className="text-gray-400">Storage</span>
                 <span className="text-white font-bold">{healthSnapshot.storage}%</span>
               </div>
-              <div className="w-full bg-transparent/10 rounded-full h-2">
+              <div className="w-full bg-white/10 rounded-full h-2">
                 <div
                   className="bg-purple-500 h-2 rounded-full"
                   style={{ width: `${healthSnapshot.storage}%` }}
@@ -410,7 +410,7 @@ export function Dashboard() {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="flex items-center justify-between p-3 rounded-md bg-transparent/5 hover:bg-transparent/10 transition-colors cursor-pointer group"
+                className="flex items-center justify-between p-3 rounded-md bg-white/5 hover:bg-white/10 transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-md bg-purple-500/20 flex items-center justify-center text-purple-400 font-bold text-xs">

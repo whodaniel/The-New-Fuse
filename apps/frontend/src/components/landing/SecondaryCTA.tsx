@@ -134,7 +134,7 @@ export const CompactSecondaryCTA: React.FC<Omit<SecondaryCTAProps, 'benefits' | 
         size="lg"
         variant="outline"
         onClick={handleClick}
-        className="bg-transparent hover:bg-muted/30 text-blue-600 border-0 shadow-md hover:shadow-none transition-all whitespace-nowrap"
+        className="bg-white hover:bg-blue-50 text-blue-600 border-0 shadow-md hover:shadow-lg transition-all whitespace-nowrap"
       >
         {ctaText}
         <ArrowRight className="ml-2 w-5 h-5" />

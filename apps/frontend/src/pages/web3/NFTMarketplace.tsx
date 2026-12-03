@@ -251,7 +251,7 @@ const NFTMarketplace: React.FC = () => {
         ].map((stat, idx) => (
           <div
             key={idx}
-            className="bg-transparent dark:bg-transparent p-4 rounded-md shadow-none border border-gray-200 dark:border-gray-700"
+            className="bg-white dark:bg-slate-900/80 p-4 rounded-md shadow-sm border border-gray-200 dark:border-gray-700"
           >
             <p className="text-sm text-muted-foreground dark:text-muted-foreground mb-1">
               {stat.label}
@@ -266,23 +266,25 @@ const NFTMarketplace: React.FC = () => {
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-transparent dark:bg-transparent p-4 rounded-md shadow-none border border-gray-200 dark:border-gray-700 mb-6">
+      <div className="bg-white dark:bg-slate-900/80 p-4 rounded-md shadow-sm border border-gray-200 dark:border-gray-700 mb-6">
         <div className="flex gap-4 flex-wrap">
           <div className="flex-1 min-w-[200px] relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
+              aria-label="Search NFTs"
               placeholder="Search NFTs..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-transparent dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
             />
           </div>
 
           <select
+            aria-label="Filter NFTs by category"
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-transparent dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none cursor-pointer"
+            className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none cursor-pointer"
           >
             <option value="all">All Categories</option>
             <option value="AI Agents">AI Agents</option>
@@ -304,7 +306,7 @@ const NFTMarketplace: React.FC = () => {
             <div
               key={nft.id}
               onClick={() => openNFTDetail(nft)}
-              className="group bg-transparent dark:bg-transparent rounded-md shadow-none border border-gray-200 dark:border-gray-700 overflow-hidden cursor-pointer hover:-translate-y-1 hover:shadow-none hover:border-purple-300 dark:hover:border-purple-600 transition-all duration-300"
+              className="group bg-white dark:bg-slate-900/80 rounded-md shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden cursor-pointer hover:-translate-y-1 hover:shadow-md hover:border-purple-300 dark:hover:border-purple-600 transition-all duration-300"
             >
               <div className="relative h-[250px] overflow-hidden">
                 {nft.image ? (
@@ -387,12 +389,19 @@ const NFTMarketplace: React.FC = () => {
             if (e.target === e.currentTarget) closeModal();
           }}
         >
-          <div className="bg-transparent dark:bg-transparent rounded-md shadow-none max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
-            <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center sticky top-0 bg-transparent dark:bg-transparent z-10">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedNFT.name}
+            className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-white/15 rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200"
+          >
+            <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md z-10">
               <h2 className="text-xl font-bold text-gray-900 dark:text-white truncate pr-4">
                 {selectedNFT.name}
               </h2>
               <button
+                type="button"
+                aria-label="Close NFT details"
                 onClick={closeModal}
                 className="p-1 rounded-full hover:bg-muted/30 dark:hover:bg-gray-700 text-muted-foreground"
               >

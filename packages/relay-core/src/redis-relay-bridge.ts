@@ -41,6 +41,8 @@ export class RedisRelayBridge extends EventEmitter {
   private upstashClient: UpstashRedis | null = null;
   private config: RedisRelayBridgeConfig;
   private connected: boolean = false;
+  private readonly agentSubscriptions = new Map<string, (envelope: TNFEnvelope) => void>();
+  private subscriberListenerAttached: boolean = false;
 
   constructor(config: Partial<RedisRelayBridgeConfig> = {}) {
     super();
@@ -90,6 +92,27 @@ export class RedisRelayBridge extends EventEmitter {
       console.error('[Redis-Bridge] Subscriber error:', err);
       this.emit('error', err);
     });
+
+    this.ensureSubscriberListener();
+  }
+
+  private ensureSubscriberListener(): void {
+    if (this.subscriberListenerAttached) return;
+    this.subscriberListenerAttached = true;
+
+    this.redisSubscriber.on('message', (ch: string, message: string) => {
+      const callback = this.agentSubscriptions.get(ch);
+      if (!callback) return;
+
+      try {
+        const envelope = validateTNFEnvelope(JSON.parse(message));
+        console.log(`[Redis-Bridge] Received from ${ch}:`, envelope.id);
+        callback(envelope);
+        this.emit('egress', envelope);
+      } catch (error) {
+        console.error('[Redis-Bridge] Invalid egress message:', error);
+      }
+    });
   }
 
   /**
@@ -120,6 +143,7 @@ export class RedisRelayBridge extends EventEmitter {
    * Disconnect from Redis
    */
   async disconnect(): Promise<void> {
+    this.agentSubscriptions.clear();
     await this.redisClient.quit();
     await this.redisSubscriber.quit();
     this.connected = false;
@@ -191,21 +215,13 @@ export class RedisRelayBridge extends EventEmitter {
     callback: (envelope: TNFEnvelope) => void
   ): Promise<void> {
     const channel = `${this.config.egressChannelPrefix}:${agentId}`;
+    this.ensureSubscriberListener();
+    const alreadySubscribed = this.agentSubscriptions.has(channel);
+    this.agentSubscriptions.set(channel, callback);
 
-    await this.redisSubscriber.subscribe(channel);
-
-    this.redisSubscriber.on('message', (ch: string, message: string) => {
-      if (ch === channel) {
-        try {
-          const envelope = validateTNFEnvelope(JSON.parse(message));
-          console.log(`[Redis-Bridge] Received from ${channel}:`, envelope.id);
-          callback(envelope);
-          this.emit('egress', envelope);
-        } catch (error) {
-          console.error('[Redis-Bridge] Invalid egress message:', error);
-        }
-      }
-    });
+    if (!alreadySubscribed) {
+      await this.redisSubscriber.subscribe(channel);
+    }
 
     console.log(`[Redis-Bridge] Subscribed to ${channel}`);
   }
@@ -215,6 +231,7 @@ export class RedisRelayBridge extends EventEmitter {
    */
   async unsubscribeFromAgent(agentId: string): Promise<void> {
     const channel = `${this.config.egressChannelPrefix}:${agentId}`;
+    this.agentSubscriptions.delete(channel);
     await this.redisSubscriber.unsubscribe(channel);
     console.log(`[Redis-Bridge] Unsubscribed from ${channel}`);
   }

@@ -281,11 +281,11 @@ export class AuthController {
     return this.authService.forgotPassword(body.email, body.cfTurnstileToken, ipAddress);
   }
 
-  @Get('verify-email')
+  @Post('verify-email')
   @Version(['1', VERSION_NEUTRAL])
   @ApiOperation({ summary: 'Verify email using token after registration' })
-  @ApiResponse({ status: 302, description: 'Redirect to success page after verification' })
-  async verifyEmail() {
+  @ApiResponse({ status: 200, description: 'Email verified successfully' })
+  async verifyEmail(@Body() body: { token: string }) {
     // Placeholder for email verification redirect logic
     // Implementation can mean rendering a React SPA route; return helpful object here
     return {

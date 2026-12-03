@@ -254,4 +254,22 @@ describe('SimpleChatBridge injection', () => {
       method: 'unconfirmed-submit',
     });
   });
+
+  it('fails quietly without onError callback on non-chat pages lacking input and send button', async () => {
+    jest.setTimeout(10000);
+    document.body.innerHTML = '<main><h1>Model Catalog</h1><div class="cards"></div></main>';
+    const onError = jest.fn();
+    simpleChatBridge.init({ onError });
+
+    const success = await simpleChatBridge.sendMessage('test ping');
+
+    expect(success).toBe(false);
+    expect(simpleChatBridge.getLastSendResult()).toMatchObject({
+      success: false,
+      injected: false,
+      submitted: false,
+      error: 'Chat input not found',
+    });
+    expect(onError).not.toHaveBeenCalled();
+  });
 });

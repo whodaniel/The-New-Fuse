@@ -441,7 +441,7 @@ export function OAuthInstanceRotationControl() {
       <div className="flex flex-wrap gap-2">
         <button
           onClick={loadBindings}
-          className="rounded-md border border-white/20 px-3 py-2 text-xs text-slate-100 hover:bg-transparent/10"
+          className="rounded-md border border-white/20 px-3 py-2 text-xs text-slate-100 hover:bg-white/10"
         >
           Load Stored Bindings
         </button>

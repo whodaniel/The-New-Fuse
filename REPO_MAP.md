@@ -21,16 +21,16 @@ with each other (see "Contradictory docs" below).
 
 - Live product development on the V2 architecture, latest commit 2026-11-20
   (main `80ec9bb5282141`). ~100 packages and 12 apps, including the frontend —
-  the only repo with a frontend. The only Rust in the fleet lives here
-  (3 Cargo.toml: Tauri desktop, a Cloudflare accelerator, a relay-core
-  native envelope validator).
+  the only repo with a frontend. The only Rust in the fleet lives here (3
+  Cargo.toml: Tauri desktop, a Cloudflare accelerator, a relay-core native
+  envelope validator).
 - It has its own parallel implementations of the same components (its own
   tnf-core, relay-core, api, cli). These are NOT the V3 packages.
 - Release forwarding runs from HERE, via `scripts/sync-repos.sh`
   (`pnpm run sync:repos`, manual — no GitHub Actions in any repo): a filtered
   copy goes to the public `The-New-Fuse` (proprietary paths replaced by stubs)
-  and to private `fuse-control-plane`. The public repo lags: neither the
-  Nov 17 nor the Nov 20 monorepo work had been forwarded as of Nov 21.
+  and to private `fuse-control-plane`. The public repo lags: neither the Nov 17
+  nor the Nov 20 monorepo work had been forwarded as of Nov 21.
 
 ## whodaniel/The-New-Fuse (public) — publication of the monorepo line only
 
@@ -41,15 +41,15 @@ with each other (see "Contradictory docs" below).
 ## How the repos relate
 
 - V3 was seeded from a one-time file snapshot of the monorepo at commit
-  `87d2111c8ff` (2026-09-21) and given a fresh history starting 2026-09-22.
-  A snapshot is not a merge: the two repos share ZERO commits, on any branch
-  (743 v3 commits vs 12,882 mono commits).
+  `87d2111c8ff` (2026-09-21) and given a fresh history starting 2026-09-22. A
+  snapshot is not a merge: the two repos share ZERO commits, on any branch (743
+  v3 commits vs 12,882 mono commits).
 - 86.1% of the v3 repo's files (2,085 of 2,421) exist nowhere in the monorepo.
-  The shared content is almost entirely the `.agent/` skills layer
-  (325 of 336 shared files) — not product code.
+  The shared content is almost entirely the `.agent/` skills layer (325 of 336
+  shared files) — not product code.
 - Consolidation is not a git operation: disjoint histories plus parallel
-  implementations mean unifying them would be a component-by-component
-  porting project. Do not attempt a merge; raise it as a decision for Daniel.
+  implementations mean unifying them would be a component-by-component porting
+  project. Do not attempt a merge; raise it as a decision for Daniel.
 
 ## Contradictory docs (do not trust either one alone)
 

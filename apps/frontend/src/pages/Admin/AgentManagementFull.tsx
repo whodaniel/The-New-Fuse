@@ -14,6 +14,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import {
   CartesianGrid,
   Legend,
@@ -68,6 +70,7 @@ const toFiniteNumber = (value: unknown): number => {
 };
 
 export default function AgentManagementFull() {
+  const navigate = useNavigate();
   const [agents, setAgents] = useState<Agent[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -155,52 +158,100 @@ export default function AgentManagementFull() {
 
   const getStatusBadge = (status: Agent['status']) => {
     const badges = {
-      running: { bg: 'bg-green-100', text: 'text-green-800', icon: CheckCircle },
-      stopped: { bg: 'bg-gray-100', text: 'text-gray-800', icon: StopCircle },
-      error: { bg: 'bg-red-100', text: 'text-red-800', icon: XCircle },
-      starting: { bg: 'bg-yellow-100', text: 'text-yellow-800', icon: AlertCircle },
+      running: {
+        bg: 'bg-emerald-500/15 border border-emerald-500/30',
+        text: 'text-emerald-300',
+        icon: CheckCircle,
+      },
+      stopped: {
+        bg: 'bg-slate-500/15 border border-slate-500/30',
+        text: 'text-slate-300',
+        icon: StopCircle,
+      },
+      error: {
+        bg: 'bg-red-500/15 border border-red-500/30',
+        text: 'text-red-300',
+        icon: XCircle,
+      },
+      starting: {
+        bg: 'bg-amber-500/15 border border-amber-500/30',
+        text: 'text-amber-300',
+        icon: AlertCircle,
+      },
     };
-    return badges[status];
+    return badges[status] || badges.stopped;
   };
 
   const getTypeBadge = (type: Agent['type']) => {
     const badges = {
-      chatbot: 'bg-blue-100 text-blue-800',
-      assistant: 'bg-purple-100 text-purple-800',
-      automation: 'bg-green-100 text-green-800',
-      analytics: 'bg-orange-100 text-orange-800',
+      chatbot: 'bg-blue-500/15 border border-blue-500/30 text-blue-300',
+      assistant: 'bg-purple-500/15 border border-purple-500/30 text-purple-300',
+      automation: 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300',
+      analytics: 'bg-orange-500/15 border border-orange-500/30 text-orange-300',
     };
-    return badges[type];
+    return badges[type] || badges.assistant;
   };
 
-  const handleAgentAction = (agentId: string, action: 'start' | 'stop' | 'restart' | 'delete') => {
-    console.log(`${action} agent ${agentId}`);
-    // Implement agent actions
+  const handleAgentAction = async (
+    agentId: string,
+    action: 'start' | 'stop' | 'restart' | 'delete'
+  ) => {
+    if (action === 'delete' && !confirm('Are you sure you want to delete this agent?')) {
+      return;
+    }
+
+    try {
+      const encodedId = encodeURIComponent(agentId);
+      let response: Response;
+
+      if (action === 'start') {
+        response = await authFetch(`/api/agents/${encodedId}/activate`, { method: 'PUT' });
+      } else if (action === 'stop') {
+        response = await authFetch(`/api/agents/${encodedId}/deactivate`, { method: 'PUT' });
+      } else if (action === 'restart') {
+        response = await authFetch(`/api/agents/${encodedId}/deploy`, { method: 'POST' });
+      } else {
+        response = await authFetch(`/api/agents/${encodedId}`, { method: 'DELETE' });
+      }
+
+      if (!response.ok) {
+        throw new Error(`Action "${action}" failed (${response.status})`);
+      }
+
+      await loadAgents();
+      toast.success(`Agent ${action} completed`);
+    } catch (error) {
+      console.error(`Failed to ${action} agent ${agentId}:`, error);
+      toast.error(error instanceof Error ? error.message : `Failed to ${action} agent`);
+    }
   };
 
   return (
-    <div className="p-4 max-w-[1600px] mx-auto bg-transparent min-h-screen">
+    <div className="p-4 md:p-6 max-w-[1600px] mx-auto min-h-screen text-slate-100">
       {/* Header */}
       <div className="mb-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 mb-2 flex items-center">
-              <Bot className="h-8 w-8 mr-3 text-blue-600" />
+            <h1 className="text-2xl font-bold text-white mb-2 flex items-center">
+              <Bot className="h-8 w-8 mr-3 text-blue-400" />
               Agent Management
             </h1>
-            <p className="text-muted-foreground">
-              Monitor and control AI agents across the platform
-            </p>
+            <p className="text-slate-400">Monitor and control AI agents across the platform</p>
           </div>
           <div className="flex items-center space-x-3">
             <button
+              type="button"
               onClick={loadAgents}
-              className="px-4 py-2 border border-gray-300 rounded-md hover:bg-muted/20 flex items-center"
+              className="px-4 py-2 border border-white/15 bg-slate-900/60 text-slate-200 rounded-md hover:bg-white/10 flex items-center transition-colors"
             >
               <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
               Refresh
             </button>
-            <button className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 flex items-center">
+            <button
+              type="button"
+              onClick={() => navigate('/agents/new')}
+              className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-500 flex items-center transition-colors"
+            >
               <Plus className="h-4 w-4 mr-2" />
               Deploy Agent
             </button>
@@ -209,182 +260,196 @@ export default function AgentManagementFull() {
       </div>
 
       {loadError && (
-        <div className="mb-6 rounded-md border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
+        <div className="mb-6 rounded-md border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-200">
           {loadError}
         </div>
       )}
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-        <div className="bg-transparent rounded-md shadow-none p-4">
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Total Agents</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+              <p className="text-sm text-slate-400">Total Agents</p>
+              <p className="text-2xl font-bold text-white">{stats.total}</p>
             </div>
-            <Bot className="h-12 w-12 text-blue-500 opacity-20" />
+            <Bot className="h-12 w-12 text-blue-400 opacity-60" />
           </div>
         </div>
-        <div className="bg-transparent rounded-md shadow-none p-4">
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Running</p>
-              <p className="text-2xl font-bold text-green-600">{stats.running}</p>
+              <p className="text-sm text-slate-400">Running</p>
+              <p className="text-2xl font-bold text-emerald-400">{stats.running}</p>
             </div>
-            <Play className="h-12 w-12 text-green-500 opacity-20" />
+            <Play className="h-12 w-12 text-emerald-400 opacity-60" />
           </div>
         </div>
-        <div className="bg-transparent rounded-md shadow-none p-4">
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">With Errors</p>
-              <p className="text-2xl font-bold text-red-600">{stats.error}</p>
+              <p className="text-sm text-slate-400">With Errors</p>
+              <p className="text-2xl font-bold text-red-400">{stats.error}</p>
             </div>
-            <AlertCircle className="h-12 w-12 text-red-500 opacity-20" />
+            <AlertCircle className="h-12 w-12 text-red-400 opacity-60" />
           </div>
         </div>
-        <div className="bg-transparent rounded-md shadow-none p-4">
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Total Requests</p>
-              <p className="text-2xl font-bold text-purple-600">
+              <p className="text-sm text-slate-400">Total Requests</p>
+              <p className="text-2xl font-bold text-purple-400">
                 {agents.reduce((sum, a) => sum + a.requestsHandled, 0).toLocaleString()}
               </p>
             </div>
-            <Activity className="h-12 w-12 text-purple-500 opacity-20" />
+            <Activity className="h-12 w-12 text-purple-400 opacity-60" />
           </div>
         </div>
       </div>
 
       {/* Agent List */}
-      <div className="bg-transparent rounded-md shadow-none overflow-hidden mb-8">
+      <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md overflow-hidden mb-8">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-border/50">
-            <thead className="bg-transparent">
+          <table className="min-w-full divide-y divide-white/10">
+            <thead className="bg-slate-950/60">
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Agent
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Type
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Uptime
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Requests
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Response Time
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Resources
                 </th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-transparent divide-y divide-border/50">
-              {agents.map((agent) => {
-                const statusBadge = getStatusBadge(agent.status);
-                const StatusIcon = statusBadge.icon;
-                return (
-                  <tr key={agent.id} className="hover:bg-muted/20">
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0 h-10 w-10 bg-blue-100 rounded-md flex items-center justify-center">
-                          <Bot className="h-6 w-6 text-blue-600" />
+            <tbody className="divide-y divide-white/10">
+              {agents.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="px-3 py-10 text-center text-slate-400">
+                    {loading ? 'Loading agents...' : 'No agents available'}
+                  </td>
+                </tr>
+              ) : (
+                agents.map((agent) => {
+                  const statusBadge = getStatusBadge(agent.status);
+                  const StatusIcon = statusBadge.icon;
+                  return (
+                    <tr key={agent.id} className="hover:bg-white/5 transition-colors">
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <div className="flex items-center">
+                          <div className="flex-shrink-0 h-10 w-10 bg-blue-500/15 border border-blue-500/30 rounded-md flex items-center justify-center">
+                            <Bot className="h-6 w-6 text-blue-400" />
+                          </div>
+                          <div className="ml-4">
+                            <div className="text-sm font-medium text-white">{agent.name}</div>
+                            <div className="text-xs text-slate-400">ID: {agent.id}</div>
+                          </div>
                         </div>
-                        <div className="ml-4">
-                          <div className="text-sm font-medium text-gray-900">{agent.name}</div>
-                          <div className="text-xs text-muted-foreground">ID: {agent.id}</div>
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <span
+                          className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getTypeBadge(agent.type)}`}
+                        >
+                          {agent.type}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <span
+                          className={`px-2 py-1 inline-flex items-center text-xs leading-5 font-semibold rounded-full ${statusBadge.bg} ${statusBadge.text}`}
+                        >
+                          <StatusIcon className="h-3 w-3 mr-1" />
+                          {agent.status}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap text-sm text-slate-300">
+                        {agent.uptime}
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap text-sm text-slate-200">
+                        {agent.requestsHandled.toLocaleString()}
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <div className="text-sm text-slate-200">{agent.avgResponseTime}ms</div>
+                        <div className="text-xs text-slate-400">Error: {agent.errorRate}%</div>
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <div className="text-xs text-slate-400">
+                          <div>CPU: {agent.cpuUsage}%</div>
+                          <div>Mem: {agent.memoryUsage}MB</div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span
-                        className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getTypeBadge(agent.type)}`}
-                      >
-                        {agent.type}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span
-                        className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${statusBadge.bg} ${statusBadge.text}`}
-                      >
-                        <StatusIcon className="h-3 w-3 mr-1" />
-                        {agent.status}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm text-muted-foreground">
-                      {agent.uptime}
-                    </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                      {agent.requestsHandled.toLocaleString()}
-                    </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{agent.avgResponseTime}ms</div>
-                      <div className="text-xs text-muted-foreground">Error: {agent.errorRate}%</div>
-                    </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-xs text-muted-foreground">
-                        <div>CPU: {agent.cpuUsage}%</div>
-                        <div>Mem: {agent.memoryUsage}MB</div>
-                      </div>
-                    </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-right text-sm font-medium">
-                      <div className="flex items-center justify-end space-x-2">
-                        {agent.status === 'running' ? (
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap text-right text-sm font-medium">
+                        <div className="flex items-center justify-end space-x-2">
+                          {agent.status === 'running' ? (
+                            <button
+                              type="button"
+                              onClick={() => handleAgentAction(agent.id, 'stop')}
+                              className="text-amber-400 hover:text-amber-300 rounded p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                              title="Stop"
+                              aria-label={`Stop agent ${agent.name}`}
+                            >
+                              <Pause className="h-4 w-4" />
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleAgentAction(agent.id, 'start')}
+                              className="text-emerald-400 hover:text-emerald-300 rounded p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                              title="Start"
+                              aria-label={`Start agent ${agent.name}`}
+                            >
+                              <Play className="h-4 w-4" />
+                            </button>
+                          )}
                           <button
-                            onClick={() => handleAgentAction(agent.id, 'stop')}
-                            className="text-yellow-600 hover:text-yellow-900 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500 focus-visible:ring-offset-1"
-                            title="Stop"
-                            aria-label={`Stop agent ${agent.name}`}
+                            type="button"
+                            onClick={() => handleAgentAction(agent.id, 'restart')}
+                            className="text-blue-400 hover:text-blue-300 rounded p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                            title="Restart"
+                            aria-label={`Restart agent ${agent.name}`}
                           >
-                            <Pause className="h-4 w-4" />
+                            <RefreshCw className="h-4 w-4" />
                           </button>
-                        ) : (
                           <button
-                            onClick={() => handleAgentAction(agent.id, 'start')}
-                            className="text-green-600 hover:text-green-900 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-1"
-                            title="Start"
-                            aria-label={`Start agent ${agent.name}`}
+                            type="button"
+                            onClick={() => navigate(`/agents/${agent.id}`)}
+                            className="text-slate-300 hover:text-white rounded p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                            title="Settings"
+                            aria-label={`Agent settings for ${agent.name}`}
                           >
-                            <Play className="h-4 w-4" />
+                            <Settings className="h-4 w-4" />
                           </button>
-                        )}
-                        <button
-                          onClick={() => handleAgentAction(agent.id, 'restart')}
-                          className="text-blue-600 hover:text-blue-900 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
-                          title="Restart"
-                          aria-label={`Restart agent ${agent.name}`}
-                        >
-                          <RefreshCw className="h-4 w-4" />
-                        </button>
-                        <button
-                          className="text-muted-foreground hover:text-gray-900 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-500 focus-visible:ring-offset-1"
-                          title="Settings"
-                          aria-label={`Agent settings for ${agent.name}`}
-                        >
-                          <Settings className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => handleAgentAction(agent.id, 'delete')}
-                          className="text-red-600 hover:text-red-900 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
-                          title="Delete"
-                          aria-label={`Delete agent ${agent.name}`}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
+                          <button
+                            type="button"
+                            onClick={() => handleAgentAction(agent.id, 'delete')}
+                            className="text-red-400 hover:text-red-300 rounded p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                            title="Delete"
+                            aria-label={`Delete agent ${agent.name}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
@@ -392,39 +457,53 @@ export default function AgentManagementFull() {
 
       {/* Performance Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-transparent rounded-md shadow-none-none p-4">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Request Volume</h3>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4">
+          <h3 className="text-lg font-semibold text-white mb-4">Request Volume</h3>
           {performanceData.length === 0 && (
-            <div className="pb-4 text-sm text-muted-foreground">
+            <div className="pb-4 text-sm text-slate-400">
               No live metrics yet. Refresh after agents report activity.
             </div>
           )}
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={performanceData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="time" />
-              <YAxis />
-              <Tooltip />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
+              <XAxis dataKey="time" stroke="#94a3b8" />
+              <YAxis stroke="#94a3b8" />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#0f172a',
+                  border: '1px solid rgba(255,255,255,0.12)',
+                  borderRadius: '0.5rem',
+                  color: '#f8fafc',
+                }}
+              />
               <Legend />
               <Line type="monotone" dataKey="requests" stroke="#3b82f6" strokeWidth={2} />
             </LineChart>
           </ResponsiveContainer>
         </div>
 
-        <div className="bg-transparent rounded-md shadow-none-none p-4">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Response Time & Errors</h3>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4">
+          <h3 className="text-lg font-semibold text-white mb-4">Response Time & Errors</h3>
           {performanceData.length === 0 && (
-            <div className="pb-4 text-sm text-muted-foreground">
+            <div className="pb-4 text-sm text-slate-400">
               No live metrics yet. Refresh after agents report activity.
             </div>
           )}
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={performanceData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="time" />
-              <YAxis yAxisId="left" />
-              <YAxis yAxisId="right" orientation="right" />
-              <Tooltip />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
+              <XAxis dataKey="time" stroke="#94a3b8" />
+              <YAxis yAxisId="left" stroke="#94a3b8" />
+              <YAxis yAxisId="right" orientation="right" stroke="#94a3b8" />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#0f172a',
+                  border: '1px solid rgba(255,255,255,0.12)',
+                  borderRadius: '0.5rem',
+                  color: '#f8fafc',
+                }}
+              />
               <Legend />
               <Line
                 yAxisId="left"

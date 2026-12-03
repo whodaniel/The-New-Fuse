@@ -158,10 +158,10 @@ const RelayMetricCard = ({
   value: string | number;
   subtitle: string;
 }) => (
-  <div className="bg-transparent rounded-md shadow-none-none p-4 border-l-4 border-indigo-500">
+  <div className="bg-white rounded-md shadow-sm border border-slate-200/70 p-4 border-l-4 border-l-indigo-500">
     <div className="text-2xl font-bold text-gray-900">{value}</div>
-    <div className="text-sm text-foreground">{title}</div>
-    <div className="text-xs text-muted-foreground mt-1">{subtitle}</div>
+    <div className="text-sm text-slate-700">{title}</div>
+    <div className="text-xs text-slate-500 mt-1">{subtitle}</div>
   </div>
 );
 
@@ -913,7 +913,7 @@ export default function ComprehensiveAdminDashboard() {
       {metrics && (
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-8">
           <div className="xl:col-span-2 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div className="bg-transparent rounded-md border border-slate-200/70 p-4 shadow-none-none">
+            <div className="bg-white rounded-md border border-slate-200/70 p-4 shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <Users className="h-5 w-5 text-blue-600" />
                 <TrendingUp className="h-4 w-4 text-emerald-500" />
@@ -921,21 +921,21 @@ export default function ComprehensiveAdminDashboard() {
               <div className="text-2xl font-semibold text-slate-900">
                 {metrics.totalUsers.toLocaleString()}
               </div>
-              <div className="text-xs text-slate-400">Total Users</div>
-              <div className="mt-2 text-xs text-slate-400">
+              <div className="text-xs text-slate-500">Total Users</div>
+              <div className="mt-2 text-xs text-slate-500">
                 {metrics.activeUsers} active right now
               </div>
             </div>
-            <div className="bg-transparent rounded-md border border-slate-200/70 p-4 shadow-none-none">
+            <div className="bg-white rounded-md border border-slate-200/70 p-4 shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <Bot className="h-5 w-5 text-emerald-600" />
                 <Activity className="h-4 w-4 text-emerald-500" />
               </div>
               <div className="text-2xl font-semibold text-slate-900">{metrics.totalAgents}</div>
-              <div className="text-xs text-slate-400">Total Agents</div>
-              <div className="mt-2 text-xs text-slate-400">{metrics.runningAgents} running</div>
+              <div className="text-xs text-slate-500">Total Agents</div>
+              <div className="mt-2 text-xs text-slate-500">{metrics.runningAgents} running</div>
             </div>
-            <div className="bg-transparent rounded-md border border-slate-200/70 p-4 shadow-none-none">
+            <div className="bg-white rounded-md border border-slate-200/70 p-4 shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <BarChart3 className="h-5 w-5 text-indigo-600" />
                 <TrendingUp className="h-4 w-4 text-emerald-500" />
@@ -943,21 +943,21 @@ export default function ComprehensiveAdminDashboard() {
               <div className="text-2xl font-semibold text-slate-900">
                 {metrics.apiRequests.toLocaleString()}
               </div>
-              <div className="text-xs text-slate-400">API Requests</div>
-              <div className="mt-2 text-xs text-slate-400">{metrics.apiErrors} flagged errors</div>
+              <div className="text-xs text-slate-500">API Requests</div>
+              <div className="mt-2 text-xs text-slate-500">{metrics.apiErrors} flagged errors</div>
             </div>
-            <div className="bg-transparent rounded-md border border-slate-200/70 p-4 shadow-none-none">
+            <div className="bg-white rounded-md border border-slate-200/70 p-4 shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <Building className="h-5 w-5 text-orange-600" />
                 <Activity className="h-4 w-4 text-emerald-500" />
               </div>
               <div className="text-2xl font-semibold text-slate-900">{metrics.totalWorkspaces}</div>
-              <div className="text-xs text-slate-400">Workspaces</div>
-              <div className="mt-2 text-xs text-slate-400">{metrics.activeWorkspaces} active</div>
+              <div className="text-xs text-slate-500">Workspaces</div>
+              <div className="mt-2 text-xs text-slate-500">{metrics.activeWorkspaces} active</div>
             </div>
           </div>
           <div
-            className={`rounded-md border p-4 shadow-none-none ${
+            className={`rounded-md border p-4 shadow-sm ${
               metrics.serverHealth === 'healthy'
                 ? 'bg-emerald-50 border-emerald-200'
                 : metrics.serverHealth === 'warning'
@@ -987,7 +987,7 @@ export default function ComprehensiveAdminDashboard() {
                   <span>CPU</span>
                   <span>{metrics.cpuUsage}%</span>
                 </div>
-                <div className="h-2 rounded-full bg-transparent/70">
+                <div className="h-2 rounded-full bg-slate-800">
                   <div
                     className="h-2 rounded-full bg-indigo-500"
                     style={{ width: `${metrics.cpuUsage}%` }}
@@ -999,7 +999,7 @@ export default function ComprehensiveAdminDashboard() {
                   <span>Memory</span>
                   <span>{metrics.memoryUsage}%</span>
                 </div>
-                <div className="h-2 rounded-full bg-transparent/70">
+                <div className="h-2 rounded-full bg-slate-800">
                   <div
                     className="h-2 rounded-full bg-emerald-500"
                     style={{ width: `${metrics.memoryUsage}%` }}
@@ -1011,7 +1011,7 @@ export default function ComprehensiveAdminDashboard() {
                   <span>Disk</span>
                   <span>{metrics.diskUsage}%</span>
                 </div>
-                <div className="h-2 rounded-full bg-transparent/70">
+                <div className="h-2 rounded-full bg-slate-800">
                   <div
                     className="h-2 rounded-full bg-amber-500"
                     style={{ width: `${metrics.diskUsage}%` }}
@@ -1024,7 +1024,7 @@ export default function ComprehensiveAdminDashboard() {
       )}
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-8">
-        <div className="xl:col-span-2 bg-transparent rounded-md shadow-none-none border border-slate-200/70 p-4">
+        <div className="xl:col-span-2 bg-white rounded-md shadow-sm border border-slate-200/70 p-4">
           <div className="flex items-center justify-between flex-wrap gap-4 mb-4">
             <div>
               <h2 className="text-xl font-semibold text-slate-900">Network Activity Control</h2>
@@ -1166,7 +1166,7 @@ export default function ComprehensiveAdminDashboard() {
           </div>
         </div>
 
-        <div className="bg-transparent rounded-md shadow-none-none border border-slate-200/70 p-4">
+        <div className="bg-white rounded-md shadow-sm border border-slate-200/70 p-4">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-slate-900">System Alerts</h3>
             <AlertCircle className="h-5 w-5 text-slate-400" />
@@ -1220,7 +1220,7 @@ export default function ComprehensiveAdminDashboard() {
 
       {federationGateMetrics && (
         <div className="mb-8 grid grid-cols-1 xl:grid-cols-3 gap-4">
-          <div className="xl:col-span-2 bg-transparent rounded-md shadow-none-none border border-slate-200/70 p-4">
+          <div className="xl:col-span-2 bg-white rounded-md shadow-sm border border-slate-200/70 p-4">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="text-xl font-semibold text-slate-900">Federation Gate Health</h2>
@@ -1257,7 +1257,7 @@ export default function ComprehensiveAdminDashboard() {
                 : 'none'}
             </div>
           </div>
-          <div className="bg-transparent rounded-md shadow-none-none border border-slate-200/70 p-4">
+          <div className="bg-white rounded-md shadow-sm border border-slate-200/70 p-4">
             <h3 className="text-lg font-semibold text-slate-900 mb-2">Broker Gate Counters</h3>
             <p className="text-sm text-slate-400 mb-3">
               Redis hash: {federationGateMetrics.broker.metricsKey}
@@ -1343,7 +1343,7 @@ export default function ComprehensiveAdminDashboard() {
       )}
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-8">
-        <div className="xl:col-span-2 bg-transparent rounded-md shadow-none-none border border-slate-200/70 p-4">
+        <div className="xl:col-span-2 bg-white rounded-md shadow-sm border border-slate-200/70 p-4">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-slate-900">Network Activity Feed</h3>
             <Clock className="h-5 w-5 text-slate-400" />
@@ -1386,7 +1386,7 @@ export default function ComprehensiveAdminDashboard() {
           </Link>
         </div>
 
-        <div className="bg-transparent rounded-md shadow-none-none border border-slate-200/70 p-4">
+        <div className="bg-white rounded-md shadow-sm border border-slate-200/70 p-4">
           <h3 className="text-lg font-semibold text-slate-900 mb-4">System Totals</h3>
           <div className="grid grid-cols-2 gap-4 text-center">
             <div>
@@ -1425,12 +1425,12 @@ export default function ComprehensiveAdminDashboard() {
         {adminGroups.map((group) => (
           <div
             key={group.title}
-            className="bg-transparent rounded-md border border-slate-200/70 shadow-none-none p-4"
+            className="bg-white rounded-md border border-slate-200/70 shadow-sm p-4"
           >
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-lg font-semibold text-slate-900">{group.title}</h3>
-                <p className="text-sm text-slate-400">{group.description}</p>
+                <p className="text-sm text-slate-500">{group.description}</p>
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -1438,7 +1438,7 @@ export default function ComprehensiveAdminDashboard() {
                 <Link
                   key={section.link}
                   to={section.link}
-                  className="rounded-md border border-slate-200/70 p-4 hover:shadow-none-md transition-all bg-slate-50/60 hover:bg-transparent"
+                  className="rounded-md border border-slate-200/70 p-4 hover:shadow-md transition-all bg-slate-50/60 hover:bg-white"
                 >
                   <div className="flex items-center justify-between mb-3">
                     <div className={`p-2 rounded-md ${section.color} text-white`}>
@@ -1449,7 +1449,7 @@ export default function ComprehensiveAdminDashboard() {
                     )}
                   </div>
                   <h4 className="text-sm font-semibold text-slate-900">{section.title}</h4>
-                  <p className="text-xs text-slate-400 mt-1">{section.description}</p>
+                  <p className="text-xs text-slate-500 mt-1">{section.description}</p>
                 </Link>
               ))}
             </div>
@@ -1459,7 +1459,7 @@ export default function ComprehensiveAdminDashboard() {
 
       {metrics && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div className="bg-transparent rounded-md shadow-none-none p-4 border-l-4 border-blue-500">
+          <div className="bg-white rounded-md shadow-sm border border-slate-200/70 p-4 border-l-4 border-l-blue-500">
             <div className="flex items-center justify-between mb-2">
               <Users className="h-8 w-8 text-blue-500" />
               <TrendingUp className="h-5 w-5 text-green-500" />
@@ -1467,26 +1467,26 @@ export default function ComprehensiveAdminDashboard() {
             <div className="text-2xl font-bold text-gray-900">
               {metrics.totalUsers.toLocaleString()}
             </div>
-            <div className="text-sm text-muted-foreground">Total Users</div>
+            <div className="text-sm text-slate-500">Total Users</div>
             <div className="mt-2 text-xs text-green-600 flex items-center">
               <ArrowUp className="h-3 w-3 mr-1" />
               12% from last month
             </div>
           </div>
 
-          <div className="bg-transparent rounded-md shadow-none-none p-4 border-l-4 border-green-500">
+          <div className="bg-white rounded-md shadow-sm border border-slate-200/70 p-4 border-l-4 border-l-green-500">
             <div className="flex items-center justify-between mb-2">
               <Bot className="h-8 w-8 text-green-500" />
               <Activity className="h-5 w-5 text-green-500" />
             </div>
             <div className="text-2xl font-bold text-gray-900">{metrics.totalAgents}</div>
-            <div className="text-sm text-muted-foreground">Total Agents</div>
-            <div className="mt-2 text-xs text-muted-foreground">
+            <div className="text-sm text-slate-500">Total Agents</div>
+            <div className="mt-2 text-xs text-slate-500">
               {metrics.runningAgents} currently active
             </div>
           </div>
 
-          <div className="bg-transparent rounded-md shadow-none-none p-4 border-l-4 border-purple-500">
+          <div className="bg-white rounded-md shadow-sm border border-slate-200/70 p-4 border-l-4 border-l-purple-500">
             <div className="flex items-center justify-between mb-2">
               <BarChart3 className="h-8 w-8 text-purple-500" />
               <TrendingUp className="h-5 w-5 text-green-500" />
@@ -1494,22 +1494,20 @@ export default function ComprehensiveAdminDashboard() {
             <div className="text-2xl font-bold text-gray-900">
               {metrics.apiRequests.toLocaleString()}
             </div>
-            <div className="text-sm text-muted-foreground">Network Events</div>
+            <div className="text-sm text-slate-500">Network Events</div>
             <div className="mt-2 text-xs text-red-600 flex items-center">
               {metrics.apiErrors} flagged errors
             </div>
           </div>
 
-          <div className="bg-transparent rounded-md shadow-none-none p-4 border-l-4 border-orange-500">
+          <div className="bg-white rounded-md shadow-sm border border-slate-200/70 p-4 border-l-4 border-l-orange-500">
             <div className="flex items-center justify-between mb-2">
               <Building className="h-8 w-8 text-orange-500" />
               <Activity className="h-5 w-5 text-green-500" />
             </div>
             <div className="text-2xl font-bold text-gray-900">{metrics.totalWorkspaces}</div>
-            <div className="text-sm text-muted-foreground">Workspaces</div>
-            <div className="mt-2 text-xs text-muted-foreground">
-              {metrics.activeWorkspaces} active
-            </div>
+            <div className="text-sm text-slate-500">Workspaces</div>
+            <div className="mt-2 text-xs text-slate-500">{metrics.activeWorkspaces} active</div>
           </div>
         </div>
       )}
@@ -1521,38 +1519,47 @@ export default function ComprehensiveAdminDashboard() {
             <Link
               key={section.link}
               to={section.link}
-              className="bg-transparent rounded-md shadow-none-none p-4 hover:shadow-none-none transition-all group hover:-translate-y-1"
+              className="bg-white rounded-md shadow-sm border border-slate-200/70 p-4 hover:shadow-md transition-all group hover:-translate-y-1"
             >
               <div className="flex items-center justify-between mb-3">
                 <div className={`p-3 rounded-md ${section.color} text-white`}>{section.icon}</div>
                 {section.count !== undefined && section.count !== null && (
-                  <div className="text-2xl font-bold text-foreground">{section.count}</div>
+                  <div className="text-2xl font-bold text-slate-800">{section.count}</div>
                 )}
               </div>
               <h3 className="text-sm font-semibold text-gray-900 mb-1">{section.title}</h3>
-              <p className="text-xs text-muted-foreground">{section.description}</p>
+              <p className="text-xs text-slate-500">{section.description}</p>
             </Link>
           ))}
         </div>
       </div>
 
       {deleteConfirmOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-transparent rounded-md shadow-none-none w-full max-w-lg p-4">
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Confirm Channel Deletion</h3>
-            <p className="text-sm text-muted-foreground mb-3">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-channel-delete-title"
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-lg shadow-xl border border-slate-200 w-full max-w-lg p-6">
+            <h3 id="confirm-channel-delete-title" className="text-xl font-bold text-gray-900 mb-2">
+              Confirm Channel Deletion
+            </h3>
+            <p className="text-sm text-slate-600 mb-3">
               This action is destructive. To confirm, type the exact channel name:
             </p>
             <p className="text-sm font-semibold text-gray-900 mb-3">{selectedChannelName}</p>
             <input
               type="text"
+              aria-label="Confirm channel name"
               value={deleteConfirmText}
               onChange={(e) => setDeleteConfirmText(e.target.value)}
               placeholder="Type channel name to confirm"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 mb-4"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:ring-2 focus:ring-red-500 mb-4"
             />
             <div className="flex justify-end gap-2">
               <button
+                type="button"
                 onClick={() => {
                   setDeleteConfirmOpen(false);
                   setDeleteConfirmText('');

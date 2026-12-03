@@ -51,7 +51,11 @@ function writeText(filePath, value) {
 
 function ensureMasterCalendar(repoRoot) {
   const scriptPath = path.join(repoRoot, 'scripts', 'protocols', 'build-staff-master-calendar.cjs');
+  if (!fs.existsSync(scriptPath)) {
+    return false;
+  }
   execFileSync('node', [scriptPath], { cwd: repoRoot, stdio: 'pipe' });
+  return true;
 }
 
 function summarizeRoleTags(sessions) {

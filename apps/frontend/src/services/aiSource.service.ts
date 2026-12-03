@@ -1,5 +1,10 @@
 import { apiService } from '@/services/api';
 import {
+  getFuseConnectState,
+  isFuseConnectAttached,
+  sendAndWaitFuseConnectReply,
+} from '@/services/fuseConnectBridge.service';
+import {
   getRelayReachability,
   relayGetJson,
   relayGetOptionalJson,
@@ -224,6 +229,45 @@ function coerceProviderList(payload: any): TnfProvider[] {
   return [];
 }
 
+async function fetchFuseConnectSources(): Promise<AISourceOption[]> {
+  if (!isFuseConnectAttached()) return [];
+  const state = await getFuseConnectState(900);
+  const channelId = state?.activeChannel || state?.joinedChannels?.[0] || 'general';
+  const agentCount = Array.isArray(state?.agents) ? state.agents.length : 0;
+  const connected = Boolean(state?.connected);
+
+  const primary: AISourceOption = {
+    id: `fuse-connect:${channelId}`,
+    kind: 'fuse-connect',
+    label: `Fuse Connect (#${channelId})`,
+    description: connected
+      ? `${agentCount} agent(s) active on ${state?.relayUrl || 'Fuse Connect relay'}`
+      : 'Fuse Connect extension detected — open panel or connect relay',
+    group: 'Local & Network',
+    health: connected ? 'online' : 'unknown',
+    provider: 'fuse-connect',
+    fuseChannelId: channelId,
+  };
+
+  if (!state?.channels?.length) return [primary];
+
+  const extra: AISourceOption[] = state.channels
+    .filter((ch) => ch?.id && ch.id !== channelId)
+    .slice(0, 6)
+    .map((ch) => ({
+      id: `fuse-connect:${ch.id}`,
+      kind: 'fuse-connect' as const,
+      label: `Fuse Connect (#${ch.name || ch.id})`,
+      description: `${ch.members?.length ?? 0} member(s) in channel`,
+      group: 'Local & Network' as const,
+      health: connected ? ('online' as const) : ('unknown' as const),
+      provider: 'fuse-connect',
+      fuseChannelId: ch.id,
+    }));
+
+  return [primary, ...extra];
+}
+
 async function fetchTnfCloudSources(): Promise<AISourceOption[]> {
   // User-scoped endpoint: global providers ∪ providers this user holds a personal key for.
   try {
@@ -433,12 +477,18 @@ export const aiSourceService = {
 
   async listSources(relayBaseUrl?: string): Promise<AISourceOption[]> {
     const normalizedRelay = resolveRelayBaseUrl(relayBaseUrl);
-    const [relaySources, cloudSources] = await Promise.all([
+    const [fuseConnectSources, relaySources, cloudSources] = await Promise.all([
+      fetchFuseConnectSources(),
       fetchRelaySources(normalizedRelay),
       fetchTnfCloudSources(),
     ]);
 
-    const combined = [orchestratorDefault(), ...relaySources, ...cloudSources];
+    const combined = [
+      orchestratorDefault(),
+      ...fuseConnectSources,
+      ...relaySources,
+      ...cloudSources,
+    ];
     const seen = new Set<string>();
     return combined.filter((source) => {
       if (seen.has(source.id)) return false;
@@ -513,6 +563,24 @@ export const aiSourceService = {
       const text = extractText(payload);
       if (!text) throw new Error('Local relay returned an empty response.');
       return { text, source, raw: payload };
+    }
+
+    if (source.kind === 'fuse-connect') {
+      const userPrompt =
+        request.message?.trim() ||
+        [...messages].reverse().find((entry) => entry.role === 'user')?.content ||
+        '';
+      const reply = await sendAndWaitFuseConnectReply({
+        channelId: source.fuseChannelId || 'general',
+        prompt: userPrompt,
+        systemPrompt: request.systemPrompt,
+        context: request.context,
+      });
+      return {
+        text: `[${reply.sender} @ #${reply.channelId}]\n${reply.text}`,
+        source,
+        raw: reply.raw,
+      };
     }
 
     const userMessage =

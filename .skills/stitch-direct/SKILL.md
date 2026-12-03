@@ -58,16 +58,3 @@ python3 scripts/stitch_rpc.py fetch_screen_code '{"projectId": "YOUR_ID", "scree
   `12345`).
 - **Quiet Mode**: The `stitch-mcp` server is invoked with `--quiet` to suppress
   non-JSON noise on `stdout`.
-
-## Ongoing Improvement
-
-- **Persistent Learning Log**: Maintain a `notes/` directory within this skill.
-  After each RPC interaction or screen generation, append an entry to
-  `notes/session-log.md` detailing the approach taken, success/failure status,
-  and any lessons learned.
-- **Success Documentation**: When a complex screen or project is generated
-  successfully, capture the effective prompt and tool-call sequence in
-  `references/success-patterns.md`.
-- **Instruction Refinement**: Proactively suggest clarifications to `SKILL.md`
-  or `references/api_reference.md` via `/replace` if instructions lead to errors
-  or inefficiencies.

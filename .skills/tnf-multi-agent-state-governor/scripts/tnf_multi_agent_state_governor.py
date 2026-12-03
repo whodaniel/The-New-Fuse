@@ -43,6 +43,32 @@ class GzipRule:
     days: int
 
 
+@dataclass
+class StaleLockRule:
+    name: str
+    path: Path
+    glob: str
+    days: int
+    check_pid_liveness: bool
+
+
+@dataclass
+class FederationLogRule:
+    name: str
+    path: Path
+    glob: str
+    max_count: int
+    max_age_days: int
+
+
+@dataclass
+class LogRotationRule:
+    name: str
+    file: Path
+    max_size_mb: int
+    max_age_days: int
+
+
 def now_utc() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -163,6 +189,18 @@ def default_policy() -> Dict[str, Any]:
                 "glob": "settings.json.backup.*",
                 "keep": 2,
             },
+            {
+                "name": "tnf_inbound_queue",
+                "path": "~/.tnf/inbound",
+                "glob": "*.json",
+                "keep": 50,
+            },
+            {
+                "name": "agent_state_governance_reports",
+                "path": "~/.tnf/reports/protocols/agent-state-governance",
+                "glob": "*.json",
+                "keep": 30,
+            },
         ],
         "older_than_days_rules": [
             {
@@ -170,7 +208,58 @@ def default_policy() -> Dict[str, Any]:
                 "path": "~/.tnf/terminal-heartbeat/state/history",
                 "glob": "*",
                 "days": 30,
+            },
+            {
+                "name": "tnf_inbound_queue_old",
+                "path": "~/.tnf/inbound",
+                "glob": "*.json",
+                "days": 7,
+            },
+            {
+                "name": "agent_state_governance_reports_old",
+                "path": "~/.tnf/reports/protocols/agent-state-governance",
+                "glob": "*.json",
+                "days": 30,
+            },
+        ],
+        "stale_lock_rules": [
+            {
+                "name": "tnf_stale_locks",
+                "path": "~/.tnf/locks",
+                "glob": "*.lock",
+                "days": 1,
+                "check_pid_liveness": True,
             }
+        ],
+        "federation_log_rules": [
+            {
+                "name": "federation_watchdog_jsonl",
+                "path": "~/.tnf",
+                "glob": "federation-watchdog-*.jsonl",
+                "max_count": 10,
+                "max_age_days": 30,
+            },
+            {
+                "name": "federation_watchdog_log",
+                "path": "~/.tnf",
+                "glob": "federation-watchdog-*.log",
+                "max_count": 10,
+                "max_age_days": 30,
+            },
+        ],
+        "log_rotation_rules": [
+            {
+                "name": "tnf_agent_daemon_log",
+                "file": "~/.tnf/logs/tnf-agent-daemon.log",
+                "max_size_mb": 10,
+                "max_age_days": 7,
+            },
+            {
+                "name": "hermes_tnf_bridge_log",
+                "file": "~/.tnf/logs/hermes-tnf-bridge.log",
+                "max_size_mb": 5,
+                "max_age_days": 7,
+            },
         ],
         "gzip_rules": [
             {
@@ -208,7 +297,7 @@ def load_policy(path: Path | None) -> Dict[str, Any]:
     return policy
 
 
-def parse_rules(policy: Dict[str, Any]) -> tuple[list[KeepLatestRule], list[OlderThanDaysRule], list[GzipRule], Path]:
+def parse_rules(policy: Dict[str, Any]) -> tuple[list[KeepLatestRule], list[OlderThanDaysRule], list[GzipRule], list[StaleLockRule], list[FederationLogRule], list[LogRotationRule], Path]:
     keep_rules: List[KeepLatestRule] = []
     for entry in policy.get("keep_latest_rules", []):
         keep_rules.append(
@@ -241,8 +330,43 @@ def parse_rules(policy: Dict[str, Any]) -> tuple[list[KeepLatestRule], list[Olde
             )
         )
 
+    stale_lock_rules: List[StaleLockRule] = []
+    for entry in policy.get("stale_lock_rules", []):
+        stale_lock_rules.append(
+            StaleLockRule(
+                name=str(entry["name"]),
+                path=expand(str(entry["path"])),
+                glob=str(entry.get("glob", "*")),
+                days=int(entry["days"]),
+                check_pid_liveness=bool(entry.get("check_pid_liveness", False)),
+            )
+        )
+
+    federation_log_rules: List[FederationLogRule] = []
+    for entry in policy.get("federation_log_rules", []):
+        federation_log_rules.append(
+            FederationLogRule(
+                name=str(entry["name"]),
+                path=expand(str(entry["path"])),
+                glob=str(entry.get("glob", "*")),
+                max_count=int(entry.get("max_count", 10)),
+                max_age_days=int(entry.get("max_age_days", 30)),
+            )
+        )
+
+    log_rotation_rules: List[LogRotationRule] = []
+    for entry in policy.get("log_rotation_rules", []):
+        log_rotation_rules.append(
+            LogRotationRule(
+                name=str(entry["name"]),
+                file=expand(str(entry["file"])),
+                max_size_mb=int(entry.get("max_size_mb", 10)),
+                max_age_days=int(entry.get("max_age_days", 7)),
+            )
+        )
+
     report_dir = expand(str(policy.get("report_dir", "~/.tnf/reports/protocols/agent-state-governance")))
-    return keep_rules, old_rules, gzip_rules, report_dir
+    return keep_rules, old_rules, gzip_rules, stale_lock_rules, federation_log_rules, log_rotation_rules, report_dir
 
 
 def list_rule_files(path: Path, glob_pat: str) -> List[Path]:
@@ -323,18 +447,154 @@ def plan_gzip(rule: GzipRule, now: datetime) -> Dict[str, Any]:
     }
 
 
+def is_pid_alive(pid: int) -> bool:
+    try:
+        import signal
+        os.kill(pid, 0)
+        return True
+    except (OSError, ProcessLookupError, PermissionError):
+        return False
+
+
+def read_pid_from_lock_file(lock_path: Path) -> int | None:
+    try:
+        content = lock_path.read_text()
+        data = json.loads(content)
+        if isinstance(data, dict) and "pid" in data:
+            return int(data["pid"])
+    except (json.JSONDecodeError, KeyError, ValueError, FileNotFoundError):
+        pass
+    return None
+
+
+def plan_stale_locks(rule: StaleLockRule, now: datetime) -> Dict[str, Any]:
+    lock_dirs = list(rule.path.glob(rule.glob)) if rule.path.exists() else []
+    cutoff = now - timedelta(days=rule.days)
+    delete: List[Path] = []
+    reasons: Dict[str, str] = {}
+
+    for lock_dir in lock_dirs:
+        if not lock_dir.is_dir():
+            continue
+        mtime = datetime.fromtimestamp(lock_dir.stat().st_mtime, tz=timezone.utc)
+        is_old = mtime < cutoff
+
+        if rule.check_pid_liveness:
+            pid_file = lock_dir / "pid"
+            if pid_file.exists():
+                try:
+                    pid = int(pid_file.read_text().strip())
+                    if is_pid_alive(pid):
+                        continue
+                    reasons[str(lock_dir)] = f"pid={pid} dead"
+                except (ValueError, FileNotFoundError):
+                    pass
+            for json_file in lock_dir.glob("*.json"):
+                pid = read_pid_from_lock_file(json_file)
+                if pid and is_pid_alive(pid):
+                    break
+            else:
+                if is_old:
+                    reasons[str(lock_dir)] = "pid not alive and lock old"
+        elif is_old:
+            reasons[str(lock_dir)] = f"lock directory older than {rule.days} days"
+
+        if str(lock_dir) in reasons:
+            delete.append(lock_dir)
+
+    return {
+        "rule": rule.name,
+        "kind": "stale_locks",
+        "path": str(rule.path),
+        "glob": rule.glob,
+        "days": rule.days,
+        "total": len(lock_dirs),
+        "delete_count": len(delete),
+        "delete_bytes": sum(dir_size(d) for d in delete),
+        "delete_files": [str(f) for f in delete],
+        "reasons": reasons,
+    }
+
+
+def plan_federation_logs(rule: FederationLogRule, now: datetime) -> Dict[str, Any]:
+    files = []
+    if rule.path.exists():
+        for p in rule.path.glob(rule.glob):
+            try:
+                if p.is_file():
+                    files.append(p)
+            except (FileNotFoundError, OSError):
+                pass
+    files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+
+    delete: List[Path] = []
+    cutoff = now - timedelta(days=rule.max_age_days)
+
+    for f in files:
+        if len(delete) >= max(0, len(files) - rule.max_count):
+            break
+        mtime = datetime.fromtimestamp(f.stat().st_mtime, tz=timezone.utc)
+        if mtime < cutoff or len(delete) < (len(files) - rule.max_count):
+            delete.append(f)
+
+    for f in files[rule.max_count:]:
+        if f not in delete:
+            delete.append(f)
+
+    return {
+        "rule": rule.name,
+        "kind": "federation_logs",
+        "path": str(rule.path),
+        "glob": rule.glob,
+        "max_count": rule.max_count,
+        "max_age_days": rule.max_age_days,
+        "total": len(files),
+        "delete_count": len(delete),
+        "delete_bytes": sum(file_size(f) for f in delete),
+        "delete_files": [str(f) for f in delete],
+    }
+
+
+def plan_log_rotation(rule: LogRotationRule, now: datetime) -> Dict[str, Any]:
+    f = rule.file
+    result = {
+        "rule": rule.name,
+        "kind": "log_rotation",
+        "file": str(f),
+        "max_size_mb": rule.max_size_mb,
+        "max_age_days": rule.max_age_days,
+        "exists": f.exists(),
+        "rotate": False,
+        "current_size_mb": 0,
+        "current_age_days": 0,
+    }
+
+    if f.exists():
+        size_mb = file_size(f) / (1024 * 1024)
+        age_days = int((now.timestamp() - f.stat().st_mtime) // 86400)
+        result["current_size_mb"] = round(size_mb, 2)
+        result["current_age_days"] = age_days
+        result["rotate"] = size_mb > rule.max_size_mb or age_days > rule.max_age_days
+
+    return result
+
+
 def build_plan(policy: Dict[str, Any]) -> Dict[str, Any]:
     now = now_utc()
-    keep_rules, old_rules, gzip_rules, _ = parse_rules(policy)
+    keep_rules, old_rules, gzip_rules, stale_lock_rules, federation_log_rules, log_rotation_rules, _ = parse_rules(policy)
 
     keep = [plan_keep_latest(r) for r in keep_rules]
     older = [plan_older_than(r, now) for r in old_rules]
     gz = [plan_gzip(r, now) for r in gzip_rules]
+    stale_locks = [plan_stale_locks(r, now) for r in stale_lock_rules]
+    fed_logs = [plan_federation_logs(r, now) for r in federation_log_rules]
+    log_rot = [plan_log_rotation(r, now) for r in log_rotation_rules]
 
-    delete_count = sum(item["delete_count"] for item in keep + older)
-    delete_bytes = sum(item["delete_bytes"] for item in keep + older)
+    delete_count = sum(item["delete_count"] for item in keep + older + stale_locks + fed_logs)
+    delete_bytes = sum(item["delete_bytes"] for item in keep + older + stale_locks + fed_logs)
     gzip_count = sum(1 for item in gz if item["apply"])
     gzip_bytes = sum(item["source_bytes"] for item in gz if item["apply"])
+    rotate_count = sum(1 for item in log_rot if item["rotate"])
 
     return {
         "generated_at": now.isoformat(),
@@ -343,10 +603,14 @@ def build_plan(policy: Dict[str, Any]) -> Dict[str, Any]:
             "delete_bytes": delete_bytes,
             "gzip_count": gzip_count,
             "gzip_source_bytes": gzip_bytes,
+            "rotate_count": rotate_count,
         },
         "keep_latest_rules": keep,
         "older_than_days_rules": older,
         "gzip_rules": gz,
+        "stale_lock_rules": stale_locks,
+        "federation_log_rules": fed_logs,
+        "log_rotation_rules": log_rot,
     }
 
 
@@ -435,6 +699,7 @@ def apply_plan(plan: Dict[str, Any]) -> Dict[str, Any]:
     deleted_bytes = 0
     gzipped = 0
     gzipped_source_bytes = 0
+    rotated = 0
 
     for section in ("keep_latest_rules", "older_than_days_rules"):
         for item in plan.get(section, []):
@@ -445,6 +710,37 @@ def apply_plan(plan: Dict[str, Any]) -> Dict[str, Any]:
                     fp.unlink()
                     deleted += 1
                     deleted_bytes += sz
+
+    for item in plan.get("stale_lock_rules", []):
+        for raw in item.get("delete_files", []):
+            fp = Path(raw)
+            if fp.exists():
+                if fp.is_dir():
+                    sz = dir_size(fp)
+                    shutil.rmtree(fp)
+                else:
+                    sz = file_size(fp)
+                    fp.unlink()
+                deleted += 1
+                deleted_bytes += sz
+
+    for item in plan.get("federation_log_rules", []):
+        for raw in item.get("delete_files", []):
+            fp = Path(raw)
+            if fp.exists() and fp.is_file():
+                sz = file_size(fp)
+                fp.unlink()
+                deleted += 1
+                deleted_bytes += sz
+
+    for item in plan.get("log_rotation_rules", []):
+        if not item.get("rotate"):
+            continue
+        src = Path(item["file"])
+        if src.exists():
+            dst = src.with_suffix(f".{stamp()}{src.suffix}")
+            shutil.move(str(src), str(dst))
+            rotated += 1
 
     for item in plan.get("gzip_rules", []):
         if not item.get("apply"):
@@ -463,13 +759,14 @@ def apply_plan(plan: Dict[str, Any]) -> Dict[str, Any]:
         "deleted_bytes": deleted_bytes,
         "gzipped": gzipped,
         "gzipped_source_bytes": gzipped_source_bytes,
+        "rotated": rotated,
     }
 
 
 def print_summary(label: str, payload: Dict[str, Any]) -> None:
     if "summary" in payload:
         s = payload["summary"]
-        print(f"{label}: delete_count={s.get('delete_count', 0)} delete_bytes={human(int(s.get('delete_bytes', 0)))} gzip_count={s.get('gzip_count', 0)}")
+        print(f"{label}: delete_count={s.get('delete_count', 0)} delete_bytes={human(int(s.get('delete_bytes', 0)))} gzip_count={s.get('gzip_count', 0)} rotate_count={s.get('rotate_count', 0)}")
     else:
         agents = payload.get("agents", {})
         print(f"{label}: agents={len(agents)}")
@@ -523,6 +820,7 @@ def run_apply(policy: Dict[str, Any], report_dir: Path, yes: bool) -> Path:
         f" deleted_bytes={human(result['deleted_bytes'])}"
         f" gzipped={result['gzipped']}"
         f" gzip_source_bytes={human(result['gzipped_source_bytes'])}"
+        f" rotated={result['rotated']}"
     )
     print_summary("verify-plan", verify_plan)
     print(f"wrote={out}")
@@ -540,7 +838,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     policy = load_policy(args.policy)
-    _, _, _, report_dir = parse_rules(policy)
+    _, _, _, _, _, _, report_dir = parse_rules(policy)
     report_dir.mkdir(parents=True, exist_ok=True)
 
     if args.mode == "audit":

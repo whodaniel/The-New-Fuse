@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "updatedAt": "2026-08-12T04:45:00.000Z",
+  "version": "1.1.1",
+  "updatedAt": "2026-12-02T05:54:00.000Z",
   "authority": [
     "data/harness/harness-config.json",
     "scripts/runtime/resolve-harness-context.cjs",
@@ -14,6 +14,7 @@
   "defaultChain": [
     "catalog_primary",
     "nvidia",
+    "plugsky",
     "openrouter",
     "openai",
     "anthropic",
@@ -45,7 +46,7 @@
       "description": "High-precision surgical code synthesis, debugging, and bounded worktree implementation (Attributed: Bambood Lead+Worker x9cAYdq6-r8)"
     },
     "system1_classifier": {
-      "prefer": ["nvidia", "openrouter", "google"],
+      "prefer": ["nvidia", "plugsky", "openrouter", "google"],
       "maxTokens": 16,
       "primitives": ["choice", "score", "null"],
       "description": "Zero-prose sub-200ms System-1 classification, routing, and threshold scoring with explicit null abstention (Attributed: JEV 8hfbG5PhcB8)"
@@ -63,6 +64,10 @@
     {
       "id": "receipt-required",
       "note": "Resolutions write data/harness/receipts/provider-failover-*.json"
+    },
+    {
+      "id": "competitor-supplier-isolation",
+      "note": "Dual-face competitor-suppliers (e.g. plugsky) are eligible for public/non-sensitive System-1 and free-compute overflow only; enforce Founder's Firewall and never transmit proprietary TNF source, credentials, or P0 personal data. Operative Plugsky Free-tier budget (Dec-1 new account): 100 req/day, 50K tok/day, 1 concurrent, 30 RPM — cap burst planning accordingly to avoid 429s."
     }
   ]
 }

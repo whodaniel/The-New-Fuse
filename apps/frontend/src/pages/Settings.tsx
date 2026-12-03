@@ -25,10 +25,12 @@ import {
   Sun,
   Trash2,
   User,
+  X,
   Zap,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import BackupRestore from './Admin/BackupRestore';
 
 type TabType = 'general' | 'account' | 'appearance' | 'notifications' | 'api' | 'data_storage';
@@ -90,10 +92,14 @@ const contentVariants = {
 export default function Settings() {
   const { user } = useAuth();
   const { theme, setTheme } = useTheme();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<TabType>('general');
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [displayName, setDisplayName] = useState(user?.displayName || '');
+  const [email, setEmail] = useState(user?.email || '');
   const [language, setLanguage] = useState('english');
   const [timezone, setTimezone] = useState('utc');
   const [fontSize, setFontSize] = useState<'small' | 'medium' | 'large'>('medium');
@@ -143,6 +149,15 @@ export default function Settings() {
     applyFontSize(fontSize);
   }, [fontSize]);
 
+  useEffect(() => {
+    if (user?.displayName && !displayName) {
+      setDisplayName(user.displayName);
+    }
+    if (user?.email && !email) {
+      setEmail(user.email);
+    }
+  }, [user?.displayName, user?.email]);
+
   const handleSave = async () => {
     setSaveError(null);
     setSaveSuccess(false);
@@ -151,6 +166,8 @@ export default function Settings() {
       localStorage.setItem(
         'tnf_settings',
         JSON.stringify({
+          displayName: displayName.trim(),
+          email: email.trim(),
           emailNotif,
           pushNotif,
           agentNotif,
@@ -174,7 +191,7 @@ export default function Settings() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
+    <div className="min-h-[calc(100vh-5rem)] rounded-2xl bg-gradient-to-br from-slate-900 via-purple-900/80 to-slate-900 relative overflow-hidden">
       {/* Decorative Background Elements */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600/20 rounded-full blur-[120px] animate-pulse" />
@@ -218,14 +235,14 @@ export default function Settings() {
                       className={`min-w-[200px] text-left px-4 py-2 rounded-md flex items-center gap-3 transition-all duration-200 flex-shrink-0 ${
                         activeTab === item.id
                           ? 'bg-gradient-to-r from-purple-500/30 to-blue-500/30 border border-purple-500/30 text-white'
-                          : 'hover:bg-transparent/5 text-gray-400 hover:text-white'
+                          : 'hover:bg-white/5 text-gray-400 hover:text-white'
                       }`}
                     >
                       <div
                         className={`w-10 h-10 rounded-md flex items-center justify-center ${
                           activeTab === item.id
                             ? 'bg-gradient-to-br from-purple-500 to-blue-500'
-                            : 'bg-transparent/5'
+                            : 'bg-white/5'
                         }`}
                       >
                         <Icon className="w-5 h-5" />
@@ -260,11 +277,15 @@ export default function Settings() {
                   >
                     <div className="space-y-6 mt-6">
                       <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                        <label
+                          htmlFor="settings-language"
+                          className="block text-sm font-medium text-gray-300 mb-2"
+                        >
                           <Globe className="w-4 h-4 inline mr-2" />
                           Language
                         </label>
                         <PremiumSelect
+                          id="settings-language"
                           value={language}
                           onChange={(e) => setLanguage(e.target.value)}
                           options={[
@@ -277,11 +298,15 @@ export default function Settings() {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                        <label
+                          htmlFor="settings-timezone"
+                          className="block text-sm font-medium text-gray-300 mb-2"
+                        >
                           <Zap className="w-4 h-4 inline mr-2" />
                           Time Zone
                         </label>
                         <PremiumSelect
+                          id="settings-timezone"
                           value={timezone}
                           onChange={(e) => setTimezone(e.target.value)}
                           options={[
@@ -359,32 +384,47 @@ export default function Settings() {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                        <label
+                          htmlFor="settings-display-name"
+                          className="block text-sm font-medium text-gray-300 mb-2"
+                        >
                           Display Name
                         </label>
                         <PremiumInput
+                          id="settings-display-name"
                           type="text"
-                          defaultValue={user?.displayName || ''}
+                          value={displayName}
+                          onChange={(e) => setDisplayName(e.target.value)}
                           placeholder="Enter your display name"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                        <label
+                          htmlFor="settings-email"
+                          className="block text-sm font-medium text-gray-300 mb-2"
+                        >
                           Email Address
                         </label>
                         <PremiumInput
+                          id="settings-email"
                           type="email"
-                          defaultValue={user?.email || ''}
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
                           placeholder="Enter your email"
                         />
                       </div>
 
-                      <div className="flex gap-3 pt-4">
+                      <div className="flex flex-wrap gap-3 pt-4">
                         <PremiumButton onClick={handleSave} disabled={saving} icon={Save}>
                           {saving ? 'Updating...' : 'Update Profile'}
                         </PremiumButton>
-                        <PremiumButton variant="ghost" icon={Trash2}>
+                        <PremiumButton
+                          variant="ghost"
+                          icon={Trash2}
+                          onClick={() => setShowDeleteModal(true)}
+                          className="text-red-300 hover:text-red-200 hover:bg-red-500/10"
+                        >
                           Delete Account
                         </PremiumButton>
                       </div>
@@ -409,18 +449,18 @@ export default function Settings() {
                   >
                     <div className="space-y-6 mt-6">
                       <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-4">
-                          Theme Mode
-                        </label>
-                        <div className="grid grid-cols-3 gap-4">
-                          <motion.div
+                        <p className="block text-sm font-medium text-gray-300 mb-4">Theme Mode</p>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                          <motion.button
+                            type="button"
+                            aria-pressed={theme === 'light'}
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                             onClick={() => setTheme('light')}
                             className={`p-4 rounded-md cursor-pointer transition-all border-2 ${
                               theme === 'light'
-                                ? 'border-purple-500 bg-transparent/10'
-                                : 'border-white/10 bg-black/20 hover:bg-transparent/5'
+                                ? 'border-purple-500 bg-white/10'
+                                : 'border-white/10 bg-black/20 hover:bg-white/5'
                             }`}
                           >
                             <div className="flex flex-col items-center gap-3">
@@ -429,16 +469,18 @@ export default function Settings() {
                               </div>
                               <span className="text-white font-medium">Light</span>
                             </div>
-                          </motion.div>
+                          </motion.button>
 
-                          <motion.div
+                          <motion.button
+                            type="button"
+                            aria-pressed={theme === 'dark'}
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                             onClick={() => setTheme('dark')}
                             className={`p-4 rounded-md cursor-pointer transition-all border-2 ${
                               theme === 'dark'
-                                ? 'border-purple-500 bg-transparent/10'
-                                : 'border-white/10 bg-black/20 hover:bg-transparent/5'
+                                ? 'border-purple-500 bg-white/10'
+                                : 'border-white/10 bg-black/20 hover:bg-white/5'
                             }`}
                           >
                             <div className="flex flex-col items-center gap-3">
@@ -447,9 +489,10 @@ export default function Settings() {
                               </div>
                               <span className="text-white font-medium">Dark</span>
                             </div>
-                          </motion.div>
+                          </motion.button>
 
-                          <motion.div
+                          <motion.button
+                            type="button"
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                             onClick={() => {
@@ -459,7 +502,7 @@ export default function Settings() {
                                 : 'light';
                               setTheme(systemTheme);
                             }}
-                            className="p-4 rounded-md border-2 border-white/10 bg-black/20 cursor-pointer hover:bg-transparent/5 transition-all"
+                            className="p-4 rounded-md border-2 border-white/10 bg-black/20 cursor-pointer hover:bg-white/5 transition-all"
                           >
                             <div className="flex flex-col items-center gap-3">
                               <div className="w-12 h-12 rounded-md bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center">
@@ -467,15 +510,19 @@ export default function Settings() {
                               </div>
                               <span className="text-white font-medium">System</span>
                             </div>
-                          </motion.div>
+                          </motion.button>
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                        <label
+                          htmlFor="settings-font-size"
+                          className="block text-sm font-medium text-gray-300 mb-2"
+                        >
                           Font Size
                         </label>
                         <PremiumSelect
+                          id="settings-font-size"
                           value={fontSize}
                           onChange={(e) =>
                             setFontSize(e.target.value as 'small' | 'medium' | 'large')
@@ -616,6 +663,49 @@ export default function Settings() {
           </div>
         </div>
       </div>
+
+      {showDeleteModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-account-title"
+        >
+          <div className="w-full max-w-md rounded-xl border border-white/15 bg-slate-900 p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 id="delete-account-title" className="text-lg font-bold text-white">
+                Request Account Deletion
+              </h2>
+              <button
+                type="button"
+                aria-label="Close account deletion dialog"
+                onClick={() => setShowDeleteModal(false)}
+                className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-white/10"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Workspace and agent audit logs require administrator confirmation before permanently
+              deleting an account. You can submit a verified deletion request through Support.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <PremiumButton variant="ghost" onClick={() => setShowDeleteModal(false)}>
+                Cancel
+              </PremiumButton>
+              <PremiumButton
+                variant="danger"
+                onClick={() => {
+                  setShowDeleteModal(false);
+                  navigate('/contact');
+                }}
+              >
+                Continue to Support
+              </PremiumButton>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

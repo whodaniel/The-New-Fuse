@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { Extension, X } from 'lucide-react';
+import { Puzzle, X } from 'lucide-react';
 import React, { useState } from 'react';
 import { Button } from '../../ui/design-system';
 
@@ -23,7 +23,7 @@ const ChromeExtensionDemo: React.FC<ChromeExtensionDemoProps> = ({ defaultOpen =
       <div className="m-2 max-w-[400px] border border-gray-200 rounded-md shadow-none bg-transparent overflow-hidden">
         <div className="p-4">
           <div className="flex items-center gap-2 mb-2">
-            <Extension className="text-blue-500" />
+            <Puzzle className="text-blue-500" />
             <p className="text-xl font-bold">Chrome Extension UI Demo</p>
           </div>
           <p className="text-muted-foreground mb-4">
@@ -31,7 +31,7 @@ const ChromeExtensionDemo: React.FC<ChromeExtensionDemoProps> = ({ defaultOpen =
             application.
           </p>
           <Button onClick={() => setIsOpen(true)} className="flex items-center gap-2">
-            <Extension size={16} /> Open Extension Interface
+            <Puzzle size={16} /> Open Extension Interface
           </Button>
         </div>
       </div>

@@ -1,4 +1,4 @@
-export type AISourceKind = 'local-relay' | 'tnf-cloud' | 'orchestrator';
+export type AISourceKind = 'local-relay' | 'fuse-connect' | 'tnf-cloud' | 'orchestrator';
 
 export type AISourceHealth = 'online' | 'offline' | 'unknown';
 
@@ -15,6 +15,8 @@ export interface AISourceOption {
   model?: string;
   relayProfileId?: string;
   relayBaseUrl?: string;
+  fuseChannelId?: string;
+  fuseAgentId?: string;
   tnfProviderId?: string;
   /** Backed by the signed-in user's own API key rather than a globally-configured one. */
   isUserKey?: boolean;

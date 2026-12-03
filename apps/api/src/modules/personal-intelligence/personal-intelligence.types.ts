@@ -29,6 +29,8 @@ export interface PersonalIntelItem {
   resumeHint?: string;
 }
 
+export type PersonalIntelConnectMode = 'oauth' | 'pat' | 'cli' | 'none';
+
 export interface SourceModuleStatus {
   id: PersonalIntelSourceId;
   name: string;
@@ -38,6 +40,18 @@ export interface SourceModuleStatus {
   itemCount?: number;
   mirrorPath?: string;
   cliHint?: string;
+  connectMode?: PersonalIntelConnectMode;
+  connected?: boolean;
+  lastSyncedAt?: string;
+  accountLabel?: string;
+}
+
+export interface ConnectorConnectionSummary {
+  sourceId: PersonalIntelSourceId;
+  connected: boolean;
+  connectMode: PersonalIntelConnectMode;
+  accountLabel?: string;
+  lastSyncedAt?: string;
 }
 
 export interface UnifiedPersonalIntelPayload {

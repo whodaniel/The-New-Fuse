@@ -32,7 +32,7 @@ const REAL_CALENDAR = path.join(
   '..',
   'docs',
   'operations',
-  'TNF_STAFF_MASTER_CALENDAR_AND_SCHEDULE.md'
+  'TNF_SWARM_MASTER_SCHEDULE.md'
 );
 const REPO = path.resolve(__dirname, '..', '..');
 
@@ -169,8 +169,8 @@ test('rejects when a row has an empty Challenge Rationale cell', () => {
 });
 
 test('subprocess exits non-zero on a malformed calendar (synthetic)', () => {
-  const { dir } = writeTempCalendar([
-    '# TNF Master Calendar',
+  const { dir, file } = writeTempCalendar([
+    '# TNF Swarm Master Schedule',
     '',
     '## Schedule Table',
     '',
@@ -178,19 +178,11 @@ test('subprocess exits non-zero on a malformed calendar (synthetic)', () => {
     VALID_SEPARATOR,
     makeRow('alpha', '', 'N/A - Baseline'),
   ].join('\n'));
-  // Run the subprocess from the temp directory so the script's hardcoded path
-  // resolves to our calendar copy. Make the hardcoded path resolution work by
-  // symlinking the real file's location -> calib dir.
-  const target = path.join(REPO, 'docs', 'operations', 'TNF_STAFF_MASTER_CALENDAR_AND_SCHEDULE.md');
-  const backup = `${target}.test-backup-${process.pid}`;
-  fs.renameSync(target, backup);
   try {
-    fs.writeFileSync(target, fs.readFileSync(path.join(dir, 'calendar.md')));
-    const r = spawnSync(process.execPath, [SCRIPT], { cwd: REPO, encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [SCRIPT, '--file', file], { cwd: REPO, encoding: 'utf8' });
     assert.notEqual(r.status, 0);
     assert.match(r.stderr, /Last Audited/);
   } finally {
-    // restore
-    fs.renameSync(backup, target);
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });

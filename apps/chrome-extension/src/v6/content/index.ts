@@ -11,20 +11,34 @@
  * Federated messages inject into the page chat without opening the overlay.
  */
 
+import {
+  AUTO_SEND_STORAGE_KEY,
+  createDefaultAutoSendStore,
+  evaluateAutoSendPermission,
+  loadAutoSendPermissions,
+  normalizeAutoSendStore,
+  setDomainAutoSendPermission,
+  setGlobalAutoSendPermission,
+} from '../shared/auto-send-permissions';
 import { EXTENSION_VERSION as FUSE_VERSION } from '../shared/constants';
-import { buildPageAgentIdentity } from '../shared/federation-identity';
 import {
   isExtensionContextInvalidated,
   isExtensionRuntimeAlive,
   isTransientRuntimeDisconnect,
   runtimeErrorMessage,
 } from '../shared/extension-context';
+import { buildPageAgentIdentity } from '../shared/federation-identity';
+import type { AutoSendPermissionStore } from '../shared/types';
 import { isControlPlaneRelayMessage, isTnfSaaSChatHost } from '../shared/utils';
 import { simpleChatBridge } from './adapters/SimpleChatBridge';
 import './guard'; // MUST BE FIRST - Patches customElements.define
 import { createEnhancedFloatingPanel, EnhancedFloatingPanel } from './injectable/FloatingPanel';
 import { SelfPrompter } from './self-prompting';
 import { accessibilityTree } from './utils/AccessibilityTree';
+import {
+  hideAutoSendConsentPrompt,
+  showAutoSendConsentPrompt,
+} from './utils/AutoSendConsentPrompt';
 import { captchaHandler } from './utils/CaptchaHandler';
 import { consoleCapture } from './utils/ConsoleCapture';
 import { humanSimulator } from './utils/HumanBehaviorSimulator';
@@ -113,6 +127,10 @@ class FuseConnectContentScript {
     attempts: number;
   }> = [];
   private isProcessingQueue = false;
+  private autoSendPermissions: AutoSendPermissionStore = createDefaultAutoSendStore();
+  private autoSendPermissionsLoaded = false;
+  private pendingAutoSendConsent: { content: string; metadata?: any } | null = null;
+  private consentDismissedForSession = false;
 
   constructor() {
     this.init();
@@ -140,6 +158,18 @@ class FuseConnectContentScript {
       void chrome.storage.local.remove('fuse_connect_panel_open');
     } catch {
       // ignore
+    }
+
+    void this.ensureAutoSendPermissionsLoaded();
+    try {
+      chrome.storage?.onChanged?.addListener((changes, areaName) => {
+        if (areaName !== 'local' || !changes[AUTO_SEND_STORAGE_KEY]) return;
+        this.autoSendPermissions = normalizeAutoSendStore(changes[AUTO_SEND_STORAGE_KEY].newValue);
+        this.autoSendPermissionsLoaded = true;
+        this.maybeFlushPendingConsentOnGrant();
+      });
+    } catch {
+      // Ignore storage listener errors in restricted test contexts
     }
 
     // Initialize the simple chat bridge with callbacks
@@ -396,7 +426,27 @@ class FuseConnectContentScript {
     }
 
     const host = window.location.hostname;
-    if (host !== 'localhost' && host !== '127.0.0.1' && host !== '[::1]') return;
+    const isLoopback = host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+    const isSaaS = isTnfSaaSChatHost(host);
+    if (!isLoopback && !isSaaS) return;
+
+    // Mirror safe channel/connection events to TNF SaaS ("Ask AI") and loopback pages
+    // without exposing Chrome extension runtime globals or arbitrary DOM automation.
+    try {
+      chrome.runtime?.onMessage?.addListener((message: any) => {
+        if (!message || typeof message !== 'object') return;
+        if (
+          message.type === 'NEW_MESSAGE' ||
+          message.type === 'CONNECTION_STATUS' ||
+          message.type === 'AGENTS_UPDATE' ||
+          message.type === 'CHANNELS_UPDATE'
+        ) {
+          document.dispatchEvent(new CustomEvent('fuse-connect:event', { detail: message }));
+        }
+      });
+    } catch {
+      // Ignore if runtime event APIs are restricted in tests.
+    }
 
     document.addEventListener(FUSE_BRIDGE_REQUEST, (event: Event) => {
       const detail = (event as CustomEvent).detail || {};
@@ -405,6 +455,81 @@ class FuseConnectContentScript {
           new CustomEvent(FUSE_BRIDGE_RESPONSE, { detail: { id: detail.id, ...payload } })
         );
       };
+
+      // Allowlisted SaaS + loopback actions for unifying in-page "Ask AI" with Fuse Connect.
+      if (detail.action === 'fuseConnectState') {
+        try {
+          chrome.runtime.sendMessage({ type: 'GET_STATE' }, (response) => {
+            if (chrome.runtime.lastError) {
+              respond({ ok: false, error: chrome.runtime.lastError.message });
+              return;
+            }
+            respond({ ok: true, result: response, version: FUSE_VERSION });
+          });
+        } catch (e: any) {
+          respond({ ok: false, error: e?.message || String(e) });
+        }
+        return;
+      }
+
+      if (detail.action === 'fuseConnectJoinChannel') {
+        const channelId =
+          typeof detail.args?.channelId === 'string' ? detail.args.channelId.trim() : '';
+        if (!channelId) {
+          respond({ ok: false, error: 'channelId is required' });
+          return;
+        }
+        try {
+          chrome.runtime.sendMessage({ type: 'CHANNEL_JOIN', channelId }, (response) => {
+            if (chrome.runtime.lastError) {
+              respond({ ok: false, error: chrome.runtime.lastError.message });
+              return;
+            }
+            respond({ ok: true, result: response });
+          });
+        } catch (e: any) {
+          respond({ ok: false, error: e?.message || String(e) });
+        }
+        return;
+      }
+
+      if (detail.action === 'fuseConnectBroadcast') {
+        const content = typeof detail.args?.content === 'string' ? detail.args.content.trim() : '';
+        if (!content) {
+          respond({ ok: false, error: 'content is required' });
+          return;
+        }
+        try {
+          chrome.runtime.sendMessage(
+            {
+              type: 'BROADCAST_MESSAGE',
+              content,
+              channel: typeof detail.args?.channel === 'string' ? detail.args.channel : undefined,
+              senderId:
+                typeof detail.args?.senderId === 'string' ? detail.args.senderId : undefined,
+              metadata:
+                detail.args?.metadata && typeof detail.args.metadata === 'object'
+                  ? detail.args.metadata
+                  : {},
+            },
+            (response) => {
+              if (chrome.runtime.lastError) {
+                respond({ ok: false, error: chrome.runtime.lastError.message });
+                return;
+              }
+              respond({ ok: true, result: response });
+            }
+          );
+        } catch (e: any) {
+          respond({ ok: false, error: e?.message || String(e) });
+        }
+        return;
+      }
+
+      if (!isLoopback) {
+        respond({ ok: false, error: 'Restricted to loopback origin' });
+        return;
+      }
 
       // Async actions round-trip to the background worker.
       if (detail.action === 'keepalive' || detail.action === 'connection') {
@@ -664,6 +789,7 @@ class FuseConnectContentScript {
           case 'INJECT_MESSAGE':
             this.injectMessage(message.content, message.metadata, {
               preserveUserFocus: true,
+              explicitUserAction: message.metadata?.explicitUserAction === true,
             }).then((success) => {
               safeSendResponse({
                 success,
@@ -1051,7 +1177,7 @@ class FuseConnectContentScript {
                   console.log('[FuseConnect v7] ✅ Injecting message from external agent:', {
                     from: msg.from,
                     isAIResponse: msg.messageType === 'ai-response' || msg.metadata?.isAIResponse,
-                    contentPreview: msg.content.substring(0, 50),
+                    contentPreview: String(msg.content ?? '').substring(0, 50),
                     channel: messageChannel,
                   });
 
@@ -1159,7 +1285,7 @@ class FuseConnectContentScript {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'I') {
         e.preventDefault();
         navigator.clipboard.readText().then((text) => {
-          if (text) this.injectMessage(text);
+          if (text) this.injectMessage(text, undefined, { explicitUserAction: true });
         });
       }
     });
@@ -1167,8 +1293,90 @@ class FuseConnectContentScript {
     window.addEventListener('fuse:inject-message', (e: any) => {
       const { content, metadata } = e.detail || {};
       if (content) {
-        this.injectMessage(content, metadata);
+        this.injectMessage(content, metadata, {
+          explicitUserAction: metadata?.injectOnly !== true,
+          injectOnly: metadata?.injectOnly === true,
+        });
       }
+    });
+  }
+
+  private async ensureAutoSendPermissionsLoaded(): Promise<AutoSendPermissionStore> {
+    if (!this.autoSendPermissionsLoaded) {
+      this.autoSendPermissions = await loadAutoSendPermissions();
+      this.autoSendPermissionsLoaded = true;
+    }
+    return this.autoSendPermissions;
+  }
+
+  private maybeFlushPendingConsentOnGrant(): void {
+    const pending = this.pendingAutoSendConsent;
+    if (!pending) return;
+
+    const channelId =
+      pending.metadata?.channel || this.panel?.getCurrentChannel() || this.currentChannel;
+    const evaluation = evaluateAutoSendPermission(
+      this.autoSendPermissions,
+      window.location.hostname,
+      channelId
+    );
+    if (!evaluation.allowed) return;
+
+    this.pendingAutoSendConsent = null;
+    hideAutoSendConsentPrompt();
+    void this.injectMessage(pending.content, pending.metadata, {
+      preserveUserFocus: true,
+      explicitUserAction: true,
+    });
+  }
+
+  private promptForAutoSendConsent(
+    finalContent: string,
+    metadata: any,
+    domainKey: string,
+    channelId: string | null
+  ): void {
+    this.pendingAutoSendConsent = { content: finalContent, metadata };
+    const senderLabel =
+      typeof metadata?.senderId === 'string' && metadata.senderId ? metadata.senderId : undefined;
+
+    showAutoSendConsentPrompt({
+      domainKey,
+      channelId,
+      senderLabel,
+      previewText: finalContent,
+      onDecision: (decision) => {
+        if (decision === 'allow-domain') {
+          void setDomainAutoSendPermission(window.location.hostname, true, 'in-page-dialog').then(
+            (store) => {
+              this.autoSendPermissions = store;
+              this.autoSendPermissionsLoaded = true;
+              this.maybeFlushPendingConsentOnGrant();
+            }
+          );
+          return;
+        }
+        if (decision === 'allow-global') {
+          void setGlobalAutoSendPermission(true, 'in-page-dialog').then((store) => {
+            this.autoSendPermissions = store;
+            this.autoSendPermissionsLoaded = true;
+            this.maybeFlushPendingConsentOnGrant();
+          });
+          return;
+        }
+        if (decision === 'deny-domain') {
+          this.pendingAutoSendConsent = null;
+          void setDomainAutoSendPermission(window.location.hostname, false, 'in-page-dialog').then(
+            (store) => {
+              this.autoSendPermissions = store;
+              this.autoSendPermissionsLoaded = true;
+            }
+          );
+          return;
+        }
+        this.consentDismissedForSession = true;
+        this.pendingAutoSendConsent = null;
+      },
     });
   }
 
@@ -1187,9 +1395,9 @@ class FuseConnectContentScript {
   private async injectMessage(
     content: string,
     metadata?: any,
-    options?: { preserveUserFocus?: boolean }
+    options?: { preserveUserFocus?: boolean; explicitUserAction?: boolean; injectOnly?: boolean }
   ): Promise<boolean> {
-    console.log('[FuseConnect v7] Injecting message:', content.substring(0, 50));
+    console.log('[FuseConnect v7] Injecting message:', String(content ?? '').substring(0, 50));
 
     let finalContent = content;
 
@@ -1214,13 +1422,45 @@ class FuseConnectContentScript {
       finalContent = `[Sender: ${handle} (@${idNumber})][Channel: ${channel}]\n${finalContent}`;
     }
 
+    const explicitOrForced = options?.explicitUserAction === true || metadata?.forceInject === true;
+    let injectOnly = options?.injectOnly === true;
+
+    if (!explicitOrForced && !injectOnly) {
+      await this.ensureAutoSendPermissionsLoaded();
+      const effectiveChannel =
+        metadata?.channel || this.panel?.getCurrentChannel() || this.currentChannel;
+      const evaluation = evaluateAutoSendPermission(
+        this.autoSendPermissions,
+        window.location.hostname,
+        effectiveChannel
+      );
+      if (!evaluation.allowed) {
+        injectOnly = true;
+        if (evaluation.status === 'unset' && !this.consentDismissedForSession) {
+          this.promptForAutoSendConsent(
+            finalContent,
+            metadata,
+            evaluation.domainKey,
+            effectiveChannel || null
+          );
+        }
+      }
+    }
+
     const preserveUserFocus =
       options?.preserveUserFocus === true || isControlPlaneRelayMessage({ content, metadata });
-    const success = await simpleChatBridge.sendMessage(finalContent, { preserveUserFocus });
+    const success = await simpleChatBridge.sendMessage(finalContent, {
+      preserveUserFocus,
+      injectOnly,
+    });
 
     if (success) {
       this.selfPrompter.updateActivity();
-      console.log('[FuseConnect v7] Message sent successfully');
+      console.log(
+        injectOnly
+          ? '[FuseConnect v7] Draft injected (unattended auto-send disabled for this site)'
+          : '[FuseConnect v7] Message sent successfully'
+      );
     } else {
       console.error('[FuseConnect v7] Message send failed');
     }

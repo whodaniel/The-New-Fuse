@@ -205,7 +205,7 @@ export const WorkflowsPage: React.FC = () => {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="mb-4"
           >
-            <div className="flex gap-2 bg-transparent/5 backdrop-blur-md border border-white/10 rounded-md p-1 w-fit">
+            <div className="flex gap-2 bg-white/5 backdrop-blur-md border border-white/10 rounded-md p-1 w-fit">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
@@ -216,7 +216,7 @@ export const WorkflowsPage: React.FC = () => {
                     className={`px-4 py-2 rounded-md flex items-center gap-2 transition-all duration-200 ${
                       isActive
                         ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white'
-                        : 'text-gray-400 hover:text-white hover:bg-transparent/5'
+                        : 'text-gray-400 hover:text-white hover:bg-white/5'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -550,7 +550,7 @@ export const WorkflowsPage: React.FC = () => {
                   </h2>
                   <button
                     onClick={handleCloseModal}
-                    className="p-2 text-gray-400 hover:text-white rounded-md hover:bg-transparent/10 transition-colors"
+                    className="p-2 text-gray-400 hover:text-white rounded-md hover:bg-white/10 transition-colors"
                     aria-label="Close modal"
                   >
                     <X className="w-5 h-5" />

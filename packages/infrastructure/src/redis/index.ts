@@ -1,3 +1,4 @@
+export * from './hash-value.js';
 export * from './MigrationUtils.js';
 export * from './RedisConfig.js';
 export * from './RedisModule.js';

@@ -297,10 +297,10 @@ export default function Workflows() {
 
                 {/* Node/Step Count */}
                 <div className="flex items-center gap-2 text-xs text-slate-400">
-                  <div className="px-2 py-1 bg-transparent/5 rounded">
+                  <div className="px-2 py-1 bg-white/5 rounded">
                     {workflow.nodes?.length || 0} Steps
                   </div>
-                  <div className="px-2 py-1 bg-transparent/5 rounded">v{workflow.version}</div>
+                  <div className="px-2 py-1 bg-white/5 rounded">v{workflow.version}</div>
                 </div>
 
                 {/* Action Buttons */}
@@ -491,7 +491,7 @@ export default function Workflows() {
                   {executions.slice(0, 10).map((execution) => (
                     <tr
                       key={execution.id}
-                      className="border-b border-slate-700/30 last:border-0 hover:bg-transparent/5 transition-colors"
+                      className="border-b border-slate-700/30 last:border-0 hover:bg-white/5 transition-colors"
                     >
                       <td className="py-2 text-white font-medium font-mono text-xs">
                         {execution.id.substring(0, 8)}...
@@ -512,7 +512,17 @@ export default function Workflows() {
                           : 'Running...'}
                       </td>
                       <td className="py-2">
-                        <PremiumButton size="sm" variant="ghost">
+                        <PremiumButton
+                          size="sm"
+                          variant="ghost"
+                          onClick={() =>
+                            navigate(
+                              execution.workflowId
+                                ? `/workflows/${execution.workflowId}/execution`
+                                : '/workflows/executions'
+                            )
+                          }
+                        >
                           View Logs
                         </PremiumButton>
                       </td>

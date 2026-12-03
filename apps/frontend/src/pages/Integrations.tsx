@@ -2,9 +2,9 @@
 import { Badge, GlassCard, PremiumButton } from '@/components/ui';
 import {
   ArrowRight,
-  Chrome,
+  Blocks,
   Code,
-  Github,
+  GitBranch,
   Globe,
   Network,
   Puzzle,
@@ -48,34 +48,33 @@ export const Integrations = () => {
             <p className="text-xl lg:text-2xl mb-10 text-blue-100 max-w-4xl mx-auto">
               The New Fuse integrates seamlessly with your existing workflow.
             </p>
-            <PremiumButton
-              asChild
-              size="lg"
-              className="bg-transparent/90 text-slate-900 hover:bg-transparent px-8 py-2 text-lg font-semibold"
-            >
-              <Link to="/auth/register">
+            <Link to="/auth/register" className="inline-block">
+              <PremiumButton
+                size="lg"
+                className="bg-white text-slate-900 hover:bg-slate-100 px-8 py-2 text-lg font-semibold"
+              >
                 <Rocket className="mr-2 h-5 w-5" />
                 Get Started
                 <ArrowRight className="ml-2 h-5 w-5" />
-              </Link>
-            </PremiumButton>
+              </PremiumButton>
+            </Link>
           </div>
         </section>
 
         <section className="py-20 bg-transparent">
           <div className="container mx-auto px-4">
             <div className="text-center mb-16">
-              <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
+              <h2 className="text-4xl lg:text-5xl font-bold text-white mb-6">
                 Our Integration Ecosystem
               </h2>
-              <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+              <p className="text-xl text-gray-300 max-w-3xl mx-auto">
                 Connect with your existing tools and platforms
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <IntegrationCard
-                icon={Github}
+                icon={GitBranch}
                 title="GitHub Integration"
                 description="Seamless code repository management and CI/CD integration"
               />
@@ -85,7 +84,7 @@ export const Integrations = () => {
                 description="Native IDE support for enhanced development experience"
               />
               <IntegrationCard
-                icon={Chrome}
+                icon={Blocks}
                 title="Chrome Extension"
                 description="Browser-based agent interaction and workflow management"
               />
@@ -110,17 +109,18 @@ export const Integrations = () => {
 
         <section className="py-20 bg-slate-900/60 backdrop-blur-md text-center">
           <div className="container mx-auto px-4">
-            <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">Ready to Connect?</h2>
-            <p className="text-xl text-muted-foreground mb-10 max-w-3xl mx-auto">
+            <h2 className="text-4xl lg:text-5xl font-bold text-white mb-6">Ready to Connect?</h2>
+            <p className="text-xl text-gray-300 mb-10 max-w-3xl mx-auto">
               Start integrating The New Fuse with your existing tools today.
             </p>
-            <PremiumButton
-              asChild
-              size="lg"
-              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-2 text-lg font-semibold"
-            >
-              <Link to="/auth/register">Get Started Free</Link>
-            </PremiumButton>
+            <Link to="/auth/register" className="inline-block">
+              <PremiumButton
+                size="lg"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-2 text-lg font-semibold"
+              >
+                Get Started Free
+              </PremiumButton>
+            </Link>
           </div>
         </section>
       </main>

@@ -190,7 +190,7 @@ export default function WorkspaceAnalytics() {
   if (!targetWorkspaceId) {
     return (
       <div className="p-4 max-w-7xl mx-auto">
-        <div className="rounded-md border border-border/70 bg-transparent p-4 text-sm text-muted-foreground">
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4 text-sm text-slate-300">
           No workspace selected.
         </div>
       </div>
@@ -205,40 +205,44 @@ export default function WorkspaceAnalytics() {
 
   return (
     <div className="p-4 max-w-7xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+          <h1 className="text-2xl font-bold text-white mb-2">
             Workspace Analytics: {displayWorkspaceName}
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-slate-400">
             Uses the same owner-scoped asset summary as Workspace Overview.
           </p>
         </div>
         <Link
           to={`/workspace/${targetWorkspaceId}/overview`}
-          className="bg-gray-600 text-white px-4 py-2 rounded-md hover:bg-gray-700 transition-colors"
+          className="bg-slate-800 border border-white/10 text-white px-4 py-2 rounded-md hover:bg-slate-700 transition-colors text-sm font-medium"
         >
           Back to Overview
         </Link>
       </div>
 
       {loadError ? (
-        <div className="rounded-md border border-amber-300 bg-amber-100/80 px-4 py-2 text-sm text-amber-900">
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
           {loadError}
         </div>
       ) : null}
 
-      <div className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+      <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl px-4 py-3 text-sm text-slate-300">
         <p>
-          <span className="font-semibold">Owner scope:</span> {ownerId}
+          <span className="font-semibold text-white">Owner scope:</span> {ownerId}
         </p>
         <p className="mt-1">
-          <span className="font-semibold">Access scope:</span> {scope}
+          <span className="font-semibold text-white">Access scope:</span> {scope}
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Metric label="Workspace Projects" value={projects.length} sub={`${activeProjects} active`} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Metric
+          label="Workspace Projects"
+          value={projects.length}
+          sub={`${activeProjects} active`}
+        />
         <Metric
           label="Timeline Events"
           value={summary?.totalTimelineEvents || 0}
@@ -256,15 +260,18 @@ export default function WorkspaceAnalytics() {
         />
       </div>
 
-      <div className="bg-transparent rounded-md shadow-none p-4 space-y-4">
-        <h2 className="text-xl font-semibold text-gray-900">Filters</h2>
+      <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4 space-y-4">
+        <h2 className="text-xl font-semibold text-white">Filters</h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div>
-            <label className="block text-xs text-muted-foreground mb-1">Project</label>
+            <label htmlFor="ws-analytics-project" className="block text-xs text-slate-400 mb-1">
+              Project
+            </label>
             <select
+              id="ws-analytics-project"
               value={projectFilter}
               onChange={(e) => setProjectFilter(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md"
+              className="w-full px-3 py-2 border border-white/15 bg-slate-950/90 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="">All projects</option>
               {projects.map((project) => (
@@ -276,11 +283,14 @@ export default function WorkspaceAnalytics() {
           </div>
 
           <div>
-            <label className="block text-xs text-muted-foreground mb-1">Timeline Track</label>
+            <label htmlFor="ws-analytics-track" className="block text-xs text-slate-400 mb-1">
+              Timeline Track
+            </label>
             <select
+              id="ws-analytics-track"
               value={timelineTrackFilter}
               onChange={(e) => setTimelineTrackFilter(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md"
+              className="w-full px-3 py-2 border border-white/15 bg-slate-950/90 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="">All tracks</option>
               {trackOptions.map((track) => (
@@ -292,12 +302,15 @@ export default function WorkspaceAnalytics() {
           </div>
 
           <div>
-            <label className="block text-xs text-muted-foreground mb-1">Asset Search</label>
+            <label htmlFor="ws-analytics-search" className="block text-xs text-slate-400 mb-1">
+              Asset Search
+            </label>
             <input
+              id="ws-analytics-search"
               value={assetSearch}
               onChange={(e) => setAssetSearch(e.target.value)}
               placeholder="Search asset ref"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md"
+              className="w-full px-3 py-2 border border-white/15 bg-slate-950/90 text-white placeholder:text-slate-500 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -309,7 +322,7 @@ export default function WorkspaceAnalytics() {
                 setTimelineTrackFilter('');
                 setAssetSearch('');
               }}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm hover:bg-gray-50"
+              className="w-full px-3 py-2 border border-white/15 bg-white/5 text-slate-200 rounded-md text-sm hover:bg-white/10 transition-colors"
             >
               Clear Filters
             </button>
@@ -317,33 +330,36 @@ export default function WorkspaceAnalytics() {
         </div>
       </div>
 
-      <div className="bg-transparent rounded-md shadow-none p-4">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Project Timeline Density</h2>
+      <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4">
+        <h2 className="text-xl font-semibold text-white mb-4">Project Timeline Density</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="border-b border-border/70">
+            <thead className="border-b border-white/10">
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Project
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Timeline Events
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Linked Assets
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Latest Evidence
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody className="divide-y divide-white/10">
               {(summary?.projects || []).map((project) => (
-                <tr key={`${project.projectName}-${project.latestEvidenceAt || 'none'}`}>
-                  <td className="px-3 py-2 text-gray-900">{project.projectName}</td>
-                  <td className="px-3 py-2 text-gray-900">{project.timelineEventCount}</td>
-                  <td className="px-3 py-2 text-gray-900">{project.linkedAssetCount}</td>
-                  <td className="px-3 py-2 text-muted-foreground">
+                <tr
+                  key={`${project.projectName}-${project.latestEvidenceAt || 'none'}`}
+                  className="hover:bg-white/5 transition-colors"
+                >
+                  <td className="px-3 py-2 text-white font-medium">{project.projectName}</td>
+                  <td className="px-3 py-2 text-slate-200">{project.timelineEventCount}</td>
+                  <td className="px-3 py-2 text-slate-200">{project.linkedAssetCount}</td>
+                  <td className="px-3 py-2 text-slate-400">
                     {formatTimestamp(project.latestEvidenceAt)}
                   </td>
                 </tr>
@@ -351,15 +367,15 @@ export default function WorkspaceAnalytics() {
             </tbody>
           </table>
           {(summary?.projects || []).length === 0 ? (
-            <p className="mt-4 text-sm text-muted-foreground">No project analytics for this filter set.</p>
+            <p className="mt-4 text-sm text-slate-400">No project analytics for this filter set.</p>
           ) : null}
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-transparent rounded-md shadow-none p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold text-gray-900">Linked Assets</h2>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4">
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <h2 className="text-xl font-semibold text-white">Linked Assets</h2>
             <PaginationLabel
               page={summary?.assetPagination?.page || 1}
               totalPages={assetTotalPages}
@@ -368,13 +384,16 @@ export default function WorkspaceAnalytics() {
           </div>
 
           {(summary?.assets || []).length === 0 ? (
-            <p className="text-sm text-muted-foreground">No linked assets found.</p>
+            <p className="text-sm text-slate-400">No linked assets found.</p>
           ) : (
             <div className="space-y-3">
               {summary!.assets.map((asset) => (
-                <div key={asset.ref} className="rounded-md border border-border/60 px-3 py-2">
-                  <p className="font-medium text-gray-900 break-all">{asset.ref}</p>
-                  <p className="text-xs text-muted-foreground mt-1">
+                <div
+                  key={asset.ref}
+                  className="rounded-md border border-white/10 bg-white/5 px-3 py-2"
+                >
+                  <p className="font-medium text-white break-all">{asset.ref}</p>
+                  <p className="text-xs text-slate-400 mt-1">
                     {asset.occurrences} occurrences • {asset.projects.length} projects •{' '}
                     {formatTimestamp(asset.lastSeenAt)}
                   </p>
@@ -391,9 +410,9 @@ export default function WorkspaceAnalytics() {
           />
         </div>
 
-        <div className="bg-transparent rounded-md shadow-none p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold text-gray-900">Recent Timeline Evidence</h2>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4">
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <h2 className="text-xl font-semibold text-white">Recent Timeline Evidence</h2>
             <PaginationLabel
               page={summary?.eventPagination?.page || 1}
               totalPages={eventTotalPages}
@@ -402,15 +421,18 @@ export default function WorkspaceAnalytics() {
           </div>
 
           {(summary?.recentEvents || []).length === 0 ? (
-            <p className="text-sm text-muted-foreground">No timeline evidence found.</p>
+            <p className="text-sm text-slate-400">No timeline evidence found.</p>
           ) : (
             <div className="space-y-3">
               {summary!.recentEvents.map((event) => (
-                <div key={event.id} className="rounded-md border border-border/60 px-3 py-2">
-                  <p className="font-medium text-gray-900">{event.title}</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {event.projectName} • {formatTimestamp(event.timestamp)} • {event.linkedAssetCount}{' '}
-                    linked assets
+                <div
+                  key={event.id}
+                  className="rounded-md border border-white/10 bg-white/5 px-3 py-2"
+                >
+                  <p className="font-medium text-white">{event.title}</p>
+                  <p className="text-xs text-slate-400 mt-1">
+                    {event.projectName} • {formatTimestamp(event.timestamp)} •{' '}
+                    {event.linkedAssetCount} linked assets
                   </p>
                 </div>
               ))}
@@ -431,17 +453,25 @@ export default function WorkspaceAnalytics() {
 
 function Metric({ label, value, sub }: { label: string; value: number; sub: string }) {
   return (
-    <div className="bg-transparent rounded-md shadow-none p-4">
-      <p className="text-2xl font-bold text-gray-900">{value.toLocaleString()}</p>
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="text-xs text-muted-foreground">{sub}</p>
+    <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4">
+      <p className="text-2xl font-bold text-white">{value.toLocaleString()}</p>
+      <p className="text-sm text-slate-300">{label}</p>
+      <p className="text-xs text-slate-400">{sub}</p>
     </div>
   );
 }
 
-function PaginationLabel({ page, totalPages, total }: { page: number; totalPages: number; total: number }) {
+function PaginationLabel({
+  page,
+  totalPages,
+  total,
+}: {
+  page: number;
+  totalPages: number;
+  total: number;
+}) {
   return (
-    <p className="text-xs text-muted-foreground">
+    <p className="text-xs text-slate-400">
       Page {page} of {Math.max(totalPages, 1)} • {total} total
     </p>
   );
@@ -467,7 +497,7 @@ function PaginationControls({
         type="button"
         disabled={!canPrev}
         onClick={onPrev}
-        className="px-3 py-1.5 border border-gray-300 rounded-md text-sm disabled:opacity-50"
+        className="px-3 py-1.5 border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10 rounded-md text-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
       >
         Previous
       </button>
@@ -475,7 +505,7 @@ function PaginationControls({
         type="button"
         disabled={!canNext}
         onClick={onNext}
-        className="px-3 py-1.5 border border-gray-300 rounded-md text-sm disabled:opacity-50"
+        className="px-3 py-1.5 border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10 rounded-md text-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
       >
         Next
       </button>

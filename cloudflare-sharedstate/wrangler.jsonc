@@ -1,0 +1,30 @@
+name = "tnf-sharedstate"
+main = "src/index.ts"
+compatibility_date = "2026-02-09"
+
+account_id = "db1d3832768b2bbad4c5c5d9dbc63f8b"
+workers_dev = true
+preview_urls = false
+
+[vars]
+ENVIRONMENT = "dev"
+V3_CONTEXT_ALLOWED_NAMESPACES = "[\"v3-cf-4a97f345292c5ca490ea7c269db6cbe82ab1fff51ab9e9d2e685ccfc6245200d\",\"v3-cf-ac35dd91cccdc74b15b82651359da12075596f484d13558d4748dac700fba3ac\"]"
+V3_CONTEXT_ALLOWED_CLAIMS = "[\"v3-cf-attempt:15c71b9b6a8f9ecf03f29b0c6b67dc90cee4b636ec4abc0975bf1ef57fb32b4d\",\"v3-cf-attempt:fd471e29f9025609048ae8f641e48e97915ecbbd3ea34daeadbb9833b08e2679\"]"
+
+[[r2_buckets]]
+binding = "SHAREDSTATE_BUCKET"
+bucket_name = "tnf-sharedstate"
+
+[[d1_databases]]
+binding = "SHAREDSTATE_DB"
+database_name = "tnf_sharedstate"
+database_id = "c9581c73-982e-4e67-8d71-d91fc0107bc4"
+
+[durable_objects]
+bindings = [
+  { name = "RECEIPT_SEQ", class_name = "ReceiptSequencer" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ReceiptSequencer"]

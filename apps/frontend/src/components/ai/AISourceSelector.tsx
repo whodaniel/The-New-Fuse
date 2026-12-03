@@ -32,6 +32,9 @@ const groupOrder: AISourceOption['group'][] = [
 ];
 
 function healthBadge(source: AISourceOption, relayOnline: boolean | null) {
+  if (source.kind === 'fuse-connect') {
+    return source.health === 'online' ? 'Fuse Connect online' : 'Extension ready';
+  }
   if (source.kind === 'local-relay') {
     const online = source.health === 'online' || relayOnline;
     return online ? 'Local online' : 'Local offline';
@@ -108,6 +111,7 @@ export const AISourceSelector: React.FC<AISourceSelectorProps> = ({
             className="h-7 px-2"
             disabled={disabled || refreshing}
             onClick={() => void refresh()}
+            aria-label="Refresh AI sources"
             title="Refresh AI sources"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
@@ -116,7 +120,7 @@ export const AISourceSelector: React.FC<AISourceSelectorProps> = ({
       </div>
 
       <Select value={activeId} onValueChange={handleChange} disabled={disabled || loading}>
-        <SelectTrigger className="w-full">
+        <SelectTrigger className="w-full" aria-label={label}>
           <SelectValue placeholder={loading ? 'Loading AI sources…' : 'Select AI source'} />
         </SelectTrigger>
         <SelectContent>
@@ -150,10 +154,10 @@ export const AISourceSelector: React.FC<AISourceSelectorProps> = ({
                   {group}
                 </SelectLabel>
                 {items.map((source) => (
-                  <SelectItem key={source.id} value={source.id}>
-                    <div className="flex flex-col">
+                  <SelectItem key={source.id} value={source.id} textValue={source.label}>
+                    <div className="flex flex-col text-left">
                       <span>{source.label}</span>
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-[10px] text-slate-400">
                         {healthBadge(source, relayOnline)}
                         {source.model ? ` · ${source.model}` : ''}
                       </span>

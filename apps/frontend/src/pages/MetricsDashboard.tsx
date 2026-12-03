@@ -159,7 +159,7 @@ const MetricsDashboard: React.FC = () => {
             gradient="blue"
           >
             <div className="p-4">
-              <div className="h-48 flex items-center justify-center text-muted-foreground bg-transparent/5 rounded-md border border-white/10">
+              <div className="h-48 flex items-center justify-center text-muted-foreground bg-white/5 rounded-md border border-white/10">
                 <p>Performance chart visualization</p>
               </div>
             </div>
@@ -182,7 +182,7 @@ const MetricsDashboard: React.FC = () => {
                     <span className="text-gray-400">{resource.label}</span>
                     <span className="text-white font-medium">{resource.value}%</span>
                   </div>
-                  <div className="h-2 bg-transparent/10 rounded-full overflow-hidden">
+                  <div className="h-2 bg-white/10 rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${resource.value}%` }}

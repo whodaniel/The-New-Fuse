@@ -241,22 +241,23 @@ export default function WorkspaceAnalytics() {
   return (
     <div className="p-4 max-w-7xl mx-auto">
       <div className="mb-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">Workspace Analytics</h1>
-            <p className="text-muted-foreground">Live workspace metrics and project status</p>
+            <h1 className="text-2xl font-bold text-white mb-2">Workspace Analytics</h1>
+            <p className="text-slate-400">Live workspace metrics and project status</p>
           </div>
-          <div className="flex space-x-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Link
               to="/workspace/overview"
-              className="bg-gray-600 text-white px-4 py-2 rounded-md hover:bg-gray-700 transition-colors"
+              className="bg-slate-800 border border-white/10 text-white px-4 py-2 rounded-md hover:bg-slate-700 transition-colors text-sm font-medium"
             >
               Back to Overview
             </Link>
             <select
+              aria-label="Analytics time range"
               value={timeRange}
               onChange={(e) => setTimeRange(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-4 py-2 border border-white/15 bg-slate-950/90 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
             >
               <option value="7d">Last 7 days</option>
               <option value="30d">Last 30 days</option>
@@ -267,7 +268,7 @@ export default function WorkspaceAnalytics() {
       </div>
 
       {loadError && (
-        <div className="mb-6 rounded-md border border-amber-300 bg-amber-100/80 px-4 py-2 text-sm text-amber-900">
+        <div className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
           {loadError}
         </div>
       )}
@@ -298,49 +299,47 @@ export default function WorkspaceAnalytics() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
-            <div className="bg-transparent rounded-md shadow-none p-4">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Communication Activity</h2>
+            <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4">
+              <h2 className="text-xl font-semibold text-white mb-4">Communication Activity</h2>
               <div className="space-y-4">
-                <div className="flex items-center justify-between p-4 bg-blue-50 rounded-md">
+                <div className="flex items-center justify-between p-4 bg-blue-500/10 border border-blue-500/20 rounded-md">
                   <div>
-                    <p className="text-lg font-bold text-blue-900">
+                    <p className="text-lg font-bold text-white">
                       {metrics.messagesThisWeek.toLocaleString()}
                     </p>
-                    <p className="text-sm text-blue-700">Messages This Week</p>
+                    <p className="text-sm text-blue-300">Messages This Week</p>
                   </div>
                   <div className="text-right">
                     <p
-                      className={`text-sm font-medium ${parseFloat(messageGrowth) >= 0 ? 'text-green-600' : 'text-red-600'}`}
+                      className={`text-sm font-medium ${parseFloat(messageGrowth) >= 0 ? 'text-emerald-400' : 'text-red-400'}`}
                     >
                       {parseFloat(messageGrowth) >= 0 ? '+' : ''}
                       {messageGrowth}%
                     </p>
-                    <p className="text-xs text-muted-foreground">vs last week</p>
+                    <p className="text-xs text-slate-400">vs last week</p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="bg-transparent rounded-md shadow-none p-4">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Storage Usage</h2>
-              <p className="text-sm text-muted-foreground">
+            <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4">
+              <h2 className="text-xl font-semibold text-white mb-4">Storage Usage</h2>
+              <p className="text-sm text-slate-400">
                 Storage instrumentation is not currently exposed by backend endpoints.
               </p>
             </div>
           </div>
 
-          <div className="bg-transparent rounded-md shadow-none p-4 mb-8">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Daily Message Activity</h2>
+          <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4 mb-8">
+            <h2 className="text-xl font-semibold text-white mb-4">Daily Message Activity</h2>
             {activityData.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                No activity data is currently available.
-              </p>
+              <p className="text-sm text-slate-400">No activity data is currently available.</p>
             )}
             {activityData.length > 0 && (
-              <div className="grid grid-cols-7 gap-2">
+              <div className="grid grid-cols-7 gap-2 items-end">
                 {activityData.slice(-7).map((day) => (
                   <div key={day.date} className="text-center">
-                    <div className="text-xs text-muted-foreground mb-1">
+                    <div className="text-xs text-slate-400 mb-1">
                       {new Date(day.date).toLocaleDateString('en-US', { weekday: 'short' })}
                     </div>
                     <div
@@ -354,41 +353,41 @@ export default function WorkspaceAnalytics() {
             )}
           </div>
 
-          <div className="bg-transparent rounded-md shadow-none p-4">
+          <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold text-gray-900">Project Status</h2>
-              <Link to="/tasks" className="text-blue-600 hover:text-blue-700 text-sm font-medium">
+              <h2 className="text-xl font-semibold text-white">Project Status</h2>
+              <Link to="/tasks" className="text-blue-400 hover:text-blue-300 text-sm font-medium">
                 View All Projects
               </Link>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-transparent border-b border-gray-200">
+                <thead className="border-b border-white/10">
                   <tr>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                    <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                       Project
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                    <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                       Status
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                    <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                       Priority
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                    <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                       Progress
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                    <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                       Members
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                    <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                       Due Date
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-transparent divide-y divide-border/50">
+                <tbody className="divide-y divide-white/10">
                   {projects.map((project) => (
-                    <tr key={project.id} className="hover:bg-muted/20">
-                      <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <tr key={project.id} className="hover:bg-white/5 transition-colors">
+                      <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-white">
                         {project.name}
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">
@@ -405,13 +404,13 @@ export default function WorkspaceAnalytics() {
                           {project.priority}
                         </span>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap text-sm text-muted-foreground">
+                      <td className="px-3 py-2 whitespace-nowrap text-sm text-slate-300">
                         {project.progress}%
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                      <td className="px-3 py-2 whitespace-nowrap text-sm text-white">
                         {project.members}
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap text-sm text-muted-foreground">
+                      <td className="px-3 py-2 whitespace-nowrap text-sm text-slate-400">
                         {project.dueDate ? new Date(project.dueDate).toLocaleDateString() : 'n/a'}
                       </td>
                     </tr>
@@ -419,7 +418,7 @@ export default function WorkspaceAnalytics() {
                 </tbody>
               </table>
               {projects.length === 0 && (
-                <p className="mt-4 text-sm text-muted-foreground">
+                <p className="mt-4 text-sm text-slate-400">
                   No workspace projects are currently available.
                 </p>
               )}
@@ -432,9 +431,9 @@ export default function WorkspaceAnalytics() {
 }
 
 const Metric: React.FC<{ label: string; value: number; sub: string }> = ({ label, value, sub }) => (
-  <div className="bg-transparent rounded-md shadow-none p-4">
-    <p className="text-2xl font-bold text-gray-900">{value.toLocaleString()}</p>
-    <p className="text-sm text-muted-foreground">{label}</p>
-    <p className="text-xs text-muted-foreground">{sub}</p>
+  <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4">
+    <p className="text-2xl font-bold text-white">{value.toLocaleString()}</p>
+    <p className="text-sm text-slate-300">{label}</p>
+    <p className="text-xs text-slate-400">{sub}</p>
   </div>
 );

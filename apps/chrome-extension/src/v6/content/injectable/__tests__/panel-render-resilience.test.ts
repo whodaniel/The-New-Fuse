@@ -24,6 +24,8 @@ type PanelInternals = {
   renderChatMessagesHtml(): string;
   renderChannelsTab(): string;
   renderTasksTab(): string;
+  renderInputArea(): string;
+  renderSettingsTab(): string;
 };
 
 function barePanel(): PanelInternals {
@@ -126,5 +128,34 @@ describe('panel renders malformed wire data without throwing', () => {
     }).not.toThrow();
 
     expect(html).toContain('Verify federation');
+  });
+
+  it('filters out empty-body and control frames and avoids Invalid Date', () => {
+    const panel = barePanel();
+    panel.messages = [
+      { id: undefined, content: '', timestamp: undefined, type: 'text' },
+      { id: 'hb-1', content: 'ping', timestamp: Date.now(), type: 'HEARTBEAT' },
+      {
+        id: 'm-bad-ts',
+        from: 'agent-1',
+        content: 'valid message with bad time',
+        timestamp: 'not-a-date',
+        type: 'text',
+      },
+    ];
+
+    const html = panel.renderChatMessagesHtml();
+    expect(html).toContain('valid message with bad time');
+    expect(html).not.toContain('Invalid Date');
+    expect(html).not.toContain('unknown-id');
+    expect(html).not.toContain('ping');
+  });
+
+  it('renders input area and settings tab safely even without constructor initialization', () => {
+    const panel = barePanel();
+    expect(() => panel.renderInputArea()).not.toThrow();
+    expect(() => panel.renderSettingsTab()).not.toThrow();
+    expect(panel.renderInputArea()).toContain('Auto-Send: OFF');
+    expect(panel.renderSettingsTab()).toContain('Unattended Auto-Send Permissions');
   });
 });

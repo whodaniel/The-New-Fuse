@@ -1,4 +1,4 @@
-import { LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import React, { ReactNode } from 'react';
 
 interface GlassCardProps {
@@ -36,7 +36,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   onClick,
 }) => {
   const hoverClasses = hover
-    ? 'hover:bg-transparent/5 hover:shadow-[0_0_40px_rgba(0,0,0,0.3)] hover:border-white/20 hover:scale-[1.01] transition-all duration-300'
+    ? 'hover:bg-white/[0.08] hover:shadow-[0_0_40px_rgba(0,0,0,0.3)] hover:border-white/20 hover:scale-[1.01] transition-all duration-300'
     : '';
 
   const cursorClass = onClick ? 'cursor-pointer' : '';
@@ -46,7 +46,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
 
   return (
     <div
-      className={`backdrop-blur-2xl bg-transparent/2 border border-white/8 rounded-md shadow-[0_8px_32px_0_rgba(0,0,0,0.36)] ${defaultPadding} ${hoverClasses} ${cursorClass} ${className}`}
+      className={`backdrop-blur-2xl bg-white/[0.03] border border-white/10 rounded-md shadow-[0_8px_32px_0_rgba(0,0,0,0.36)] ${defaultPadding} ${hoverClasses} ${cursorClass} ${className}`}
       onClick={onClick}
       role="region"
       aria-labelledby={title ? `${title}-heading` : undefined}
@@ -198,7 +198,7 @@ export const ActionCard: React.FC<ActionCardProps> = ({
 
   return (
     <div
-      className={`backdrop-blur-2xl bg-transparent/2 border border-white/8 rounded-md shadow-[0_8px_32px_0_rgba(0,0,0,0.36)] p-4 hover:bg-transparent/5 hover:shadow-[0_0_40px_rgba(0,0,0,0.3)] hover:border-white/20 hover:scale-[1.01] transition-all duration-300 ${onClick ? 'cursor-pointer' : ''}`}
+      className={`backdrop-blur-2xl bg-white/[0.03] border border-white/10 rounded-md shadow-[0_8px_32px_0_rgba(0,0,0,0.36)] p-4 hover:bg-white/[0.08] hover:shadow-[0_0_40px_rgba(0,0,0,0.3)] hover:border-white/20 hover:scale-[1.01] transition-all duration-300 ${onClick ? 'cursor-pointer' : ''}`}
       onClick={onClick}
     >
       <div className="flex items-center gap-3 mb-4">

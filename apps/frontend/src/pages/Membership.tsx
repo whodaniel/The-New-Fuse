@@ -96,7 +96,7 @@ export default function Membership() {
                 </span>
               </div>
             </div>
-            <div className="w-full max-w-md rounded-[32px] border border-white/10 bg-transparent/5 p-4 shadow-[0_20px_60px_rgba(0,0,0,0.4)] backdrop-blur-xl">
+            <div className="w-full max-w-md rounded-[32px] border border-white/10 bg-white/5 p-4 shadow-[0_20px_60px_rgba(0,0,0,0.4)] backdrop-blur-xl">
               <p className="text-xs uppercase tracking-[0.4em] text-slate-400">Active Membership</p>
               <h2 className="mt-4 text-2xl font-black text-white">Join the Protocol</h2>
               <p className="mt-3 text-sm text-slate-300">
@@ -116,7 +116,7 @@ export default function Membership() {
                 <button
                   onClick={createStripeCheckout}
                   disabled={stripeLoading}
-                  className="w-full inline-flex items-center justify-center rounded-md border border-white/20 bg-transparent/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 disabled:opacity-50"
+                  className="w-full inline-flex items-center justify-center rounded-md border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 disabled:opacity-50"
                 >
                   {stripeLoading ? (
                     <span className="flex items-center gap-2">
@@ -154,7 +154,7 @@ export default function Membership() {
                     href={stripeMembershipCheckoutUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-2 inline-flex w-full items-center justify-center rounded-md border border-white/20 bg-transparent/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15"
+                    className="mt-2 inline-flex w-full items-center justify-center rounded-md border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15"
                   >
                     Open Stripe Customer Portal
                   </a>
@@ -170,7 +170,7 @@ export default function Membership() {
           {benefits.map((benefit) => (
             <div
               key={benefit.title}
-              className="flex flex-col gap-3 rounded-md border border-white/10 bg-transparent/5 p-4 text-sm text-slate-200"
+              className="flex flex-col gap-3 rounded-md border border-white/10 bg-white/5 p-4 text-sm text-slate-200"
             >
               <div className="flex h-12 w-12 items-center justify-center rounded-md bg-slate-900/80">
                 {benefit.icon}

@@ -226,7 +226,7 @@ export const OnboardingWizardPreview: React.FC<OnboardingWizardPreviewProps> = (
           {activeTab === 'preview' && (
             <div>
               <div
-                className={`border border-gray-200 dark:border-gray-700 bg-transparent dark:bg-transparent rounded-md shadow-none-none-none overflow-hidden ${
+                className={`border border-gray-200 dark:border-gray-700 bg-transparent dark:bg-transparent rounded-md shadow-sm-none overflow-hidden ${
                   isFullscreen ? 'h-[calc(100vh-300px)]' : 'h-96'
                 }`}
               >
@@ -289,7 +289,7 @@ export const OnboardingWizardPreview: React.FC<OnboardingWizardPreviewProps> = (
           {/* Validation Tab */}
           {activeTab === 'validation' && (
             <div className="space-y-6">
-              <div className="border border-gray-200 dark:border-gray-700 bg-transparent dark:bg-transparent rounded-md shadow-none-none-none">
+              <div className="border border-gray-200 dark:border-gray-700 bg-transparent dark:bg-transparent rounded-md shadow-sm-none">
                 <div className="px-3 py-2 border-b border-gray-200 dark:border-gray-700">
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                     Validation Results
@@ -361,7 +361,7 @@ export const OnboardingWizardPreview: React.FC<OnboardingWizardPreviewProps> = (
                 </div>
               </div>
 
-              <div className="border border-gray-200 dark:border-gray-700 bg-transparent dark:bg-transparent rounded-md shadow-none-none-none">
+              <div className="border border-gray-200 dark:border-gray-700 bg-transparent dark:bg-transparent rounded-md shadow-sm-none">
                 <div className="px-3 py-2 border-b border-gray-200 dark:border-gray-700">
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                     Best Practices

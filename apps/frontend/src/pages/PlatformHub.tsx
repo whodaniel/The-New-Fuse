@@ -5,11 +5,14 @@ import {
   ChevronRight,
   Clock,
   Copy,
+  ExternalLink,
+  MessageSquare,
   RefreshCw,
   Search,
   Terminal,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { GoogleAiSourceModule } from '../components/personal-intelligence/GoogleAiSourceModule';
 import { SourceIngestPanel } from '../components/personal-intelligence/SourceIngestPanel';
 import type {
@@ -156,6 +159,7 @@ function mergeSourceStatuses(
 }
 
 export default function PlatformHub() {
+  const navigate = useNavigate();
   const [data, setData] = useState<UnifiedPersonalIntelPayload>(EMPTY_UNIFIED);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -165,6 +169,9 @@ export default function PlatformHub() {
   const [copiedText, setCopiedText] = useState<string | null>(null);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [googleMirrorPresent, setGoogleMirrorPresent] = useState(false);
+  const [busySourceId, setBusySourceId] = useState<string | null>(null);
+  const [githubModalOpen, setGithubModalOpen] = useState(false);
+  const [githubTokenInput, setGithubTokenInput] = useState('');
 
   const applyUnified = (unified: UnifiedPersonalIntelPayload): boolean => {
     if (!Array.isArray(unified.items) || !unified.items.length) return false;
@@ -261,6 +268,17 @@ export default function PlatformHub() {
   }, []);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const connected = params.get('connected');
+    const connectError = params.get('connect_error');
+    if (connected) {
+      setSyncNotice(`Connected ${connected} and synced items into Personal Intelligence.`);
+      setActiveSourceId(connected);
+      window.history.replaceState({}, '', window.location.pathname);
+    } else if (connectError) {
+      setLoadError(`Source connection failed: ${connectError}`);
+      window.history.replaceState({}, '', window.location.pathname);
+    }
     void loadUnified();
   }, [loadUnified]);
 
@@ -279,6 +297,141 @@ export default function PlatformHub() {
         : 'No mirrors found — use bring-your-own source modules / CLI to ingest.'
     );
     setTimeout(() => setSyncNotice(null), 8000);
+  };
+
+  const handleConnectSource = async (sourceId: PersonalIntelSourceId) => {
+    if (sourceId === 'private_github') {
+      setGithubTokenInput('');
+      setGithubModalOpen(true);
+      return;
+    }
+    if (sourceId !== 'google_drive') return;
+
+    setBusySourceId(sourceId);
+    setLoadError(null);
+    try {
+      const res = await authFetch(`${AUTH_INDEX_URL}/connectors/google_drive/auth-url`);
+      if (!res.ok) {
+        const msg = await res.text();
+        throw new Error(msg || 'Failed to initiate Google Drive OAuth');
+      }
+      const { url } = (await res.json()) as { url?: string };
+      if (!url) throw new Error('Missing OAuth redirect URL');
+      window.location.assign(url);
+    } catch (err) {
+      setLoadError((err as Error).message || 'Could not start Google Drive connection');
+      setBusySourceId(null);
+    }
+  };
+
+  const handleConnectGithubSubmit = async () => {
+    if (!githubTokenInput.trim()) return;
+    setBusySourceId('private_github');
+    setLoadError(null);
+    try {
+      const res = await authFetch(`${AUTH_INDEX_URL}/connectors/private_github/connect`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: githubTokenInput.trim() }),
+      });
+      if (!res.ok) {
+        const msg = await res.text();
+        throw new Error(msg || 'Failed to connect Private GitHub');
+      }
+      const updated = (await res.json()) as UnifiedPersonalIntelPayload;
+      applyUnified(updated);
+      setGithubModalOpen(false);
+      setGithubTokenInput('');
+      setActiveSourceId('private_github');
+      setSyncNotice('Private GitHub connected and synced.');
+    } catch (err) {
+      setLoadError((err as Error).message || 'Private GitHub connection failed');
+    } finally {
+      setBusySourceId(null);
+    }
+  };
+
+  const handleSyncSource = async (sourceId: PersonalIntelSourceId) => {
+    setBusySourceId(sourceId);
+    setLoadError(null);
+    try {
+      const res = await authFetch(`${AUTH_INDEX_URL}/connectors/${sourceId}/sync`, {
+        method: 'POST',
+      });
+      if (!res.ok) {
+        const msg = await res.text();
+        throw new Error(msg || `Sync failed for ${sourceId}`);
+      }
+      const updated = (await res.json()) as UnifiedPersonalIntelPayload;
+      applyUnified(updated);
+      setSyncNotice(`Synced ${sourceId} into Personal Intelligence.`);
+    } catch (err) {
+      setLoadError((err as Error).message || 'Sync failed');
+    } finally {
+      setBusySourceId(null);
+    }
+  };
+
+  const handleDisconnectSource = async (sourceId: PersonalIntelSourceId) => {
+    setBusySourceId(sourceId);
+    setLoadError(null);
+    try {
+      const res = await authFetch(`${AUTH_INDEX_URL}/connectors/${sourceId}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) {
+        const msg = await res.text();
+        throw new Error(msg || `Disconnect failed for ${sourceId}`);
+      }
+      const updated = (await res.json()) as UnifiedPersonalIntelPayload;
+      setData({
+        generatedAt: updated.generatedAt || '',
+        totalItems: updated.totalItems ?? updated.items.length,
+        sources: updated.sources?.length ? updated.sources : POLICY_SOURCES,
+        items: updated.items || [],
+      });
+      if (activeSourceId === sourceId) setActiveSourceId('all');
+      setSyncNotice(`Disconnected ${sourceId} and removed its mirrored items.`);
+    } catch (err) {
+      setLoadError((err as Error).message || 'Disconnect failed');
+    } finally {
+      setBusySourceId(null);
+    }
+  };
+
+  const buildItemContext = (item: PersonalIntelItem) =>
+    [
+      `[Personal Intelligence Context]`,
+      `Source: ${item.sourceLabel} (${item.source})`,
+      `Title: ${item.title}`,
+      item.subtitle ? `Details: ${item.subtitle}` : null,
+      item.workspace ? `Location: ${item.workspace}` : null,
+      item.resumeHint ? `Hint: ${item.resumeHint}` : null,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+  const handleSendToChat = (item: PersonalIntelItem) => {
+    const context = buildItemContext(item);
+    void navigator.clipboard.writeText(context);
+    try {
+      sessionStorage.setItem('tnf_pi_chat_context', context);
+    } catch {
+      // ignore storage quota errors
+    }
+    setSelectedItem(null);
+    navigate('/chat');
+  };
+
+  const handleCreateTask = (item: PersonalIntelItem) => {
+    const context = buildItemContext(item);
+    try {
+      sessionStorage.setItem('tnf_pi_task_context', context);
+    } catch {
+      // ignore
+    }
+    setSelectedItem(null);
+    navigate(`/tasks?title=${encodeURIComponent(item.title)}`);
   };
 
   const filteredItems = useMemo(() => {
@@ -407,7 +560,11 @@ export default function PlatformHub() {
       <SourceIngestPanel
         sources={sourcesForPanel}
         activeSourceId={activeSourceId}
+        busySourceId={busySourceId}
         onSelect={setActiveSourceId}
+        onConnect={(id) => void handleConnectSource(id)}
+        onSync={(id) => void handleSyncSource(id)}
+        onDisconnect={(id) => void handleDisconnectSource(id)}
       />
 
       {(activeSourceId === 'all' || activeSourceId === 'google_ai') && (
@@ -549,6 +706,33 @@ export default function PlatformHub() {
             )}
 
             <div className="flex flex-wrap justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => handleSendToChat(selectedItem)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white"
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                Send to Chat
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCreateTask(selectedItem)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white"
+              >
+                <Check className="w-3.5 h-3.5" />
+                Create Task
+              </button>
+              {selectedItem.workspace?.startsWith('http') && (
+                <a
+                  href={selectedItem.workspace}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  Open source
+                </a>
+              )}
               {selectedItem.resumeHint && (
                 <button
                   type="button"
@@ -560,7 +744,7 @@ export default function PlatformHub() {
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
-                  Copy resume command
+                  Copy hint
                 </button>
               )}
               <button
@@ -569,6 +753,42 @@ export default function PlatformHub() {
                 className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300"
               >
                 Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {githubModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl border border-sky-500/30 bg-slate-900 p-6 shadow-2xl space-y-4">
+            <h3 className="text-lg font-bold text-white">Connect Private GitHub</h3>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Enter a GitHub Personal Access Token with <code className="text-sky-300">repo</code>{' '}
+              (read-only metadata) scope. It is encrypted at rest and scoped to your account.
+            </p>
+            <input
+              type="password"
+              value={githubTokenInput}
+              onChange={(e) => setGithubTokenInput(e.target.value)}
+              placeholder="ghp_... or github_pat_..."
+              className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setGithubModalOpen(false)}
+                className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={busySourceId === 'private_github' || !githubTokenInput.trim()}
+                onClick={() => void handleConnectGithubSubmit()}
+                className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-xs font-semibold text-white"
+              >
+                {busySourceId === 'private_github' ? 'Connecting…' : 'Connect & Sync'}
               </button>
             </div>
           </div>

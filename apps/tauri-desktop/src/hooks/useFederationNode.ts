@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ENV_ENDPOINTS, LOCAL_ENDPOINTS } from '../config/endpoints';
 import FederationNodeService, {
   type FederationChannel,
   type FederationChannelMessage,
@@ -40,14 +41,14 @@ function pushMessage(prev: FederationChannelMessage[], message: FederationChanne
 }
 
 const RELAY_BY_ENV: Record<string, string> = {
-  local: 'ws://127.0.0.1:3000/ws',
-  sandbox: 'wss://api-gateway-241337102384.us-central1.run.app/ws',
-  production: 'wss://thenewfuse.com/ws',
+  local: LOCAL_ENDPOINTS.relay,
+  sandbox: ENV_ENDPOINTS.sandbox.relay,
+  production: ENV_ENDPOINTS.production.relay,
 };
 
 export function useFederationNode(relayUrl?: string) {
   const { environment } = useSettingsStore();
-  const effectiveRelayUrl = relayUrl || RELAY_BY_ENV[environment] || 'ws://127.0.0.1:3000/ws';
+  const effectiveRelayUrl = relayUrl || RELAY_BY_ENV[environment] || LOCAL_ENDPOINTS.relay;
   const [state, setState] = useState<FederationNodeState>(INITIAL);
 
   const syncFromService = useCallback(() => {
@@ -88,7 +89,14 @@ export function useFederationNode(relayUrl?: string) {
   }, [effectiveRelayUrl, syncFromService]);
 
   useEffect(() => {
-    FederationNodeService.setRelayUrl(effectiveRelayUrl);
+    const currentSnapshot = FederationNodeService.getState();
+    const shouldPreserveDiscoveredLocal =
+      !relayUrl &&
+      environment === 'local' &&
+      (currentSnapshot.connected || currentSnapshot.registered);
+    if (!shouldPreserveDiscoveredLocal) {
+      FederationNodeService.setRelayUrl(effectiveRelayUrl);
+    }
 
     const handlers: Array<[string, (...args: unknown[]) => void]> = [
       ['connected', () => syncFromService()],

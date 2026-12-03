@@ -16104,7 +16104,7 @@ program
     try {
       await client.initialize();
       const agents = await client.listAgents();
-      const definitions = loadAgentDefinitions(process.cwd());
+      const definitions = loadAgentDefinitions(repoRoot);
       const defIndex = buildDefinitionIndex(definitions);
       const liveKeys = new Set<string>();
       for (const agent of agents) {
@@ -22932,7 +22932,7 @@ async function ensureVoiceKwsAlwaysOn(): Promise<void> {
     await runCommand('bash', [bootScript], {
       env: {
         VOICE_KWS_ALWAYS_ON: process.env.VOICE_KWS_ALWAYS_ON || '1',
-        VOICE_RESPONSE_AUDIO_DEFAULT_ON: process.env.VOICE_RESPONSE_AUDIO_DEFAULT_ON || '1',
+        VOICE_RESPONSE_AUDIO_DEFAULT_ON: process.env.VOICE_RESPONSE_AUDIO_DEFAULT_ON || '0',
         MINI_OMNI_ENABLED: process.env.MINI_OMNI_ENABLED || 'false',
         REQUIRE_INGEST_AUTH: process.env.REQUIRE_INGEST_AUTH || 'false',
       },

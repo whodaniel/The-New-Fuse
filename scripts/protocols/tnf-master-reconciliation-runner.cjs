@@ -127,23 +127,32 @@ function main() {
     return { status: 'skipped' };
   });
 
-  // Step 3: Self-Evolution Flywheel Scan
-  report.steps.selfEvolution = runStep('Self-Evolution Flywheel Scan', () => {
-    const scriptPath = path.join(REPO_ROOT, 'scripts/protocols/tnf-self-evolution-flywheel.cjs');
-    if (fs.existsSync(scriptPath)) {
-      const flywheel = require(scriptPath);
-      const res = flywheel.scanAgentPatterns ? flywheel.scanAgentPatterns() : null;
-      return res || { status: 'scanned' };
+  // Step 3: Self-Evolution & Assimilation Composition Scan
+  report.steps.selfEvolution = runStep('Self-Evolution & Assimilation Scan', () => {
+    const assimilationPath = path.join(REPO_ROOT, 'scripts/harness/assimilation-scan.cjs');
+    if (fs.existsSync(assimilationPath)) {
+      const parsed = JSON.parse(runNode(assimilationPath, ['--json']));
+      const ok = Boolean(parsed?.resourceFabricScan?.ok);
+      return {
+        status: ok ? 'scanned' : 'findings',
+        findings: ok ? 0 : 1,
+        duplicateGroups: parsed?.resourceFabricScan?.duplicateGroups ?? 0,
+        reclaimableBytes: parsed?.resourceFabricScan?.reclaimableBytes ?? 0,
+      };
     }
     return { status: 'skipped' };
   });
 
-  // Step 4: Codebase Lineage Plotter
-  report.steps.codebaseLineage = runStep('Codebase Lineage & Alignment Telemetry', () => {
-    const scriptPath = path.join(REPO_ROOT, 'scripts/protocols/tnf-codebase-lineage-plotter.cjs');
-    if (fs.existsSync(scriptPath)) {
-      const output = runNode(scriptPath).trim();
-      return { output };
+  // Step 4: Channel Map & Protocol Conformance Telemetry
+  report.steps.codebaseLineage = runStep('Channel Map & Protocol Conformance Telemetry', () => {
+    const channelGate = path.join(REPO_ROOT, 'scripts/protocols/validate-channel-map.cjs');
+    if (fs.existsSync(channelGate)) {
+      const parsed = JSON.parse(runNode(channelGate, ['--json']));
+      return {
+        status: parsed.ok ? 'verified' : 'findings',
+        findings: parsed.ok ? 0 : (parsed.errors || []).length || 1,
+        counts: parsed.counts,
+      };
     }
     return { status: 'skipped' };
   });

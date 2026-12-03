@@ -1,7 +1,13 @@
 import { z } from 'zod';
 
 /**
- * Canonical Jules (Google asynchronous coding agent) webhook contract.
+ * Legacy Jules (Google asynchronous coding agent) webhook contract.
+ *
+ * @deprecated Google Jules entered read-only mode on 2026-11-11 and winds down
+ * on 2026-12-31. Prefer the provider-agnostic schemas in `./async-coding-agent.ts`
+ * (`AsyncCodingSessionStateSchema`, `AsyncCodingWebhookPayloadSchema`,
+ * `AsyncCodingChangeSetSchema`). Retained for backward compatibility with
+ * archived sessions and existing webhook handlers until EOL.
  *
  * Re-homed from packages/jules-integration + apps/api-gateway during the
  * skill-consolidation (2026-08-29): provider integrations must live behind

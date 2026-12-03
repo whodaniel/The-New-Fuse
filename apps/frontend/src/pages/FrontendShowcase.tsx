@@ -222,7 +222,7 @@ const FrontendShowcase: React.FC = () => {
         </div>
 
         {/* Server Info */}
-        <div className="bg-transparent/80 backdrop-blur-sm border border-white/20 rounded-md p-4 mb-8 shadow-none">
+        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border border-slate-200 dark:border-white/15 rounded-md p-4 mb-8 shadow-sm">
           <div className="flex items-center justify-center space-x-6 text-sm text-muted-foreground">
             <div className="flex items-center space-x-2">
               <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>

@@ -43,6 +43,8 @@ const net = require('net');
 const crypto = require('crypto');
 const { createClient } = require('redis');
 
+const ROOT_DIR = path.resolve(__dirname, '../..');
+
 const CONFIG = {
   redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',
   redisDb: parseInt(process.env.REDIS_DB || '0', 10),
@@ -55,13 +57,8 @@ const CONFIG = {
   automationThreshold: parseInt(process.env.TNF_FEDERATION_BOTH_UP_AUTOMATION || '1', 10),
   intervalMs: parseInt(process.env.FEDERATION_INTERVAL_MS || '30000', 10),
   quiet: process.env.FEDERATION_QUIET === '1',
-  logDir: process.env.FEDERATION_LOG_DIR || path.join(
-    os.homedir(),
-    'Desktop/A1-Inter-LLM-Com/The-New-Fuse/.agent/runtime-logs'
-  ),
+  logDir: process.env.FEDERATION_LOG_DIR || path.join(ROOT_DIR, '.agent/runtime-logs'),
 };
-
-const ROOT_DIR = path.resolve(__dirname, '../..');
 const LEGACY_HISTORY = path.join(
   ROOT_DIR,
   '.agent/runtime-logs/supercycle-history.jsonl'

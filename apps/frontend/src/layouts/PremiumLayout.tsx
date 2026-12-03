@@ -63,7 +63,7 @@ export const PremiumLayout: React.FC<PremiumLayoutProps> = ({ children }) => {
 
       <div
         className={`w-full flex flex-col min-h-screen transition-all duration-300 ${
-          isCollapsed ? 'lg:pl-20' : 'lg:pl-72'
+          isCollapsed ? 'lg:pl-16' : 'lg:pl-64'
         }`}
       >
         <PremiumHeader onMenuClick={() => setIsSidebarOpen(true)} />

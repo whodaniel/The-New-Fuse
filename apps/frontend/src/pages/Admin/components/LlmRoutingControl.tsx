@@ -203,7 +203,7 @@ export function LlmRoutingControl() {
 
   if (loading) {
     return (
-      <div className="rounded-md border border-white/10 bg-transparent/5 p-4">
+      <div className="rounded-md border border-white/10 bg-white/5 p-4">
         <div className="text-sm text-slate-300">Loading centralized LLM routing...</div>
       </div>
     );
@@ -221,7 +221,7 @@ export function LlmRoutingControl() {
         <div className="flex items-center gap-2">
           <button
             onClick={load}
-            className="px-3 py-2 rounded-md border border-white/15 text-slate-200 hover:bg-transparent/5 text-sm"
+            className="px-3 py-2 rounded-md border border-white/15 text-slate-200 hover:bg-white/5 text-sm"
           >
             Reload
           </button>
@@ -271,7 +271,7 @@ export function LlmRoutingControl() {
           />
           <button
             onClick={addTarget}
-            className="px-3 py-2 rounded-md border border-white/15 text-slate-200 hover:bg-transparent/5"
+            className="px-3 py-2 rounded-md border border-white/15 text-slate-200 hover:bg-white/5"
           >
             Add Target
           </button>
@@ -305,7 +305,7 @@ export function LlmRoutingControl() {
                     </label>
                     <button
                       onClick={() => removeTarget(target)}
-                      className="text-xs px-2 py-1 rounded border border-white/15 text-slate-300 hover:bg-transparent/5"
+                      className="text-xs px-2 py-1 rounded border border-white/15 text-slate-300 hover:bg-white/5"
                     >
                       Remove
                     </button>

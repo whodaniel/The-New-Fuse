@@ -72,9 +72,9 @@ async function bootstrap(): Promise<void> {
     next();
   });
 
-  // Explicitly add body parsers (essential for POST data processing)
-  app.use(express.json());
-  app.use(express.urlencoded({ extended: true }));
+  // Explicitly add body parsers (essential for POST data processing; 10mb supports large Personal Intelligence indexes)
+  app.use(express.json({ limit: '10mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '10mb' }));
   app.use(cookieParser());
 
   // Global validation pipe with enhanced options
@@ -124,6 +124,33 @@ async function bootstrap(): Promise<void> {
       timestamp: new Date().toISOString(),
     });
   });
+
+  // Cloud Run readiness historically probes /health/db. Keep this path outside
+  // the /api global prefix so orchestrator probes stay stable even when Nest
+  // controllers move. Return 503 when DB is unreachable so traffic drains.
+  app.getHttpAdapter().get('/health/db', async (_req: any, res: any) => {
+    try {
+      const { DatabaseService } = await import('@the-new-fuse/database');
+      const db = app.get(DatabaseService, { strict: false });
+      if (!db?.executeRaw) {
+        throw new Error('DatabaseService unavailable');
+      }
+      await db.executeRaw('SELECT 1');
+      res.status(200).json({
+        status: 'ok',
+        database: 'connected',
+        timestamp: new Date().toISOString(),
+      });
+    } catch (error) {
+      res.status(503).json({
+        status: 'error',
+        database: 'disconnected',
+        error: error instanceof Error ? error.message : 'database unavailable',
+        timestamp: new Date().toISOString(),
+      });
+    }
+  });
+
   // V02: Reuse one Redis connection for health checks instead of opening/
   // pinging/closing a brand-new TCP connection on every request — a liveness
   // probe hitting this every few seconds was doing a full connect+disconnect

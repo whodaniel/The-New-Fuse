@@ -16,7 +16,7 @@ import glob
 _SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
-from voice_user_tag import body_for_injection, U2A_RE
+from voice_user_tag import body_for_injection, U2A_RE, is_noise_transcript
 
 def normalize_profile(raw: str | None) -> str:
     profile = (raw or "main").strip().lower()
@@ -954,6 +954,10 @@ def inject_text(text: str, target: dict | None) -> None:
         return
     single_line = body_for_injection(tagged_line)
     if not single_line:
+        return
+
+    if not is_a2a_payload(single_line) and is_noise_transcript(single_line, track_repeats=True):
+        print(f"🔇 [{VOICEBRIDGE_PROFILE}] Suppressed Whisper noise/hallucination: {single_line[:80]}")
         return
 
     if is_beam_paused():

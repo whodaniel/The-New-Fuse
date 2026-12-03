@@ -20,6 +20,27 @@
 
 # Agent Status Ledger
 
+- **Updated: 2026-11-20T19:07:24.486Z** — Repaired
+  cloudflare-sharedstate/src/secret-scan.ts (preserved fail-closed
+  scanForSecrets/MAX_SCAN_BYTES/gunzip contract + added format-aware redaction
+  helpers with secret-patterns.d.cts typing)
+
+- **Updated: 2026-11-20T19:06:00.161Z** — Repaired
+  cloudflare-sharedstate/src/secret-scan.ts (preserved fail-closed
+  scanForSecrets/MAX_SCAN_BYTES/gunzip contract + added format-aware redaction
+  helpers with secret-patterns.d.cts typing)
+
+- **Updated: 2026-11-20T18:54:06.401Z** — Cleared fleet BLOCK (stopped port-3000
+  test-static-server squat & restored :3000 relay
+
+- **Updated: 2026-11-20T18:12:00.849Z** — Implemented Cryptographic Session
+  Attestation Chain (session-attestation.cjs + schema + Turn End V2 +
+  validate-session-handoff tamper/chain verification)
+
+- **Updated: 2026-11-20T17:41:42.286ZZ** — Hardened TNF protocols: enforced
+  Voice Beam default-OFF + unified Whisper hallucination/stutter/repeat gate
+  across stream_watch and voice_server
+
 - **Updated: 2026-11-02T14:05:05.481ZZ** — Modified 19 file(s)
 
 - **Updated: 2026-11-02T13:56:45.865ZZ** — Modified 36 file(s)
@@ -3414,47 +3435,116 @@ Orchestrator | Published scoped session handoff
 | 2026-11-13 | Orchestrator | Published scoped session handoff
 (d423dc1c-770d-493b-a353-587867e158bd) | ✅ HANDOFF_READY |
 
-| 2026-11-25 | Orchestrator | Published scoped session handoff
-(a2cce4e8-a6d8-4c3e-916e-0ecb637ebd48) | ✅ HANDOFF_READY |
+| 2026-11-14 | Orchestrator | Published scoped session handoff
+(3df94443-939c-43c5-8491-757fe756aea3) | ✅ HANDOFF_READY |
 
-| 2026-11-25 | Orchestrator | Published scoped session handoff
-(dee42f1b-aa4a-4186-9f20-d76aef04b7c4) | ✅ HANDOFF_READY |
+| 2026-11-14 | Orchestrator | Published scoped session handoff
+(b20c08bf-882b-4afc-8e39-c4918d4bcd98) | ✅ HANDOFF_READY |
 
-| 2026-11-25 | Orchestrator | Published scoped session handoff
-(b3aaab75-5581-42fa-b9c1-488081a5e67e) | ✅ HANDOFF_READY |
+| 2026-11-14 | Orchestrator | Published scoped session handoff
+(3ee0067a-23bb-4067-b0f2-8e0028f053fc) | ✅ HANDOFF_READY |
 
-| 2026-11-25 | Orchestrator | Published scoped session handoff
-(55d446ef-1b90-4f2d-bac1-12b31ee9cb5d) | ✅ HANDOFF_READY |
+| 2026-11-14 | Orchestrator | Published scoped session handoff
+(9247cecf-d6d6-4469-9aaa-ca88c4c53348) | ✅ HANDOFF_READY |
 
-| 2026-11-25 | Orchestrator | Published scoped session handoff
-(7f80f1d1-ed3a-4425-bfe6-4e4d9f6c2304) | ✅ HANDOFF_READY |
+| 2026-11-14 | Orchestrator | Published scoped session handoff
+(3368a2ff-4237-4be6-a642-7a71d66ef891) | ✅ HANDOFF_READY |
 
-| 2026-11-25 | Orchestrator | Published scoped session handoff
-(fb74a9e5-4f44-4ae6-8722-c716c3929937) | ✅ HANDOFF_READY |
+| 2026-11-14 | Orchestrator | Published scoped session handoff
+(92696725-f7d1-4e57-a9f2-1576f46a1738) | ✅ HANDOFF_READY |
 
-| 2026-11-25 | Orchestrator | Published scoped session handoff
-(792a8d76-1b9e-4aae-a55c-1286aa0ad33d) | ✅ HANDOFF_READY |
+| 2026-11-14 | Orchestrator | Published scoped session handoff
+(53184fe2-94b1-469c-bc89-c6dd74c68441) | ✅ HANDOFF_READY |
 
-| 2026-11-25 | Orchestrator | Published scoped session handoff
-(a47f06de-f407-4c82-b796-101692355b70) | ✅ HANDOFF_READY |
+| 2026-11-14 | Orchestrator | Published scoped session handoff
+(3dbb5067-e966-4f11-a343-2d21b57242a8) | ✅ HANDOFF_READY |
 
-| 2026-11-25 | Orchestrator | Published scoped session handoff
-(52a98c6b-831e-4807-9353-3cbd7e317d22) | ✅ HANDOFF_READY |
+| 2026-11-15 | Orchestrator | Published scoped session handoff
+(eb9aeb45-15a4-4dab-871e-0fdf0e02550f) | ✅ HANDOFF_READY |
 
-| 2026-11-25 | Orchestrator | Published scoped session handoff
-(56a9fab2-0589-4e1d-9c71-4e657ae380d7) | ✅ HANDOFF_READY |
+| 2026-11-17 | Orchestrator | Published scoped session handoff
+(09db9dfd-2599-434c-8d94-2067562161e6) | ✅ HANDOFF_READY |
 
-| 2026-11-25 | Orchestrator | Published scoped session handoff
-(48157798-2086-455a-8d57-1b6b8e22ae29) | ✅ HANDOFF_READY |
+| 2026-11-17 | Orchestrator | Published scoped session handoff
+(0d2e5e14-519a-45f9-955b-b2af7ac0a58f) | ✅ HANDOFF_READY |
 
-| 2026-11-25 | Orchestrator | Published scoped session handoff
-(46a6888f-1e48-46da-83ff-aa7bcc6bf63d) | ✅ HANDOFF_READY |
+| 2026-11-20 | Orchestrator | Published scoped session handoff
+(e91b69d1-289c-4ab0-91be-7d16c90c9c60) | ✅ HANDOFF_READY |
 
-| 2026-11-25 | Orchestrator | Published scoped session handoff
-(cd738091-85fa-49b0-ac01-4c1f3e2dcb9b) | ✅ HANDOFF_READY |
+| 2026-11-20 | Orchestrator | Published scoped session handoff
+(11ab8ebb-a6e9-4a7e-be6f-b692df4eb189) | ✅ HANDOFF_READY |
 
-| 2026-11-25 | Orchestrator | Published scoped session handoff
-(2316dc25-5c95-49d8-bb5f-7b92747cd010) | ✅ HANDOFF_READY |
+| 2026-12-01 | Orchestrator | Published scoped session handoff
+(5ce4f0e3-7421-4ece-8723-3d08d7716e8b) | ✅ HANDOFF_READY |
 
-| 2026-11-25 | Orchestrator | Published scoped session handoff
-(1f5c9490-1adb-4e48-93df-15f445f0ef8c) | ✅ HANDOFF_READY |
+| 2026-12-01 | Orchestrator | Published scoped session handoff
+(4e4a46b9-e845-4ee9-9e51-c3d5ea4b2af5) | ✅ HANDOFF_READY |
+
+| 2026-12-02 | Orchestrator | Published scoped session handoff
+(8b94fd66-f492-4673-b0f3-0e2ef50d6195) | ✅ HANDOFF_READY |
+
+| 2026-12-02 | Orchestrator | Published scoped session handoff
+(356896ea-d97f-4288-868f-9da983753297) | ✅ HANDOFF_READY |
+
+| 2026-12-02 | Orchestrator | Published scoped session handoff
+(f229560b-992b-43e3-99a5-c1b0b9962eca) | ✅ HANDOFF_READY |
+
+| 2026-12-02 | Orchestrator | Published scoped session handoff
+(a4b084ec-1809-4e34-be24-379a47fd3994) | ✅ HANDOFF_READY |
+
+| 2026-12-02 | Orchestrator | Published scoped session handoff
+(5c090b43-f368-4733-9560-9f9b4277d860) | ✅ HANDOFF_READY |
+
+| 2026-12-02 | Orchestrator | Published scoped session handoff
+(16f85ec2-5d72-45a7-bf85-348b9a7c3025) | ✅ HANDOFF_READY |
+
+| 2026-12-02 | Orchestrator | Published scoped session handoff
+(ba5af1c8-c31a-41ad-89e5-d82f438531d8) | ✅ HANDOFF_READY |
+
+| 2026-12-02 | Orchestrator | Published scoped session handoff
+(9c3f5d72-a0b1-484c-86eb-ed203f1e0ad7) | ✅ HANDOFF_READY |
+
+| 2026-12-02 | Orchestrator | Published scoped session handoff
+(63e1a46b-5033-49b2-ba63-df20b8fd5f0b) | ✅ HANDOFF_READY |
+
+| 2026-12-03 | Orchestrator | Published scoped session handoff
+(21d2d1fe-dfe0-4e50-bcec-63c43d7c9ded) | ✅ HANDOFF_READY |
+
+| 2026-12-03 | Orchestrator | Published scoped session handoff
+(7898b653-1936-4b71-96d2-aa720abc1267) | ✅ HANDOFF_READY |
+
+| 2026-12-03 | Orchestrator | Published scoped session handoff
+(54398b2c-1e1e-4b8d-8787-8355d9154f38) | ✅ HANDOFF_READY |
+
+| 2026-12-03 | Orchestrator | Published scoped session handoff
+(8e4094c7-0f02-4b95-946e-583aa7aa4f02) | ✅ HANDOFF_READY |
+
+| 2026-12-03 | Orchestrator | Published scoped session handoff
+(e826adcf-f45c-4723-a056-20290b0dba1d) | ✅ HANDOFF_READY |
+
+| 2026-12-03 | Orchestrator | Published scoped session handoff
+(2fece9d2-d5c2-4f35-8f84-6c276df3dcbc) | ✅ HANDOFF_READY |
+
+| 2026-12-03 | Orchestrator | Published scoped session handoff
+(86d9b5f8-cdc5-4dee-8aa3-5e936d9cb6c2) | ✅ HANDOFF_READY |
+
+| 2026-12-03 | Orchestrator | Published scoped session handoff
+(585ecbbf-63ec-45a0-84e2-895ef1e6ad63) | ✅ HANDOFF_READY |
+
+| 2026-12-03 | Orchestrator | Published scoped session handoff
+(a1c47514-f947-4513-8d65-9aeb509b2acc) | ✅ HANDOFF_READY |
+
+| 2026-12-03 | Orchestrator | Published scoped session handoff
+(53de18bd-2a41-4bc5-bf56-792f164c3fad) | ✅ HANDOFF_READY |
+
+| 2026-12-03 | Orchestrator | Published scoped session handoff
+(aeecccef-1d3c-405f-a220-46465f746fd7) | ✅ HANDOFF_READY |
+
+| 2026-12-03 | Orchestrator | Published scoped session handoff
+(5bee41d6-42a7-4306-ad32-2e65cee059a6) | ✅ HANDOFF_READY |
+
+| 2026-12-03 | Orchestrator | Published scoped session handoff
+(764f6313-a554-483e-b8c0-4109728c9215) | ✅ HANDOFF_READY |
+
+| 2026-12-03 | Orchestrator | Published scoped session handoff
+(05d02c4c-fb96-4a6b-92f6-c610e9864b58) | ✅ HANDOFF_READY |

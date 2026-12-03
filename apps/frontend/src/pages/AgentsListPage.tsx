@@ -78,7 +78,7 @@ const MemoizedAgentCard = React.memo<{ agent: Agent; index: number }>(({ agent, 
         </div>
 
         {/* Last Active */}
-        <div className="flex items-center gap-2 mb-4 text-sm text-gray-400 bg-transparent/5 p-2 rounded-md">
+        <div className="flex items-center gap-2 mb-4 text-sm text-gray-400 bg-white/5 p-2 rounded-md">
           <TrendingUp className="w-4 h-4 text-purple-400" />
           <span>{agent.lastActive}</span>
         </div>
@@ -248,7 +248,7 @@ export default function AgentsPage() {
               </div>
 
               {/* Last Active */}
-              <div className="flex items-center gap-2 mb-4 text-sm text-gray-400 bg-transparent/5 p-2 rounded-md">
+              <div className="flex items-center gap-2 mb-4 text-sm text-gray-400 bg-white/5 p-2 rounded-md">
                 <TrendingUp className="w-4 h-4 text-purple-400" />
                 <span>{agent.lastActive}</span>
               </div>

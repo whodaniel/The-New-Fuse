@@ -1,13 +1,13 @@
 // @ts-nocheck
 import {
   Brain,
-  Chrome,
   Code,
   Cpu,
   GitBranch,
   Globe,
   MessageSquare,
   Network,
+  Puzzle,
   Shield,
   Users,
   Workflow,
@@ -72,7 +72,7 @@ export const FeatureShowcase: React.FC = () => {
 
         {/* Chrome Extension */}
         <FeatureCard
-          icon={Chrome}
+          icon={Puzzle}
           title="Chrome Extension Capabilities"
           description="Bring AI assistance directly into your browser. Capture context, automate web tasks, and integrate seamlessly with your daily workflow."
           accent="pink"

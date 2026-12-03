@@ -212,7 +212,7 @@ const StatCard: React.FC<{ label: string; value: string; icon: React.ReactNode }
   icon,
 }) => (
   <GlassCard className="p-4 flex items-center gap-4">
-    <div className="w-12 h-12 rounded-md bg-transparent/5 border border-white/10 flex items-center justify-center">
+    <div className="w-12 h-12 rounded-md bg-white/5 border border-white/10 flex items-center justify-center">
       {icon}
     </div>
     <div>
@@ -228,7 +228,7 @@ const SecurityToggle: React.FC<{ label: string; active?: boolean }> = ({ label, 
   <div className="flex items-center justify-between">
     <span className="text-xs text-gray-300">{label}</span>
     <div
-      className={`w-8 h-4 rounded-full relative transition-colors ${active ? 'bg-emerald-500/40' : 'bg-transparent/10'}`}
+      className={`w-8 h-4 rounded-full relative transition-colors ${active ? 'bg-emerald-500/40' : 'bg-white/10'}`}
     >
       <div
         className={`absolute top-0.5 w-3 h-3 rounded-full transition-all ${active ? 'right-0.5 bg-emerald-400' : 'left-0.5 bg-gray-500'}`}

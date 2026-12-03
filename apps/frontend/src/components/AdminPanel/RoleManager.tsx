@@ -25,7 +25,7 @@ export const RoleManager: React.FC = () => {
   };
 
   return (
-    <div className="overflow-x-auto bg-transparent dark:bg-transparent rounded-md shadow-none-none">
+    <div className="overflow-x-auto bg-transparent dark:bg-transparent rounded-md shadow-sm">
       <table className="min-w-full divide-y divide-border/50 dark:divide-border/40">
         <thead className="bg-transparent dark:bg-neutral-900">
           <tr>

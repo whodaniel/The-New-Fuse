@@ -407,15 +407,20 @@ async function bootstrap() {
   // MUST be registered before setGlobalPrefix('api') so non-API routes
   // are not swallowed by the global prefix. Express runs middleware in
   // registration order; a catch-all that runs last cannot drift out of date.
+  // Rewrite bare /unified-ledger/* requests (e.g. legacy TaskScheduler callers)
+  // before Next.js fallback so they hit UnifiedLedgerGatewayController under /api.
   app.use(async (req: any, res: any, nextMw: any) => {
     try {
+      const rawUrl = req.url || '/';
+      if (/^\/unified-ledger(?=\/|\?|$)/.test(rawUrl)) {
+        const rewritten = `/api${rawUrl}`;
+        req.url = rewritten;
+        req.originalUrl = rewritten;
+      }
+
       // Skip API routes and known non-page routes
       const url = req.url || '/';
-      if (
-        url.startsWith('/api') ||
-        url === '/health' ||
-        url.startsWith('/health')
-      ) {
+      if (url.startsWith('/api') || url === '/health' || url.startsWith('/health')) {
         return nextMw();
       }
       const nextHandler = await ensureNextHandler();

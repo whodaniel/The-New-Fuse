@@ -272,6 +272,7 @@ export const STORAGE_KEYS = {
   notifications: 'fuse_notifications',
   knownNodes: 'fuse_known_nodes',
   recentMessages: 'fuse_recent_messages',
+  autoSendPermissions: 'fuse_auto_send_permissions',
   bookmarkSettings: 'fuse_bookmark_settings',
   bookmarkPlan: 'fuse_bookmark_plan',
   bookmarkSnapshot: 'fuse_bookmark_snapshot',

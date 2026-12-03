@@ -51,12 +51,12 @@ export function Header() {
   };
 
   return (
-    <header className="backdrop-blur-xl bg-transparent/5 border-b border-white/10 shadow-none h-16 flex items-center px-4 sticky top-0 z-50">
+    <header className="backdrop-blur-xl bg-slate-950/75 border-b border-white/10 shadow-none h-16 flex items-center px-4 sticky top-0 z-50">
       <div className="flex items-center justify-between w-full">
         <div className="flex items-center gap-4">
           <button
             onClick={toggleSidebar}
-            className="p-2 rounded-md text-white hover:bg-transparent/10 transition-all duration-200"
+            className="p-2 rounded-md text-white hover:bg-white/10 transition-all duration-200"
             aria-label="Toggle sidebar"
           >
             <Menu className="h-6 w-6" />
@@ -96,7 +96,7 @@ export function Header() {
           {/* Theme Toggle */}
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-md text-white hover:bg-transparent/10 transition-all duration-200"
+            className="p-2 rounded-md text-white hover:bg-white/10 transition-all duration-200"
             aria-label="Toggle theme"
             title="Toggle theme"
           >
@@ -105,7 +105,7 @@ export function Header() {
 
           {/* Notification Bell with Badge */}
           <button
-            className="relative p-2 rounded-md text-white hover:bg-transparent/10 transition-all duration-200"
+            className="relative p-2 rounded-md text-white hover:bg-white/10 transition-all duration-200"
             aria-label={
               hasUnreadNotifications
                 ? `Notifications (${unreadNotificationCount} unread)`
@@ -132,7 +132,7 @@ export function Header() {
             <div className="relative">
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="flex items-center gap-2 p-2 rounded-md text-white hover:bg-transparent/10 transition-all duration-200"
+                className="flex items-center gap-2 p-2 rounded-md text-white hover:bg-white/10 transition-all duration-200"
               >
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-sm font-bold">
                   {user.name?.charAt(0) || user.email?.charAt(0) || 'U'}
@@ -151,7 +151,7 @@ export function Header() {
                   {/* Backdrop to close menu */}
                   <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
 
-                  <div className="absolute right-0 mt-2 w-56 backdrop-blur-xl bg-transparent/10 border border-white/20 rounded-md shadow-none overflow-hidden z-50">
+                  <div className="absolute right-0 mt-2 w-56 backdrop-blur-xl bg-slate-900/95 border border-white/20 rounded-md shadow-none overflow-hidden z-50">
                     <div className="p-3 border-b border-white/10">
                       <p className="text-sm font-semibold text-white truncate">
                         {user.name || 'User'}
@@ -164,7 +164,7 @@ export function Header() {
                     <div className="p-2">
                       <Link
                         to="/profile"
-                        className="flex items-center gap-2 px-3 py-2 rounded-md text-white hover:bg-transparent/10 transition-all duration-200"
+                        className="flex items-center gap-2 px-3 py-2 rounded-md text-white hover:bg-white/10 transition-all duration-200"
                         onClick={() => setUserMenuOpen(false)}
                       >
                         <User className="w-4 h-4" />
@@ -172,7 +172,7 @@ export function Header() {
                       </Link>
                       <Link
                         to="/settings"
-                        className="flex items-center gap-2 px-3 py-2 rounded-md text-white hover:bg-transparent/10 transition-all duration-200"
+                        className="flex items-center gap-2 px-3 py-2 rounded-md text-white hover:bg-white/10 transition-all duration-200"
                         onClick={() => setUserMenuOpen(false)}
                       >
                         <Settings className="w-4 h-4" />
@@ -196,7 +196,7 @@ export function Header() {
             <div className="flex items-center gap-2">
               <Link
                 to="/auth/login"
-                className="px-4 py-2 text-sm text-white hover:bg-transparent/10 rounded-md transition-all duration-200"
+                className="px-4 py-2 text-sm text-white hover:bg-white/10 rounded-md transition-all duration-200"
               >
                 Login
               </Link>

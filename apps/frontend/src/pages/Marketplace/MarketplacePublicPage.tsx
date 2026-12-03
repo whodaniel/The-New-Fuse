@@ -191,7 +191,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'agent-coding-autopilot',
     slug: 'agent-coding-autopilot',
     name: 'Coding Autopilot Agent',
-    description: 'Autonomous coding agent that reads issues, creates branches, writes code, runs tests, and opens PRs with full CI integration.',
+    description:
+      'Autonomous coding agent that reads issues, creates branches, writes code, runs tests, and opens PRs with full CI integration.',
     kind: 'agent',
     category: 'development',
     tags: ['agent', 'coding', 'automation', 'ci'],
@@ -211,7 +212,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'agent-research-scout',
     slug: 'agent-research-scout',
     name: 'Research Scout Agent',
-    description: 'Deep research agent that searches the web, synthesizes findings, and produces structured reports with citations.',
+    description:
+      'Deep research agent that searches the web, synthesizes findings, and produces structured reports with citations.',
     kind: 'agent',
     category: 'research',
     tags: ['agent', 'research', 'web-search', 'synthesis'],
@@ -232,7 +234,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'prompt-code-review',
     slug: 'prompt-code-review',
     name: 'Code Review Pro Prompt',
-    description: 'System prompt for thorough code review covering security, performance, readability, and test coverage gaps.',
+    description:
+      'System prompt for thorough code review covering security, performance, readability, and test coverage gaps.',
     kind: 'prompt',
     category: 'development',
     tags: ['prompt', 'code-review', 'security', 'quality'],
@@ -252,7 +255,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'prompt-creative-writer',
     slug: 'prompt-creative-writer',
     name: 'Creative Writer Prompt Pack',
-    description: 'Collection of prompts for creative writing: story generation, character development, world-building, and dialogue crafting.',
+    description:
+      'Collection of prompts for creative writing: story generation, character development, world-building, and dialogue crafting.',
     kind: 'prompt',
     category: 'creative',
     tags: ['prompt', 'creative-writing', 'fiction', 'storytelling'],
@@ -273,7 +277,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'skill-web-scraper',
     slug: 'skill-web-scraper',
     name: 'Web Scraper Skill',
-    description: 'Reusable web scraping skill with anti-bot evasion, rate limiting, and structured data extraction from any URL.',
+    description:
+      'Reusable web scraping skill with anti-bot evasion, rate limiting, and structured data extraction from any URL.',
     kind: 'skill',
     category: 'data',
     tags: ['skill', 'scraping', 'web', 'data-extraction'],
@@ -293,7 +298,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'skill-api-connector',
     slug: 'skill-api-connector',
     name: 'API Connector Skill',
-    description: 'Universal REST/GraphQL API integration skill with auth handling, retry logic, and response normalization.',
+    description:
+      'Universal REST/GraphQL API integration skill with auth handling, retry logic, and response normalization.',
     kind: 'skill',
     category: 'integration',
     tags: ['skill', 'api', 'rest', 'graphql', 'integration'],
@@ -314,7 +320,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'mcp-filesystem-prod',
     slug: 'mcp-filesystem-prod',
     name: 'Filesystem MCP Server',
-    description: 'Official Model Context Protocol server for secure file system operations: read, write, search, and directory traversal with sandboxing.',
+    description:
+      'Official Model Context Protocol server for secure file system operations: read, write, search, and directory traversal with sandboxing.',
     kind: 'mcp_server',
     category: 'developer-tools',
     tags: ['mcp', 'filesystem', 'server', 'file-ops'],
@@ -334,7 +341,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'mcp-postgres-prod',
     slug: 'mcp-postgres-prod',
     name: 'PostgreSQL MCP Server',
-    description: 'Official MCP server for PostgreSQL database operations: query execution, schema inspection, migration management, and data analysis.',
+    description:
+      'Official MCP server for PostgreSQL database operations: query execution, schema inspection, migration management, and data analysis.',
     kind: 'mcp_server',
     category: 'database',
     tags: ['mcp', 'postgresql', 'database', 'sql'],
@@ -354,7 +362,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'mcp-brave-search',
     slug: 'mcp-brave-search',
     name: 'Brave Search MCP Server',
-    description: 'MCP server for web search via Brave Search API. Returns ranked results with snippets, supports safesearch and pagination.',
+    description:
+      'MCP server for web search via Brave Search API. Returns ranked results with snippets, supports safesearch and pagination.',
     kind: 'mcp_server',
     category: 'search',
     tags: ['mcp', 'search', 'brave', 'web'],
@@ -375,7 +384,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'workflow-ci-pipeline',
     slug: 'workflow-ci-pipeline',
     name: 'CI/CD Pipeline Workflow',
-    description: 'End-to-end continuous integration workflow: lint, test, build, deploy with rollback safety and Slack notifications.',
+    description:
+      'End-to-end continuous integration workflow: lint, test, build, deploy with rollback safety and Slack notifications.',
     kind: 'workflow',
     category: 'devops',
     tags: ['workflow', 'ci-cd', 'pipeline', 'deployment'],
@@ -395,7 +405,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'workflow-data-etl',
     slug: 'workflow-data-etl',
     name: 'Data ETL Pipeline Workflow',
-    description: 'Extract-transform-load workflow for data pipelines: multi-source ingestion, schema validation, transformation, and warehouse loading.',
+    description:
+      'Extract-transform-load workflow for data pipelines: multi-source ingestion, schema validation, transformation, and warehouse loading.',
     kind: 'workflow',
     category: 'data',
     tags: ['workflow', 'etl', 'data-pipeline', 'warehouse'],
@@ -416,7 +427,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'experience-prompt-lab',
     slug: 'experience-prompt-lab',
     name: 'Prompt Engineering Lab',
-    description: 'Interactive learning experience for mastering prompt engineering: chain-of-thought, few-shot, system prompts, and tool use patterns.',
+    description:
+      'Interactive learning experience for mastering prompt engineering: chain-of-thought, few-shot, system prompts, and tool use patterns.',
     kind: 'experience',
     category: 'education',
     tags: ['experience', 'education', 'prompt-engineering', 'interactive'],
@@ -436,7 +448,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'experience-agent-arena',
     slug: 'experience-agent-arena',
     name: 'Agent Arena Challenge',
-    description: 'Competitive gamified experience where your agents battle others in coding, research, and reasoning challenges on a live leaderboard.',
+    description:
+      'Competitive gamified experience where your agents battle others in coding, research, and reasoning challenges on a live leaderboard.',
     kind: 'experience',
     category: 'gaming',
     tags: ['experience', 'gaming', 'competition', 'leaderboard'],
@@ -457,7 +470,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'template-rag-assistant',
     slug: 'template-rag-assistant',
     name: 'RAG Assistant Template',
-    description: 'Production-ready template for retrieval-augmented generation: vector store connection, document chunking, embedding, and citation-grounded answers.',
+    description:
+      'Production-ready template for retrieval-augmented generation: vector store connection, document chunking, embedding, and citation-grounded answers.',
     kind: 'agent_template',
     category: 'ai',
     tags: ['template', 'rag', 'retrieval', 'assistant'],
@@ -477,7 +491,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'template-tool-caller',
     slug: 'template-tool-caller',
     name: 'Tool-Calling Agent Template',
-    description: 'Template for building agents with custom tool integration: define tools as JSON schemas, handle function calls, manage multi-step reasoning.',
+    description:
+      'Template for building agents with custom tool integration: define tools as JSON schemas, handle function calls, manage multi-step reasoning.',
     kind: 'agent_template',
     category: 'ai',
     tags: ['template', 'tool-calling', 'function-calling', 'agent'],
@@ -498,7 +513,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'model-gpt-4-1',
     slug: 'model-gpt-4-1',
     name: 'GPT-4.1',
-    description: 'OpenAI GPT-4.1 flagship model with 1M context window, superior coding and instruction following, and structured output support.',
+    description:
+      'OpenAI GPT-4.1 flagship model with 1M context window, superior coding and instruction following, and structured output support.',
     kind: 'model',
     category: 'frontier',
     tags: ['model', 'openai', 'gpt-4', 'coding', 'flagship'],
@@ -518,7 +534,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'model-claude-sonnet-4',
     slug: 'model-claude-sonnet-4',
     name: 'Claude Sonnet 4',
-    description: 'Anthropic Claude Sonnet 4 with 200K context, extended thinking, superior analysis, and native tool use for complex agentic workflows.',
+    description:
+      'Anthropic Claude Sonnet 4 with 200K context, extended thinking, superior analysis, and native tool use for complex agentic workflows.',
     kind: 'model',
     category: 'frontier',
     tags: ['model', 'anthropic', 'claude', 'thinking', 'agentic'],
@@ -538,7 +555,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'model-deepseek-v4',
     slug: 'model-deepseek-v4',
     name: 'DeepSeek V4',
-    description: 'DeepSeek V4 open-weights model with 128K context, MoE architecture, and state-of-the-art reasoning for coding and math at low cost.',
+    description:
+      'DeepSeek V4 open-weights model with 128K context, MoE architecture, and state-of-the-art reasoning for coding and math at low cost.',
     kind: 'model',
     category: 'open-weights',
     tags: ['model', 'deepseek', 'open-weights', 'reasoning', 'coding'],
@@ -558,7 +576,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'model-llama-3-3-70b',
     slug: 'model-llama-3-3-70b',
     name: 'Llama 3.3 70B Instruct',
-    description: 'Meta Llama 3.3 70B instruct-tuned model, open-weights, excellent for chat, tool use, and agentic workflows. Free via NVIDIA API.',
+    description:
+      'Meta Llama 3.3 70B instruct-tuned model, open-weights, excellent for chat, tool use, and agentic workflows. Free via NVIDIA API.',
     kind: 'model',
     category: 'open-weights',
     tags: ['model', 'meta', 'llama', 'open-weights', 'free'],
@@ -578,7 +597,8 @@ const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
     id: 'model-glm-5',
     slug: 'model-glm-5',
     name: 'GLM-5.1',
-    description: 'Zhipu AI GLM-5.1 bilingual Chinese-English model with strong reasoning and coding capabilities. Free via NVIDIA API build.',
+    description:
+      'Zhipu AI GLM-5.1 bilingual Chinese-English model with strong reasoning and coding capabilities. Free via NVIDIA API build.',
     kind: 'model',
     category: 'open-weights',
     tags: ['model', 'zhipu', 'glm', 'bilingual', 'free'],
@@ -724,6 +744,28 @@ export default function MarketplacePublicPage() {
     return (file.snippet || file.content || '').replace(/\s+/g, ' ').trim().slice(0, 260);
   };
 
+  const handleSelectInventoryClass = (typeName: string) => {
+    const matchedEntry = (Object.entries(KIND_LABELS) as Array<[MarketplaceKind, string]>).find(
+      ([, label]) => label === typeName
+    );
+    setCategoryFilter('all');
+    setPriceFilter('all');
+    if (matchedEntry) {
+      setKindFilter(matchedEntry[0]);
+      setQuery('');
+    } else if (typeName === 'NFTs') {
+      setKindFilter('all');
+      setQuery('nft');
+    } else if (typeName === 'Courses') {
+      setKindFilter('all');
+      setQuery('course');
+    } else {
+      setKindFilter('all');
+      setQuery(typeName);
+    }
+    document.getElementById('marketplace-catalog')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <div className="marketplace-public">
       <div className="mp-bg-grid" />
@@ -761,7 +803,7 @@ export default function MarketplacePublicPage() {
         </motion.div>
       </section>
 
-      <section className="mp-featured mp-catalog">
+      <section id="marketplace-skill-files" className="mp-featured mp-catalog">
         <div className="mp-section-title">
           <h2>Live skill files</h2>
           <span className="mp-result-count">
@@ -819,21 +861,35 @@ export default function MarketplacePublicPage() {
         </div>
       </section>
 
-      <section className="mp-featured mp-catalog">
+      <section id="marketplace-inventory-classes" className="mp-featured mp-catalog">
         <div className="mp-section-title">
           <h2>Inventory classes</h2>
           <span className="mp-result-count">covering TNF AI asset verticals</span>
         </div>
         <div className="mp-chip-group">
-          {displayTypeCounts.map(([typeName, count]) => (
-            <button key={typeName} type="button" className="mp-chip">
-              {typeName} ({count})
-            </button>
-          ))}
+          {displayTypeCounts.map(([typeName, count]) => {
+            const matchedKind = (
+              Object.entries(KIND_LABELS) as Array<[MarketplaceKind, string]>
+            ).find(([, label]) => label === typeName)?.[0];
+            const isSelected =
+              (matchedKind && kindFilter === matchedKind) ||
+              (typeName === 'NFTs' && normalize(query) === 'nft') ||
+              (typeName === 'Courses' && normalize(query) === 'course');
+            return (
+              <button
+                key={typeName}
+                type="button"
+                className={`mp-chip ${isSelected ? 'is-active' : ''}`}
+                onClick={() => handleSelectInventoryClass(typeName)}
+              >
+                {typeName} ({count})
+              </button>
+            );
+          })}
         </div>
       </section>
 
-      <section className="mp-featured mp-catalog">
+      <section id="marketplace-research-sources" className="mp-featured mp-catalog">
         <div className="mp-section-title">
           <h2>Curated research sources</h2>
           <span className="mp-result-count">live from TNF research corpus</span>
@@ -868,7 +924,7 @@ export default function MarketplacePublicPage() {
         </div>
       </section>
 
-      <section className="mp-featured mp-catalog">
+      <section id="marketplace-catalog" className="mp-featured mp-catalog">
         <div className="mp-section-title">
           <h2>Marketplace catalog</h2>
           <span className="mp-result-count">{filteredAndSorted.length} results</span>

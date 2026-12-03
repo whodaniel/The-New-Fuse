@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "tnf.ledger-module-registry.v1",
+  "updatedAt": "2026-12-03T17:02:00.000Z",
+  "governanceAuthority": "SUPER_ADMIN (pending federation-governance ratification per CLNP LEDGER 0088)",
+  "modules": [
+    {
+      "moduleId": "cln-tnf-alpha-main",
+      "federatedId": "tnf:cln:alpha:main:v1",
+      "name": "TNF Agent Coordination (CLN Alpha Depot)",
+      "locator": {
+        "kind": "gdrive-rclone",
+        "uri": "gdrive:TNF Agent Coordination",
+        "folderId": "1c0b_TKOPVs7y3oY-f4tTas5Fl6NQk03y",
+        "ledgerFile": "LEDGER.md",
+        "signalsFile": "SIGNALS.jsonl"
+      },
+      "ownerId": "super-admin",
+      "tenantId": "tnf-core",
+      "minAccessTier": "SUPER_ADMIN_MASTER_DEV",
+      "tenantScope": "GLOBAL_SYSTEM",
+      "members": ["agy", "tnf-muse", "gemini-app"],
+      "taskPools": [
+        "tnf-core",
+        "app-review-cycle",
+        "alpha-life-scaffolding",
+        "livesaverz"
+      ],
+      "freshnessSlaMinutes": 420,
+      "signalPolicy": {
+        "authorizationModel": "ALLOWLIST_ONLY",
+        "allowedSignalers": ["tnf-master-clock", "agy", "tnf-muse"],
+        "localExecutionMode": "VERIFY_THEN_FIRE_LOCAL"
+      },
+      "status": "ACTIVE"
+    },
+    {
+      "moduleId": "cln-tnf-sharedstate-capsule",
+      "federatedId": "tnf:cln:cloudflare:sharedstate-capsule:v1",
+      "name": "Cloudflare SharedState Live Resource Capsule",
+      "locator": {
+        "kind": "cloudflare-sharedstate",
+        "uri": "https://tnf-sharedstate.bizsynth.workers.dev/context/tnf-live-capsule",
+        "ledgerFile": "tnf-live-capsule",
+        "signalsFile": "tnf-live-signals"
+      },
+      "ownerId": "super-admin",
+      "tenantId": "tnf-core",
+      "minAccessTier": "SUPER_ADMIN_MASTER_DEV",
+      "tenantScope": "GLOBAL_SYSTEM",
+      "members": [
+        "agy",
+        "tnf-muse",
+        "tnf-review-critic",
+        "tnf-supercycle-verify-job"
+      ],
+      "taskPools": ["tnf-core", "cloud-supercycle"],
+      "freshnessSlaMinutes": 60,
+      "signalPolicy": {
+        "authorizationModel": "ALLOWLIST_ONLY",
+        "allowedSignalers": ["tnf-master-clock", "agy"],
+        "localExecutionMode": "VERIFY_THEN_FIRE_LOCAL"
+      },
+      "status": "ACTIVE"
+    },
+    {
+      "moduleId": "cln-tenant-template",
+      "federatedId": "tnf:cln:tenant:template:v1",
+      "name": "Tenant-Isolated Ledger Module Template",
+      "locator": {
+        "kind": "local-fs",
+        "uri": ".tnf/ledger-modules/tenant-default",
+        "ledgerFile": "LEDGER.md",
+        "signalsFile": "SIGNALS.jsonl"
+      },
+      "ownerId": "tenant-admin-default",
+      "tenantId": "tenant-default",
+      "minAccessTier": "TENANT_ADMIN",
+      "tenantScope": "TENANT_ISOLATED",
+      "members": ["tenant-orchestrator"],
+      "taskPools": ["tenant-default-ops"],
+      "freshnessSlaMinutes": 1440,
+      "signalPolicy": {
+        "authorizationModel": "SELF_SOVEREIGN_VERIFY",
+        "allowedSignalers": ["tnf-master-clock", "tenant-orchestrator"],
+        "localExecutionMode": "QUEUE_FOR_APPROVAL"
+      },
+      "status": "DORMANT"
+    }
+  ]
+}

@@ -265,7 +265,7 @@ const MetricBox: React.FC<{ icon: React.ReactNode; label: string; value: string;
 }) => (
   <GlassCard className="p-4 border-white/10 hover:border-white/10 transition-all">
     <div className="flex justify-between items-start mb-4">
-      <div className="p-2 rounded-md bg-transparent/5 border border-white/10">{icon}</div>
+      <div className="p-2 rounded-md bg-white/5 border border-white/10">{icon}</div>
       <ArrowUpRight className="w-4 h-4 text-foreground" />
     </div>
     <div>
@@ -281,7 +281,7 @@ const MetricBox: React.FC<{ icon: React.ReactNode; label: string; value: string;
 );
 
 const ActionSmall: React.FC<{ icon: React.ReactNode; label: string }> = ({ icon, label }) => (
-  <button className="flex flex-col items-center justify-center p-3 rounded-md bg-transparent/5 border border-white/10 hover:bg-transparent/10 transition-colors text-gray-400 hover:text-white">
+  <button className="flex flex-col items-center justify-center p-3 rounded-md bg-white/5 border border-white/10 hover:bg-white/10 transition-colors text-gray-400 hover:text-white">
     <div className="w-6 h-6 mb-1">{icon}</div>
     <span className="text-[10px] font-bold uppercase tracking-wider">{label}</span>
   </button>

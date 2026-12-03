@@ -1198,7 +1198,7 @@ const CreateAgent: React.FC = () => {
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                     setConfig({ ...config, temperature: parseFloat(e.target.value) })
                   }
-                  className="w-full h-2 bg-transparent/10 rounded-md appearance-none cursor-pointer accent-purple-500"
+                  className="w-full h-2 bg-white/10 rounded-md appearance-none cursor-pointer accent-purple-500"
                 />
                 <div className="flex justify-between text-xs text-muted-foreground mt-1">
                   <span>Focused</span>
@@ -1232,7 +1232,7 @@ const CreateAgent: React.FC = () => {
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                     setConfig({ ...config, topP: parseFloat(e.target.value) })
                   }
-                  className="w-full h-2 bg-transparent/10 rounded-md appearance-none cursor-pointer accent-purple-500"
+                  className="w-full h-2 bg-white/10 rounded-md appearance-none cursor-pointer accent-purple-500"
                 />
               </motion.div>
 
@@ -1629,7 +1629,7 @@ const CreateAgent: React.FC = () => {
           <div className="flex items-center gap-4 mb-6">
             <Link
               to="/agents"
-              className="p-2 text-gray-400 hover:text-white transition-colors rounded-md hover:bg-transparent/10"
+              className="p-2 text-gray-400 hover:text-white transition-colors rounded-md hover:bg-white/10"
             >
               <ArrowLeft className="w-5 h-5" />
             </Link>
@@ -1701,7 +1701,7 @@ const CreateAgent: React.FC = () => {
                   </motion.div>
                   {index < steps.length - 1 && (
                     <div
-                      className={`w-8 h-0.5 ${isCompleted ? 'bg-emerald-500' : 'bg-transparent/10'}`}
+                      className={`w-8 h-0.5 ${isCompleted ? 'bg-emerald-500' : 'bg-white/10'}`}
                     />
                   )}
                 </React.Fragment>

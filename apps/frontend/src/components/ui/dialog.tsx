@@ -74,7 +74,7 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
         aria-hidden="true"
       />
       <div
-        className="relative bg-transparent rounded-md shadow-none max-w-md w-full mx-4"
+        className="relative bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/15 rounded-xl shadow-2xl max-w-md w-full mx-4"
         role="dialog"
         aria-modal="true"
       >

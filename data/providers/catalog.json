@@ -1,7 +1,7 @@
 {
   "$schema": "./catalog.schema.md",
   "version": 2,
-  "generatedBy": "hand-maintained \u2014 this file is the source, not an output",
+  "generatedBy": "hand-maintained — this file is the source, not an output",
   "note": "Single source of truth for LLM providers across ALL TNF lanes. See docs/protocols/TNF_PROVIDER_RESOLUTION_COHERENCE.md. Consumers merge this over their built-in fallbacks; they must not add providers inline.",
   "providers": [
     {
@@ -223,6 +223,49 @@
       "baseUrl": "https://api.deepseek.com/v1",
       "defaultModel": "deepseek-chat",
       "openaiCompatible": true
+    },
+    {
+      "id": "plugsky",
+      "name": "Plugsky",
+      "aliases": ["plugsky-api"],
+      "type": "cloud",
+      "tier": 45,
+      "enabled": true,
+      "envKey": "PLUGSKY_API_KEY",
+      "baseUrl": "https://api.plugsky.com/v1",
+      "modelsPath": "/models",
+      "healthUrl": "https://api.plugsky.com/v1/models",
+      "authStyle": "bearer",
+      "defaultModel": "plugsky-lite",
+      "models": [
+        "plugsky-micro",
+        "plugsky-lite",
+        "plugsky-plus",
+        "plugsky-pro",
+        "plugsky-max",
+        "plugsky-frontier"
+      ],
+      "openaiCompatible": true,
+      "supplierProfile": {
+        "dualFace": "competitor+free-compute-supplier",
+        "freeTier": {
+          "priceMonthlyUsd": 0,
+          "cardRequired": false,
+          "accountPolicyEffectiveDate": "2026-11-02",
+          "requestsPerDay": 100,
+          "tokensPerDay": 50000,
+          "concurrency": 1,
+          "rpm": 30,
+          "legacyGrandfathered": {
+            "eligibility": "accounts created before 2026-11-02 (until migration)",
+            "requestsPerDay": 500,
+            "tokensPerDay": 250000,
+            "concurrency": 2,
+            "rpm": 30
+          }
+        },
+        "dataBoundary": "non-sensitive-only (Founder Firewall: no proprietary TNF source or secrets)"
+      }
     },
     {
       "id": "openrouter",

@@ -8,7 +8,7 @@ filesystem, ports, git, processes, APIs, build artifacts). **Location:**
 `docs/protocols/TNF_COLLISION_PROVISION.md` **Companion:**
 `TNF_CONCURRENT_AGENT_COORDINATION_PROTOCOL.md` (conceptual overlap),
 `MULTI_AGENT_INTEGRATION_PROTOCOL.md` (git-level merge conflicts),
-`STATE_FRESHNESS_AXIOM_SUITE.md`, `DIRECTIVES.md` (D7, D14, D21).
+`STATE_FRESHNESS_MANDATE.md`, `DIRECTIVES.md` (D7, D14, D21).
 
 > This provision answers: **when two or more actors touch the same resource at
 > the same or overlapping time, what happens, how do we detect it, and how do we
@@ -138,7 +138,6 @@ operations racing against working-tree edits.
   including other actors' — it is a data-loss operation, not a repair, and no
   hook can intercept it (it updates no ref, so `reference-transaction` never
   fires). Order:
-
   1. `node scripts/security/workspace-mutation-guard.cjs --check` — see exactly
      what is at risk, tracked and untracked, before touching anything.
   2. Park everything that is not yours:
@@ -480,14 +479,14 @@ After any collision, verify:
 
 ## 6. Relationship to Other Protocols
 
-| Protocol                                     | Scope                                                        | This provision's role                                                                                       |
-| -------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `TNF_CONCURRENT_AGENT_COORDINATION_PROTOCOL` | Conceptual overlap (two agents adopt the same goal/artifact) | Sibling — that governs _what_ gets produced; this governs _how the runtime survives concurrent production_. |
-| `MULTI_AGENT_INTEGRATION_PROTOCOL`           | Git-level merge conflicts                                    | Sibling — that governs branch integration; this governs working-tree integrity outside merge.               |
-| `STATE_FRESHNESS_AXIOM_SUITE`                | Knowledge freshness                                          | Foundation — freshness is the signal that detects many collisions (stale state means another actor wrote).  |
-| `DIRECTIVES.md` (D7)                         | Anti-Lobotomy                                                | Enforcement — state-dir damage is both a collision (C5/C6) and an Anti-Lobotomy violation.                  |
-| `DIRECTIVES.md` (D14)                        | Handoff Enforcement                                          | Handoff packets are a collision surface (C6) — atomic writes required.                                      |
-| `TNF_ARTIFACTS_LIFECYCLE_PROTOCOL`           | Artifact lifecycle                                           | Adjacent — artifacts move through lifecycle states; collisions happen at transitions.                       |
+| Protocol                                     | Scope                                                        | This provision's role                                                                                                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TNF_CONCURRENT_AGENT_COORDINATION_PROTOCOL` | Conceptual overlap (two agents adopt the same goal/artifact) | Sibling — that governs _what_ gets produced; this governs _how the runtime survives concurrent production_.                                                                   |
+| `MULTI_AGENT_INTEGRATION_PROTOCOL`           | Git-level merge conflicts                                    | Sibling — that governs branch integration; this governs working-tree integrity outside merge.                                                                                 |
+| `STATE_FRESHNESS_MANDATE`                    | Knowledge freshness                                          | Foundation — freshness is the signal that detects many collisions (stale state means another actor wrote).                                                                    |
+| `DIRECTIVES.md` (D7)                         | Anti-Lobotomy                                                | Enforcement — state-dir damage is both a collision (C5/C6) and an Anti-Lobotomy violation.                                                                                    |
+| `DIRECTIVES.md` (D14)                        | Handoff Enforcement                                          | Handoff packets are a collision surface (C6) — atomic writes required.                                                                                                        |
+| `TNF_ARTIFACTS_LIFECYCLE_PROTOCOL`           | Artifact lifecycle                                           | Adjacent — artifacts move through lifecycle states; collisions happen at transitions.                                                                                         |
 | `TNF_AGENT_WORKSPACE_ISOLATION_PROTOCOL`     | Which physical checkout a task runs in, by task class        | Upstream of C2 — C2 governs actors racing on one tree; that protocol keeps HEAD-moving work out of shared trees entirely, so the race never starts. Owns Pre-Action Check #8. |
 
 ---
@@ -512,7 +511,7 @@ After any collision, verify:
 ---
 
 _Sources: `TNF_CONCURRENT_AGENT_COORDINATION_PROTOCOL.md` ·
-`MULTI_AGENT_INTEGRATION_PROTOCOL.md` · `STATE_FRESHNESS_AXIOM_SUITE.md` ·
+`MULTI_AGENT_INTEGRATION_PROTOCOL.md` · `STATE_FRESHNESS_MANDATE.md` ·
 `DIRECTIVES.md` (D7, D14, D21) · `scripts/build-production.cjs` (existing lock
 pattern) · `packages/relay-core/src/transports/RedisTransport.ts` (existing
 distributed lock pattern) · 2026-08-07 build-vs-boot incident_

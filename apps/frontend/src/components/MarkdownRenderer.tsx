@@ -59,7 +59,7 @@ const markdownComponents = {
     <ol className="pl-4 list-decimal">{children}</ol>
   ),
   blockquote: ({ children }: { children?: React.ReactNode }) => (
-    <blockquote className="border-l-4 border-blue-500 pl-3 py-2 my-2 bg-transparent rounded-md">
+    <blockquote className="border-l-4 border-blue-500 pl-3 py-2 my-2 bg-blue-500/10 rounded-md">
       {children}
     </blockquote>
   ),
@@ -69,7 +69,7 @@ const markdownComponents = {
     </table>
   ),
   th: ({ children }: { children?: React.ReactNode }) => (
-    <th className="border border-gray-200 p-2 bg-transparent font-bold">{children}</th>
+    <th className="border border-slate-500/30 p-2 bg-slate-500/15 font-bold">{children}</th>
   ),
   td: ({ children }: { children?: React.ReactNode }) => (
     <td className="border border-gray-200 p-2">{children}</td>

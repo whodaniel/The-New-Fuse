@@ -16,6 +16,12 @@ try {
   // load lessons + the action queue into context at Turn Zero. Advisory by contract.
   contextDigestLib = require('./lib/tnf-context-digest.cjs');
 } catch {}
+let liveCapsuleLib = null;
+let nestingEvalLib = null;
+try {
+  liveCapsuleLib = require('./harness/live-resource-capsule.cjs');
+  nestingEvalLib = require('./harness/context-nesting-eval.cjs');
+} catch {}
 
 function hasFlag(name) { return process.argv.slice(2).includes(name); }
 function valueAfter(name) {
@@ -174,6 +180,45 @@ function main() {
 
   const discovery = run('Capability / Active Provider Discovery', process.execPath, [path.join(ROOT, 'scripts/tnf-discover-active.cjs')], { advisory: true, capture: jsonMode });
   results.push({ id: 'provider-discovery', ...discovery });
+
+  let liveCapsule = null;
+  if (liveCapsuleLib) {
+    try {
+      const selected = nestingEvalLib
+        ? nestingEvalLib.selectVariant({ host: process.env.TNF_HOST || 'local-cli' })
+        : { variantId: 'v2-tiered-matrix', mode: 'default' };
+      liveCapsule = liveCapsuleLib.buildLiveCapsule({
+        variant: selected.variantId,
+        tier: process.env.TNF_ACCESS_TIER || 'SUPER_ADMIN_MASTER_DEV',
+      });
+      if (!jsonMode && liveCapsule?.renderedMarkdown) {
+        console.log(`\n${liveCapsule.renderedMarkdown}`);
+        console.log(
+          `[Live-Capsule] variant=${liveCapsule.variant} (${selected.mode}) tokens~=${liveCapsule.estimatedTokens}/${liveCapsule.maxTokens} sha256=${liveCapsule.capsuleSha256.slice(0, 12)}`
+        );
+      }
+      results.push({
+        id: 'live-resource-capsule',
+        ok: true,
+        advisory: true,
+        code: 0,
+        stdout: liveCapsule.renderedMarkdown || '',
+        stderr: '',
+        variant: liveCapsule.variant,
+        estimatedTokens: liveCapsule.estimatedTokens,
+        capsuleSha256: liveCapsule.capsuleSha256,
+      });
+    } catch (err) {
+      results.push({
+        id: 'live-resource-capsule',
+        ok: false,
+        advisory: true,
+        code: 1,
+        stdout: '',
+        stderr: String(err?.message || err),
+      });
+    }
+  }
 
   if (hasFlag('--full-harness')) {
     const complete = run('Full Harness Completeness', process.execPath, [path.join(ROOT, 'scripts/harness/verify-harness-completeness.cjs'), ...(jsonMode ? ['--json'] : [])], { capture: jsonMode });

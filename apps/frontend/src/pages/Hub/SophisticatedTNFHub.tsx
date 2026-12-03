@@ -459,7 +459,7 @@ export const SophisticatedTNFHub: React.FC = () => {
                 </p>
                 <div className="flex justify-center space-x-4">
                   <Button
-                    className="bg-transparent text-purple-600 hover:bg-muted/30"
+                    className="bg-white text-purple-700 hover:bg-slate-100 font-semibold shadow-md"
                     onClick={() => navigate('/workflows/new')}
                   >
                     <Plus className="w-4 h-4 mr-2" />
@@ -467,7 +467,7 @@ export const SophisticatedTNFHub: React.FC = () => {
                   </Button>
                   <Button
                     variant="outline"
-                    className="border-white text-white hover:bg-transparent/10"
+                    className="border-white text-white hover:bg-white/10"
                     onClick={() => navigate('/agents/new')}
                   >
                     <Bot className="w-4 h-4 mr-2" />

@@ -34,7 +34,7 @@ export class Agent implements BaseEntity {
   capabilities?: AgentCapability[];
   configuration?: unknown;
 
-  constructor(data: Partial<Agent>) {
+  constructor(data: Partial<Agent> = {}) {
     this.id = data.id || '';
     this.createdAt = data.createdAt || new Date();
     this.updatedAt = data.updatedAt || new Date();
@@ -117,7 +117,9 @@ export class CreateAgentDto {
   @IsOptional()
   trustLevel?: AgentTrustLevel;
 
-  constructor(data: Partial<CreateAgentDto>) {
+  // class-transformer / Nest ValidationPipe call `new CreateAgentDto()` with
+  // no args during plainToInstance — data must be optional or create 500s.
+  constructor(data: Partial<CreateAgentDto> = {}) {
     this.name = data.name || '';
     this.type = data.type || AgentType.ASSISTANT;
     this.description = data.description;
@@ -227,7 +229,7 @@ export class AgentResponseDto {
   createdAt: Date;
   updatedAt: Date;
 
-  constructor(data: Partial<AgentResponseDto>) {
+  constructor(data: Partial<AgentResponseDto> = {}) {
     this.id = data.id || '';
     this.name = data.name || '';
     this.type = data.type || AgentType.ASSISTANT;

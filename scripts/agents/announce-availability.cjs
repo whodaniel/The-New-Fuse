@@ -86,6 +86,12 @@ function loadExisting(agentId) {
 }
 
 function main() {
+  if (hasFlag('--help') || hasFlag('-h')) {
+    console.log(
+      'Usage: node scripts/agents/announce-availability.cjs [--platform <p>] [--name <n>] [--role <r>] [--to <subdirector>] [--tty <tty>] [--capabilities <csv>] [--cadence-sec <sec>] [--offline] [--json]'
+    );
+    return;
+  }
   const offline = hasFlag('--offline');
   const jsonOut = hasFlag('--json');
   const platform = argValue('--platform', detectPlatform());

@@ -236,7 +236,7 @@ export default function HomePage() {
   const isHeroInView = useInView(heroRef, { once: true, amount: 0.3 });
 
   return (
-    <div className="bg-transparent">
+    <div className="bg-white text-gray-900">
       {/* Hero Section with Modern Gradient Background and Animations */}
       <section
         ref={heroRef}
@@ -395,7 +395,7 @@ export default function HomePage() {
               >
                 <Link
                   to="/workflows/builder"
-                  className="group relative w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-md bg-transparent px-8 py-2 text-base font-semibold text-gray-900 shadow-none ring-2 ring-gray-200 hover:ring-blue-600 hover:text-blue-600 hover:shadow-none transition-all duration-300"
+                  className="group relative w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-md bg-white px-8 py-2 text-base font-semibold text-gray-900 shadow-sm ring-2 ring-gray-200 hover:ring-blue-600 hover:text-blue-600 hover:shadow-md transition-all duration-300"
                 >
                   <span>View Demo</span>
                   <svg
@@ -495,7 +495,7 @@ export default function HomePage() {
       <FeaturesSection />
 
       {/* Use Cases Section */}
-      <div className="bg-transparent py-24">
+      <div className="bg-slate-50 py-24">
         <div className="mx-auto max-w-7xl px-3 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-base font-semibold leading-7 text-blue-600">USE CASES</h2>
@@ -506,7 +506,7 @@ export default function HomePage() {
 
           <div className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-4 lg:max-w-none lg:grid-cols-3">
             {/* Enterprises */}
-            <div className="flex flex-col overflow-hidden rounded-md bg-transparent shadow-none">
+            <div className="flex flex-col overflow-hidden rounded-md bg-white border border-slate-200 shadow-sm">
               <div className="bg-blue-600 px-3 py-8 text-center">
                 <div className="text-5xl mb-4">🏢</div>
                 <h3 className="text-2xl font-bold text-white">Enterprise Teams</h3>
@@ -588,7 +588,7 @@ export default function HomePage() {
             </div>
 
             {/* Developers */}
-            <div className="flex flex-col overflow-hidden rounded-md bg-transparent shadow-none ring-2 ring-blue-600">
+            <div className="flex flex-col overflow-hidden rounded-md bg-white shadow-lg ring-2 ring-blue-600">
               <div className="bg-green-600 px-3 py-8 text-center">
                 <div className="text-5xl mb-4">💻</div>
                 <h3 className="text-2xl font-bold text-white">Developers</h3>
@@ -671,7 +671,7 @@ export default function HomePage() {
             </div>
 
             {/* AI Traders */}
-            <div className="flex flex-col overflow-hidden rounded-md bg-transparent shadow-none">
+            <div className="flex flex-col overflow-hidden rounded-md bg-white border border-slate-200 shadow-sm">
               <div className="bg-purple-600 px-3 py-8 text-center">
                 <div className="text-5xl mb-4">💎</div>
                 <h3 className="text-2xl font-bold text-white">AI Traders</h3>
@@ -756,7 +756,7 @@ export default function HomePage() {
       </div>
 
       {/* Supported LLMs Section */}
-      <div className="py-24 bg-transparent">
+      <div className="py-24 bg-white">
         <div className="mx-auto max-w-7xl px-3 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-base font-semibold leading-7 text-blue-600">INTEGRATIONS</h2>
@@ -770,27 +770,27 @@ export default function HomePage() {
           </div>
 
           <div className="mx-auto mt-16 grid max-w-lg gap-4 lg:max-w-none lg:grid-cols-5">
-            <div className="flex flex-col items-center justify-center p-4 bg-transparent rounded-md">
+            <div className="flex flex-col items-center justify-center p-4 bg-slate-50 border border-slate-200 rounded-md">
               <div className="text-4xl mb-2">🤖</div>
               <div className="text-sm font-semibold text-gray-900">GPT-4</div>
               <div className="text-xs text-muted-foreground">OpenAI</div>
             </div>
-            <div className="flex flex-col items-center justify-center p-4 bg-transparent rounded-md">
+            <div className="flex flex-col items-center justify-center p-4 bg-slate-50 border border-slate-200 rounded-md">
               <div className="text-4xl mb-2">🧠</div>
               <div className="text-sm font-semibold text-gray-900">Claude</div>
               <div className="text-xs text-muted-foreground">Anthropic</div>
             </div>
-            <div className="flex flex-col items-center justify-center p-4 bg-transparent rounded-md">
+            <div className="flex flex-col items-center justify-center p-4 bg-slate-50 border border-slate-200 rounded-md">
               <div className="text-4xl mb-2">✨</div>
               <div className="text-sm font-semibold text-gray-900">Gemini</div>
               <div className="text-xs text-muted-foreground">Google</div>
             </div>
-            <div className="flex flex-col items-center justify-center p-4 bg-transparent rounded-md">
+            <div className="flex flex-col items-center justify-center p-4 bg-slate-50 border border-slate-200 rounded-md">
               <div className="text-4xl mb-2">🦙</div>
               <div className="text-sm font-semibold text-gray-900">Llama 2</div>
               <div className="text-xs text-muted-foreground">Meta</div>
             </div>
-            <div className="flex flex-col items-center justify-center p-4 bg-transparent rounded-md">
+            <div className="flex flex-col items-center justify-center p-4 bg-slate-50 border border-slate-200 rounded-md">
               <div className="text-4xl mb-2">🔍</div>
               <div className="text-sm font-semibold text-gray-900">Perplexity</div>
               <div className="text-xs text-muted-foreground">Perplexity AI</div>
@@ -812,13 +812,13 @@ export default function HomePage() {
           <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               to="/auth/register"
-              className="w-full sm:w-auto rounded-md bg-transparent px-10 py-2 text-lg font-semibold text-blue-600 shadow-none hover:bg-muted/20 transition-all duration-300 transform hover:-translate-y-1"
+              className="w-full sm:w-auto rounded-md bg-white px-10 py-2 text-lg font-semibold text-blue-600 shadow-md hover:bg-blue-50 transition-all duration-300 transform hover:-translate-y-1"
             >
               Start Free Trial →
             </Link>
             <Link
               to="/workflows/templates"
-              className="w-full sm:w-auto rounded-md border-2 border-white px-10 py-2 text-lg font-semibold text-white hover:bg-transparent/10 transition-all duration-300"
+              className="w-full sm:w-auto rounded-md border-2 border-white px-10 py-2 text-lg font-semibold text-white hover:bg-white/10 transition-all duration-300"
             >
               Browse Templates
             </Link>

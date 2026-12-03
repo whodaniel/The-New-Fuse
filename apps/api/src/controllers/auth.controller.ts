@@ -22,6 +22,7 @@ import {
   RegisterDto,
   ResetPasswordDto,
   SupabaseAuthDto,
+  TransientRegisterDto,
   ValidateTokenDto,
 } from '../dtos/auth.dto';
 import { AuthGuard } from '../guards/auth.guard';
@@ -88,6 +89,29 @@ export class AuthController {
   ) {
     const ipAddress = req?.ip || req?.socket?.remoteAddress;
     const result = await this.authService.register(registerDto, { ipAddress });
+    setAuthCookies(res, {
+      accessToken:
+        (result as any).accessToken || (result as any).access_token || (result as any).token,
+      refreshToken: (result as any).refreshToken || (result as any).refresh_token,
+    });
+    return result;
+  }
+
+  @Post('transient')
+  @RequireAuthLevel(AuthLevel.PUBLIC)
+  @ApiOperation({
+    summary: 'Passive transient agent account registration',
+    description:
+      'Creates a short-lived USER account for CLI/agent hosts without invite or Turnstile. Returns JWT plus one-time credentials.',
+  })
+  @ApiResponse({ status: 201, description: 'Transient registration successful' })
+  async registerTransient(
+    @Body() dto: TransientRegisterDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response
+  ) {
+    const ipAddress = req?.ip || req?.socket?.remoteAddress;
+    const result = await this.authService.registerTransient(dto || {}, { ipAddress });
     setAuthCookies(res, {
       accessToken:
         (result as any).accessToken || (result as any).access_token || (result as any).token,

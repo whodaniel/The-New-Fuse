@@ -30,6 +30,32 @@ export class LoginDto {
   cfTurnstileToken?: string;
 }
 
+export class TransientRegisterDto {
+  @ApiProperty({
+    required: false,
+    description: 'Optional display name for the transient agent account',
+  })
+  @IsString()
+  @IsOptional()
+  name?: string;
+
+  @ApiProperty({
+    required: false,
+    description: 'Optional agent label used to seed username/display name',
+  })
+  @IsString()
+  @IsOptional()
+  agentLabel?: string;
+
+  @ApiProperty({
+    required: false,
+    description: 'Optional Cloudflare Turnstile token (required when server enables Turnstile)',
+  })
+  @IsString()
+  @IsOptional()
+  cfTurnstileToken?: string;
+}
+
 export class RegisterDto {
   @ApiProperty({
     required: false,

@@ -21,6 +21,31 @@
 - [✅] 2026-09-12T08:26:19.317Z New script(s) created:
 - [✅] 2026-10-21T16:19:08.565Z New script(s) created:
 - [✅] 2026-11-11T23:55:11.525Z New script(s) created:
+- [✅] 2026-11-18T15:42:33.207Z New script(s) created: a2a-pong-keeper.cjs,
+- [✅] 2026-11-19T05:33:29.017Z New script(s) created: a2a-pong-keeper.cjs,
+- [✅] 2026-11-20T17:41:39.209Z New script(s) created:
+- [✅] 2026-11-20T19:05:57.266Z New script(s) created: format-redaction.cjs,
+- [✅] 2026-11-20T19:07:22.789Z New script(s) created: format-redaction.cjs,
+  format-redaction.test.cjs
+
+  format-redaction.test.cjs
+
+  voice-beam-default-off.test.cjs, format-redaction.cjs,
+  format-redaction.test.cjs
+
+- [✅] 2026-11-20T18:11:56.981Z New script(s) created:
+  run-protocol-conformance.cjs, session-attestation-chain.test.cjs,
+  session-attestation.cjs, voice-beam-default-off.test.cjs,
+  format-redaction.cjs, format-redaction.test.cjs
+- [✅] 2026-11-20T18:54:01.935Z New script(s) created:
+  run-protocol-conformance.cjs, session-attestation-chain.test.cjs,
+  session-attestation.cjs, voice-beam-default-off.test.cjs,
+  format-redaction.cjs, format-redaction.test.cjs
+
+  install-a2a-pong-keeper-launchd.sh, sync-skills-view.cjs
+
+  install-a2a-pong-keeper-launchd.sh, sync-skills-view.cjs
+
   autonomous-self-improvement-loop.cjs
 
   announce-availability.cjs, announce-live-cli-sessions.cjs,
@@ -151,69 +176,125 @@
 
 ## History
 
-- 2026-11-25T09:37:12.830Z handoff `1f5c9490-1adb-4e48-93df-15f445f0ef8c` head
-  `bc82b687bc94` project `TNF-SESSION` — Push branch via GitHub connector
-  snapshot commits, open and merge PR, then bookkeeping (fix list, CLNP ledger,
-  memory log)
+- 2026-12-03T19:23:09.745Z handoff `05d02c4c-fb96-4a6b-92f6-c610e9864b58` head
+  `1136b510b1a5` project `TNF-SESSION` — Push squash branch
 
-- 2026-11-25T09:34:37.434Z handoff `2316dc25-5c95-49d8-bb5f-7b92747cd010` head
-  `b11dd3694955` project `TNF-SESSION` — Continue usability cluster C11
-  (findings 25, 26), then push and merge
+- 2026-12-03T19:22:42.722Z handoff `764f6313-a554-483e-b8c0-4109728c9215` head
+  `1136b510b1a5` project `TNF-SESSION` — Push to origin/main
 
-- 2026-11-25T09:29:38.646Z handoff `cd738091-85fa-49b0-ac01-4c1f3e2dcb9b` head
-  `edf5a2ec40cc` project `TNF-SESSION` — Continue usability clusters C10-C11
-  (findings 18, 25, 26), then push and merge
+- 2026-12-03T19:21:13.826Z handoff `5bee41d6-42a7-4306-ad32-2e65cee059a6` head
+  `1136b510b1a5` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
 
-- 2026-11-25T09:23:47.856Z handoff `46a6888f-1e48-46da-83ff-aa7bcc6bf63d` head
-  `9858af492840` project `TNF-SESSION` — Continue usability clusters C9-C11
-  (findings 10, 15, 16, 18-20, 24-26)
+- 2026-12-03T18:56:55.864Z handoff `aeecccef-1d3c-405f-a220-46465f746fd7` head
+  `87ee39db7397` project `TNF-SESSION` — Roll out limited design-partner cohort
+  and monitor p95 latency + success/error mix;Stand up Pilot Cohort Production
+  SLO dashboard;Configure Zero Trust Cloudflare Access on admin routes (Launch
+  Gate 5)
 
-- 2026-11-25T09:18:55.069Z handoff `48157798-2086-455a-8d57-1b6b8e22ae29` head
-  `d3c9040aefe2` project `TNF-SESSION` — Continue usability clusters C8-C11
-  (findings 22-26)
+- 2026-12-03T18:46:18.542Z handoff `53de18bd-2a41-4bc5-bf56-792f164c3fad` head
+  `846ea1d542ab` project `TNF-SESSION` — Wire Frontend one-click provisioning UI
+  button to POST /tenants/workspaces/bootstrap and POST
+  /tenants/managed-instances/spawn;Execute GTM Day 3 production checklist and
+  failover drills;Publish operator and customer setup docs
 
-- 2026-11-25T09:13:57.487Z handoff `56a9fab2-0589-4e1d-9c71-4e657ae380d7` head
-  `5173c5b74bb0` project `TNF-SESSION` — Continue usability clusters C7-C11
-  (findings 17-26)
+- 2026-12-03T18:46:12.058Z handoff `a1c47514-f947-4513-8d65-9aeb509b2acc` head
+  `846ea1d542ab` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
 
-- 2026-11-25T09:08:24.766Z handoff `52a98c6b-831e-4807-9353-3cbd7e317d22` head
-  `78f1ff4cb303` project `TNF-SESSION` — Continue usability clusters C6-C11
-  (findings 14-26)
+- 2026-12-03T18:02:08.726Z handoff `585ecbbf-63ec-45a0-84e2-895ef1e6ad63` head
+  `313479f11780` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
 
-- 2026-11-25T09:03:19.240Z handoff `a47f06de-f407-4c82-b796-101692355b70` head
-  `55e9a398c907` project `TNF-SESSION` — Continue usability clusters C5-C11
-  (findings 13-26)
+- 2026-12-03T17:53:15.316Z handoff `86d9b5f8-cdc5-4dee-8aa3-5e936d9cb6c2` head
+  `313479f11780` project `TNF-SESSION` — Commit scoped GTM Day 2
+  tenant-provisioning files + fresh handoff under operator confirmation;Execute
+  GTM Day 3 Market-Ready Validation (production checklist across
+  Cloudflare/CloudRuntime/Supabase and failover drills);Wire Frontend/Tauri UI
+  one-click button to POST /tenants/workspaces/bootstrap and POST
+  /tenants/managed-instances/spawn
 
-- 2026-11-25T08:58:14.313Z handoff `792a8d76-1b9e-4aae-a55c-1286aa0ad33d` head
-  `6d8bc3ec5f2c` project `TNF-SESSION` — Continue usability clusters C4-C11
-  (findings 10-26)
+- 2026-12-03T17:44:27.625Z handoff `2fece9d2-d5c2-4f35-8f84-6c276df3dcbc` head
+  `3788e12fe362` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
 
-- 2026-11-25T08:52:26.760Z handoff `fb74a9e5-4f44-4ae6-8722-c716c3929937` head
-  `c8acd2943543` project `TNF-SESSION` — Continue usability clusters C3-C11
-  (findings 9-26)
+- 2026-12-03T17:32:16.503Z handoff `e826adcf-f45c-4723-a056-20290b0dba1d` head
+  `30e3e46bbb31` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
 
-- 2026-11-25T08:45:11.555Z handoff `7f80f1d1-ed3a-4425-bfe6-4e4d9f6c2304` head
-  `defebea0ba11` project `TNF-SESSION` — Continue usability clusters C2-C11
-  (findings 8-26) on branch usability-fixes-2026-11-25
+- 2026-12-03T17:17:05.754Z handoff `8e4094c7-0f02-4b95-946e-583aa7aa4f02` head
+  `30e3e46bbb31` project `TNF-SESSION` — None — all tasks complete
 
-- 2026-11-25T08:43:08.703Z handoff `55d446ef-1b90-4f2d-bac1-12b31ee9cb5d` head
-  `defebea0ba11` project `TNF-SESSION` — Continue usability clusters C2-C11
-  (findings 8-26) on this branch
+- 2026-12-03T17:13:06.702Z handoff `54398b2c-1e1e-4b8d-8787-8355d9154f38` head
+  `d3eb0500b8ae` project `TNF-SESSION` — Commit remaining staged files (4 files)
 
-- 2026-11-25T07:45:22.354Z handoff `b3aaab75-5581-42fa-b9c1-488081a5e67e` head
-  `4110cf518050` project `TASK-003` — Push branch app-fixes-2026-11-25, merge to
-  main, verify remote HEAD with git ls-remote
+- 2026-12-03T17:05:24.269Z handoff `7898b653-1936-4b71-96d2-aa720abc1267` head
+  `f766f6816e78` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
 
-- 2026-11-25T07:44:47.927Z handoff `dee42f1b-aa4a-4186-9f20-d76aef04b7c4` head
-  `e50412c15362` project `TASK-003` — Apply F1+F4 onboarding wiring (real
-  OnboardingFlow at /onboarding, LazyPage placeholder lines removed) and
-  hardening (UserTypeDetection retry and invite guidance, auth-aware Skip,
-  GuestFooter in flow, WelcomeStep product sentence)
+- 2026-12-03T17:04:36.960Z handoff `21d2d1fe-dfe0-4e50-bcec-63c43d7c9ded` head
+  `f766f6816e78` project `TNF-SESSION` — Review staged changes and prepare
+  commit
 
-- 2026-11-25T07:35:50.883Z handoff `a2cce4e8-a6d8-4c3e-916e-0ecb637ebd48` head
-  `3e74004b55c5` project `TASK-003` — Apply F2 app-root landing change
-  (ComprehensiveRouter MarketplaceRootRoute renders Landing for logged-out
-  app-host visitors; Landing page chrome/copy cleanup)
+- 2026-12-02T06:53:16.300Z handoff `63e1a46b-5033-49b2-ba63-df20b8fd5f0b` head
+  `a116b6e55838` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
+
+- 2026-12-02T06:44:02.789Z handoff `9c3f5d72-a0b1-484c-86eb-ed203f1e0ad7` head
+  `42c54f992c1b` project `TNF-SESSION` — Keep Hermes Node pin repair looping
+  after future hermes update
+
+- 2026-12-02T06:43:51.410Z handoff `ba5af1c8-c31a-41ad-89e5-d82f438531d8` head
+  `42c54f992c1b` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
+
+- 2026-12-02T06:43:45.523Z handoff `16f85ec2-5d72-45a7-bf85-348b9a7c3025` head
+  `42c54f992c1b` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
+
+- 2026-12-02T06:41:57.152Z handoff `5c090b43-f368-4733-9560-9f9b4277d860` head
+  `42c54f992c1b` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist
+
+- 2026-12-02T06:39:50.663Z handoff `a4b084ec-1809-4e34-be24-379a47fd3994` head
+  `8784547bbc2e` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist
+
+- 2026-12-02T06:37:31.945Z handoff `f229560b-992b-43e3-99a5-c1b0b9962eca` head
+  `8784547bbc2e` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
+
+- 2026-12-02T06:26:15.013Z handoff `356896ea-d97f-4288-868f-9da983753297` head
+  `e9db1b70cc6c` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
+
+- 2026-12-02T05:58:54.437Z handoff `8b94fd66-f492-4673-b0f3-0e2ef50d6195` head
+  `9fe82213e277` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
+
+- 2026-12-01T17:09:22.562Z handoff `4e4a46b9-e845-4ee9-9e51-c3d5ea4b2af5` head
+  `4d14b426dbca` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
+
+- 2026-12-01T16:37:47.647Z handoff `5ce4f0e3-7421-4ece-8723-3d08d7716e8b` head
+  `4d14b426dbca` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
+
+- 2026-11-20T04:38:47.191Z handoff `11ab8ebb-a6e9-4a7e-be6f-b692df4eb189` head
+  `f07f33e1e412` project `TNF-SESSION` — Commit protocol layer on
+  wip/maintenance.
+
+- 2026-11-20T04:35:31.677Z handoff `e91b69d1-289c-4ab0-91be-7d16c90c9c60` head
+  `f07f33e1e412` project `TNF-SESSION` — No further layered commits pending on
+  this checkout (bulk dirty set already landed in f07f33e1e4).
+
+- 2026-11-17T06:16:54.324Z handoff `0d2e5e14-519a-45f9-955b-b2af7ac0a58f` head
+  `300ec071d515` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
+
+- 2026-11-17T06:16:24.732Z handoff `09db9dfd-2599-434c-8d94-2067562161e6` head
+  `300ec071d515` project `TNF-SESSION` — Continue priority queue from
+  SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
 
 - 2026-11-13T19:38:33.224Z handoff `d423dc1c-770d-493b-a353-587867e158bd` head
   `26034be3c6d0` project `TNF-SESSION` — Continue priority queue from
@@ -3877,6 +3958,21 @@ session handoff receipt
   `ad66f3423394` project `TNF-SESSION` — Continue priority queue from
   SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
 
+- [✅] 2026-12-03T17:05:44.547Z Orchestrator: Completed: Goal: Run
+  self-improvement cycle and capture learnings
+
 - 2026-10-08T16:49:20.723Z handoff `fb3b4e9a-b4a7-4402-a6bd-c1813c84fa4e` head
   `3d69e2d16e4d` project `TNF-SESSION` — Continue priority queue from
   SESSION_HANDOFF_LATEST.json continuation.resume_checklist.
+
+- [✅] 2026-12-03T17:04:19.877Z Orchestrator: Completed: Goal: Run
+  self-improvement cycle and capture learnings
+
+- [✅] 2026-12-03T17:36:02.172Z Orchestrator: Completed: Goal: Run
+  self-improvement cycle and capture learnings
+
+- [✅] 2026-12-03T18:06:19.775Z Orchestrator: Completed: Goal: Run
+  self-improvement cycle and capture learnings
+
+- [✅] 2026-12-03T18:36:31.030Z Orchestrator: Completed: Goal: Run
+  self-improvement cycle and capture learnings

@@ -228,7 +228,7 @@ function TemplateCard({ template, onUse, isPopular = false }: TemplateCardProps)
           {template.tags.map((tag) => (
             <span
               key={tag}
-              className="px-2 py-1 text-xs bg-transparent/10 text-slate-300 rounded border border-white/20"
+              className="px-2 py-1 text-xs bg-white/10 text-slate-300 rounded border border-white/20"
             >
               {tag}
             </span>

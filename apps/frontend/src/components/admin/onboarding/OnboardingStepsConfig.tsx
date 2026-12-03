@@ -331,7 +331,7 @@ export const OnboardingStepsConfig: React.FC<OnboardingStepsConfigProps> = ({
                       ref={provided.innerRef}
                       {...provided.draggableProps}
                       {...provided.dragHandleProps}
-                      className={`border border-gray-200 bg-transparent shadow-none-none-none rounded-md ${
+                      className={`border border-gray-200 bg-transparent shadow-sm-none rounded-md ${
                         step.enabled ? 'opacity-100' : 'opacity-60'
                       }`}
                     >
@@ -437,7 +437,7 @@ export const OnboardingStepsConfig: React.FC<OnboardingStepsConfigProps> = ({
       {/* Step Edit Modal */}
       {isOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-transparent rounded-md shadow-none-none-none max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-transparent rounded-md shadow-sm-none max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center p-4 border-b">
               <h2 className="text-lg font-semibold">{isEditing ? 'Edit Step' : 'Add New Step'}</h2>
               <button onClick={onClose} className="text-gray-400 hover:text-muted-foreground">

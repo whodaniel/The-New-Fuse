@@ -969,7 +969,7 @@ const Analytics = () => {
                               initial={{ opacity: 0, x: -20 }}
                               animate={{ opacity: 1, x: 0 }}
                               transition={{ delay: index * 0.1 }}
-                              className="hover:bg-transparent/5 transition-colors"
+                              className="hover:bg-white/5 transition-colors"
                             >
                               <td className="p-4">
                                 <div className="flex items-center gap-3">
@@ -984,7 +984,7 @@ const Analytics = () => {
                               </td>
                               <td className="p-4">
                                 <div className="flex items-center gap-2">
-                                  <div className="w-16 bg-transparent/10 rounded-full h-2">
+                                  <div className="w-16 bg-white/10 rounded-full h-2">
                                     <div
                                       className="bg-gradient-to-r from-emerald-500 to-emerald-400 h-2 rounded-full"
                                       style={{ width: `${agent.successRate}%` }}

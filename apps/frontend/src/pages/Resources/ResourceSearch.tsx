@@ -125,7 +125,7 @@ export default function ResourceSearch() {
       case 'integration':
         return 'bg-pink-500/10 text-pink-400 border-pink-500/20';
       default:
-        return 'bg-transparent/5 text-gray-400 border-white/10';
+        return 'bg-white/5 text-gray-400 border-white/10';
     }
   };
 
@@ -331,7 +331,7 @@ export default function ResourceSearch() {
             className={`p-2 rounded-md transition-all ${
               viewMode === 'grid'
                 ? 'bg-primary text-white shadow-none shadow-primary/25'
-                : 'text-gray-400 hover:text-white hover:bg-transparent/5'
+                : 'text-gray-400 hover:text-white hover:bg-white/5'
             }`}
           >
             <Grid className="w-4 h-4" />
@@ -341,7 +341,7 @@ export default function ResourceSearch() {
             className={`p-2 rounded-md transition-all ${
               viewMode === 'list'
                 ? 'bg-primary text-white shadow-none shadow-primary/25'
-                : 'text-gray-400 hover:text-white hover:bg-transparent/5'
+                : 'text-gray-400 hover:text-white hover:bg-white/5'
             }`}
           >
             <List className="w-4 h-4" />
@@ -372,7 +372,7 @@ export default function ResourceSearch() {
 
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-md bg-transparent/5 flex items-center justify-center border border-white/10">
+                    <div className="w-10 h-10 rounded-md bg-white/5 flex items-center justify-center border border-white/10">
                       {getResourceIcon(resource.type)}
                     </div>
                     {viewMode === 'list' && (
@@ -412,13 +412,13 @@ export default function ResourceSearch() {
                       <Badge
                         key={tag}
                         variant="outline"
-                        className="text-xs bg-transparent/5 border-white/10 hover:bg-transparent/10"
+                        className="text-xs bg-white/5 border-white/10 hover:bg-white/10"
                       >
                         {tag}
                       </Badge>
                     ))}
                     {resource.tags.length > 3 && (
-                      <Badge variant="outline" className="text-xs bg-transparent/5 border-white/10">
+                      <Badge variant="outline" className="text-xs bg-white/5 border-white/10">
                         +{resource.tags.length - 3}
                       </Badge>
                     )}
@@ -496,7 +496,7 @@ export default function ResourceSearch() {
       {/* No Results */}
       {filteredResources.length === 0 && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-20">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-transparent/5 mb-6 border border-white/10">
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-white/5 mb-6 border border-white/10">
             <Search className="w-10 h-10 text-muted-foreground" />
           </div>
           <h3 className="text-xl font-semibold text-white mb-2">No resources found</h3>

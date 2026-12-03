@@ -337,7 +337,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
           <div className="mt-6">
             {/* RAG Settings Tab */}
             {activeTab === 'rag' && (
-              <div className="bg-transparent border border-gray-200 rounded-md shadow-none-none-none mb-4">
+              <div className="bg-transparent border border-gray-200 rounded-md shadow-sm-none mb-4">
                 <div className="px-3 py-2 border-b border-gray-200">
                   <h3 className="text-lg font-medium text-gray-900">
                     Retrieval Augmented Generation (RAG)
@@ -353,7 +353,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       aria-label="Enable RAG"
                     >
                       <span
-                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-transparent shadow-none-none ring-0 transition duration-200 ease-in-out ${settings.ragEnabled ? 'translate-x-5' : 'translate-x-0'}`}
+                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-transparent shadow-sm ring-0 transition duration-200 ease-in-out ${settings.ragEnabled ? 'translate-x-5' : 'translate-x-0'}`}
                       />
                     </button>
                   </div>
@@ -370,7 +370,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       name="defaultEmbeddingModel"
                       value={settings.defaultEmbeddingModel}
                       onChange={handleInputChange}
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-none-none-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     >
                       <option value="text-embedding-ada-002">Ada v2 (OpenAI)</option>
                       <option value="text-embedding-3-large">Embedding 3 Large (OpenAI)</option>
@@ -390,7 +390,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       name="vectorDatabaseType"
                       value={settings.vectorDatabaseType}
                       onChange={handleInputChange}
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-none-none-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     >
                       <option value="pinecone">Pinecone</option>
                       <option value="weaviate">Weaviate</option>
@@ -426,7 +426,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                                 onChange={handleInputChange}
                                 type="password"
                                 placeholder="Enter your Pinecone API key"
-                                className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-none-none-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                                className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                               />
                             </div>
                             <div className="mb-4">
@@ -438,7 +438,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                                 value={settings.vectorDatabaseConfig.pineconeEnvironment}
                                 onChange={handleInputChange}
                                 placeholder="e.g., us-west1-gcp"
-                                className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-none-none-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                                className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                               />
                             </div>
                             <div className="mb-4">
@@ -450,7 +450,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                                 value={settings.vectorDatabaseConfig.pineconeIndex}
                                 onChange={handleInputChange}
                                 placeholder="e.g., onboarding-knowledge"
-                                className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-none-none-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                                className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                               />
                             </div>
                           </>
@@ -471,7 +471,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
 
             {/* LLM Settings Tab */}
             {activeTab === 'llm' && (
-              <div className="bg-transparent border border-gray-200 rounded-md shadow-none-none-none mb-4">
+              <div className="bg-transparent border border-gray-200 rounded-md shadow-sm-none mb-4">
                 <div className="px-3 py-2 border-b border-gray-200">
                   <h3 className="text-lg font-medium text-gray-900">Language Model Settings</h3>
                 </div>
@@ -488,7 +488,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       name="defaultLLMProvider"
                       value={settings.defaultLLMProvider}
                       onChange={handleInputChange}
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-none-none-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     >
                       <option value="openai">OpenAI</option>
                       <option value="anthropic">Anthropic</option>
@@ -513,7 +513,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       name="defaultLLMModel"
                       value={settings.defaultLLMModel}
                       onChange={handleInputChange}
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-none-none-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     >
                       {settings.defaultLLMProvider === 'openai' && (
                         <>
@@ -614,7 +614,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       min="100"
                       max="8000"
                       step="100"
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-none-none-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     />
                     <p className="mt-1 text-sm text-muted-foreground">
                       Maximum number of tokens to generate in responses
@@ -626,7 +626,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
 
             {/* Greeter Agent Tab */}
             {activeTab === 'greeter' && (
-              <div className="bg-transparent border border-gray-200 rounded-md shadow-none-none-none mb-4">
+              <div className="bg-transparent border border-gray-200 rounded-md shadow-sm-none mb-4">
                 <div className="px-3 py-2 border-b border-gray-200">
                   <h3 className="text-lg font-medium text-gray-900">Greeter Agent Configuration</h3>
                 </div>
@@ -648,7 +648,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       aria-label="Enable Greeter Agent"
                     >
                       <span
-                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-transparent shadow-none-none ring-0 transition duration-200 ease-in-out ${settings.greeterAgentEnabled ? 'translate-x-5' : 'translate-x-0'}`}
+                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-transparent shadow-sm ring-0 transition duration-200 ease-in-out ${settings.greeterAgentEnabled ? 'translate-x-5' : 'translate-x-0'}`}
                       />
                     </button>
                   </div>
@@ -665,7 +665,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       id="greeterAgentName"
                       value={settings.greeterAgentName}
                       onChange={handleInputChange}
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-none-none-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     />
                   </div>
 
@@ -681,7 +681,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       id="greeterAgentAvatar"
                       value={settings.greeterAgentAvatar}
                       onChange={handleInputChange}
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-none-none-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     />
                   </div>
 
@@ -698,7 +698,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       value={settings.greeterAgentPrompt}
                       onChange={handleInputChange}
                       rows={5}
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-none-none-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     />
                     <p className="mt-1 text-sm text-muted-foreground">
                       The system prompt that defines the greeter agent's behavior and personality
@@ -727,7 +727,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                           aria-label={`Enable ${kb.name} Knowledge Base`}
                         >
                           <span
-                            className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-transparent shadow-none-none ring-0 transition duration-200 ease-in-out ${kb.enabled ? 'translate-x-5' : 'translate-x-0'}`}
+                            className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-transparent shadow-sm ring-0 transition duration-200 ease-in-out ${kb.enabled ? 'translate-x-5' : 'translate-x-0'}`}
                           />
                         </button>
                       </div>
@@ -739,7 +739,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
 
             {/* Multimodal Tab */}
             {activeTab === 'multimodal' && (
-              <div className="bg-transparent border border-gray-200 rounded-md shadow-none-none-none mb-4">
+              <div className="bg-transparent border border-gray-200 rounded-md shadow-sm-none mb-4">
                 <div className="px-3 py-2 border-b border-gray-200">
                   <h3 className="text-lg font-medium text-gray-900">Multimodal Settings</h3>
                 </div>
@@ -761,7 +761,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       aria-label="Enable Multimodal Support"
                     >
                       <span
-                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-transparent shadow-none-none ring-0 transition duration-200 ease-in-out ${settings.multimodalEnabled ? 'translate-x-5' : 'translate-x-0'}`}
+                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-transparent shadow-sm ring-0 transition duration-200 ease-in-out ${settings.multimodalEnabled ? 'translate-x-5' : 'translate-x-0'}`}
                       />
                     </button>
                   </div>
@@ -813,7 +813,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       value={settings.imageAnalysisModel}
                       onChange={handleInputChange}
                       disabled={!settings.supportedModalities.includes('image')}
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-none-none-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm disabled:bg-gray-100 disabled:text-muted-foreground"
+                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm disabled:bg-gray-100 disabled:text-muted-foreground"
                     >
                       <option value="gpt-4-vision">GPT-4 Vision</option>
                       <option value="claude-3-opus">Claude 3 Opus</option>
@@ -834,7 +834,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       value={settings.audioTranscriptionModel}
                       onChange={handleInputChange}
                       disabled={!settings.supportedModalities.includes('audio')}
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-none-none-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm disabled:bg-gray-100 disabled:text-muted-foreground"
+                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm disabled:bg-gray-100 disabled:text-muted-foreground"
                     >
                       <option value="whisper-large-v3">Whisper Large v3</option>
                       <option value="whisper-medium">Whisper Medium</option>
@@ -847,7 +847,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
 
             {/* Advanced Tab */}
             {activeTab === 'advanced' && (
-              <div className="bg-transparent border border-gray-200 rounded-md shadow-none-none-none mb-4">
+              <div className="bg-transparent border border-gray-200 rounded-md shadow-sm-none mb-4">
                 <div className="px-3 py-2 border-b border-gray-200">
                   <h3 className="text-lg font-medium text-gray-900">Advanced Settings</h3>
                 </div>
@@ -869,7 +869,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       aria-label="Enable Debug Mode"
                     >
                       <span
-                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-transparent shadow-none-none ring-0 transition duration-200 ease-in-out ${settings.enableDebugMode ? 'translate-x-5' : 'translate-x-0'}`}
+                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-transparent shadow-sm ring-0 transition duration-200 ease-in-out ${settings.enableDebugMode ? 'translate-x-5' : 'translate-x-0'}`}
                       />
                     </button>
                   </div>
@@ -891,7 +891,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       aria-label="Log User Interactions"
                     >
                       <span
-                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-transparent shadow-none-none ring-0 transition duration-200 ease-in-out ${settings.logUserInteractions ? 'translate-x-5' : 'translate-x-0'}`}
+                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-transparent shadow-sm ring-0 transition duration-200 ease-in-out ${settings.logUserInteractions ? 'translate-x-5' : 'translate-x-0'}`}
                       />
                     </button>
                   </div>
@@ -912,7 +912,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       }
                       min="1"
                       max="20"
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-none-none-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     />
                   </div>
 
@@ -932,7 +932,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       }
                       min="5"
                       max="120"
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-none-none-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     />
                   </div>
 
@@ -948,7 +948,7 @@ export const OnboardingAISettings: React.FC<OnboardingAISettingsProps> = ({
                       id="fallbackBehavior"
                       value={settings.fallbackBehavior}
                       onChange={handleInputChange}
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-none-none-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm-none focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     >
                       <option value="graceful-degradation">Graceful Degradation</option>
                       <option value="retry">Retry</option>

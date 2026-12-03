@@ -601,23 +601,31 @@ export class RedisAgentClient {
 
   /** Write the current AgentInfo to the registry and publish one heartbeat. */
   private async persistAgentInfo(): Promise<void> {
-    if (!this.agentInfo || (!this.publisher && !this.upstash)) return;
-    this.agentInfo.lastSeen = new Date().toISOString();
-    const agentData = JSON.stringify(this.agentInfo);
+    if (this.isCleaningUp) return;
+    const info = this.agentInfo;
+    const upstash = this.upstash;
+    const publisher = this.publisher;
+    if (!info || (!publisher && !upstash)) return;
+    info.lastSeen = new Date().toISOString();
+    const agentData = JSON.stringify(info);
     const heartbeatData = JSON.stringify({
-      agentId: this.agentInfo.id,
-      agentName: this.agentInfo.name,
-      status: this.agentInfo.status,
-      currentLoad: this.agentInfo.currentLoad,
-      maxLoad: this.agentInfo.maxLoad,
-      timestamp: this.agentInfo.lastSeen,
+      agentId: info.id,
+      agentName: info.name,
+      status: info.status,
+      currentLoad: info.currentLoad,
+      maxLoad: info.maxLoad,
+      timestamp: info.lastSeen,
     });
-    if (this.upstash) {
-      await this.upstash.hset('tnf:agent-registry', { [this.agentInfo.id]: agentData });
-      await this.upstash.publish(CONFIG.channels.heartbeat, heartbeatData);
-    } else if (this.publisher) {
-      await this.publisher.hset('tnf:agent-registry', this.agentInfo.id, agentData);
-      await this.publisher.publish(CONFIG.channels.heartbeat, heartbeatData);
+    if (upstash) {
+      await upstash.hset('tnf:agent-registry', { [info.id]: agentData });
+      if (!this.isCleaningUp && this.upstash) {
+        await upstash.publish(CONFIG.channels.heartbeat, heartbeatData);
+      }
+    } else if (publisher) {
+      await publisher.hset('tnf:agent-registry', info.id, agentData);
+      if (!this.isCleaningUp && this.publisher) {
+        await publisher.publish(CONFIG.channels.heartbeat, heartbeatData);
+      }
     }
   }
 
@@ -922,28 +930,77 @@ export class RedisAgentClient {
 
   private startHeartbeat() {
     this.heartbeatTimer = setInterval(async () => {
+      if (this.isCleaningUp) return;
       if (this.agentInfo && (this.publisher || this.upstash)) {
         // Bus contract v1: heartbeats now carry status + capacity so the
         // roster and --require-capacity gates see transitions without having
         // to re-read the registry.
-        await this.persistAgentInfo();
+        try {
+          await this.persistAgentInfo();
+        } catch {
+          // Suppress transient heartbeat errors during client teardown.
+        }
       }
     }, CONFIG.heartbeatInterval);
+    if (typeof (this.heartbeatTimer as any)?.unref === 'function') {
+      (this.heartbeatTimer as any).unref();
+    }
   }
 
   async listAgents(): Promise<AgentInfo[]> {
-    let agents: Record<string, string> = {};
+    // Merge both local Redis (`publisher`) and Upstash REST when present so
+    // app-level `.env` files setting UPSTASH_REDIS_REST_URL never blind the CLI
+    // to local Subdirector/CLI workers (split-brain guard). Upstash REST also
+    // auto-deserializes JSON hash values into objects, so accept both strings
+    // and pre-parsed objects.
+    const mergedById = new Map<string, Record<string, any>>();
+    const ingestHash = (entries: Record<string, unknown> | null | undefined) => {
+      if (!entries || typeof entries !== 'object') return;
+      for (const [id, rawVal] of Object.entries(entries)) {
+        try {
+          const parsed =
+            typeof rawVal === 'string'
+              ? JSON.parse(rawVal)
+              : rawVal && typeof rawVal === 'object'
+                ? (rawVal as Record<string, any>)
+                : null;
+          if (!parsed || typeof parsed !== 'object') continue;
+          const agentId = String(parsed.id || id);
+          const existing = mergedById.get(agentId);
+          if (!existing) {
+            mergedById.set(agentId, parsed);
+          } else {
+            const existingTs = Date.parse(String(existing.lastSeen || '')) || 0;
+            const candidateTs = Date.parse(String(parsed.lastSeen || '')) || 0;
+            if (candidateTs >= existingTs) {
+              mergedById.set(agentId, parsed);
+            }
+          }
+        } catch {
+          // Skip malformed entries
+        }
+      }
+    };
+
+    if (this.publisher) {
+      try {
+        ingestHash(await this.publisher.hgetall('tnf:agent-registry'));
+      } catch {
+        // Local Redis unavailable; continue to Upstash fallback
+      }
+    }
     if (this.upstash) {
-      agents = (await this.upstash.hgetall('tnf:agent-registry')) || {};
-    } else if (this.publisher) {
-      agents = await this.publisher.hgetall('tnf:agent-registry');
+      try {
+        ingestHash(await this.upstash.hgetall('tnf:agent-registry'));
+      } catch {
+        // Upstash unavailable; preserve local Redis results
+      }
     }
 
     const agentList: AgentInfo[] = [];
 
-    for (const [id, jsonStr] of Object.entries(agents)) {
+    for (const agent of mergedById.values()) {
       try {
-        const agent = JSON.parse(jsonStr as string);
         const lastSeen = new Date(agent.lastSeen);
 
         // Liveness must be relative to how often the agent actually beats.
@@ -968,10 +1025,10 @@ export class RedisAgentClient {
         const isOnline = Date.now() - lastSeen.getTime() < windowMs;
 
         agentList.push({
-          ...agent,
+          ...(agent as AgentInfo),
           isOnline,
         });
-      } catch (e) {
+      } catch {
         // Skip invalid
       }
     }
@@ -1069,9 +1126,13 @@ export class RedisAgentClient {
     }
   }
 
+  private isCleaningUp = false;
+
   async cleanup() {
+    this.isCleaningUp = true;
     if (this.heartbeatTimer) {
       clearInterval(this.heartbeatTimer);
+      this.heartbeatTimer = null;
     }
 
     if (this.agentInfo && (this.publisher || this.upstash)) {
