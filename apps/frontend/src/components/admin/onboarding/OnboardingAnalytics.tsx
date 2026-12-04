@@ -148,7 +148,7 @@ export const OnboardingAnalytics: React.FC<OnboardingAnalyticsProps> = () => {
             <button className="p-2 text-muted-foreground dark:text-muted-foreground hover:text-gray-900 dark:hover:text-white hover:bg-muted/30 dark:hover:bg-gray-700 rounded-md transition-colors">
               <MoreVertical className="w-4 h-4" />
             </button>
-            <div className="absolute right-0 top-full mt-1 w-48 bg-transparent dark:bg-transparent border border-gray-200 dark:border-gray-700 rounded-md shadow-none-none-none opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10">
+            <div className="absolute right-0 top-full mt-1 w-48 bg-transparent dark:bg-transparent border border-gray-200 dark:border-gray-700 rounded-md shadow-sm-none opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10">
               <button
                 onClick={handleExport}
                 className="flex items-center w-full px-4 py-2 text-sm text-foreground dark:text-gray-300 hover:bg-muted/30 dark:hover:bg-gray-700 transition-colors"

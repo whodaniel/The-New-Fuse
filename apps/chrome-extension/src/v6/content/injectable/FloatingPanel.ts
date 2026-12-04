@@ -3,10 +3,30 @@
  * Fully draggable, resizable, with federation channels and notifications
  */
 
+import {
+  AUTO_SEND_DISCLOSURE,
+  AUTO_SEND_STORAGE_KEY,
+  clearChannelAutoSendPermission,
+  clearDomainAutoSendPermission,
+  createDefaultAutoSendStore,
+  evaluateAutoSendPermission,
+  loadAutoSendPermissions,
+  normalizeAutoSendStore,
+  setChannelAutoSendPermission,
+  setDomainAutoSendPermission,
+  setGlobalAutoSendPermission,
+} from '../../shared/auto-send-permissions';
 import { DEFAULT_NODES, isStandardChannel } from '../../shared/constants';
+import {
+  isExtensionContextInvalidated,
+  isExtensionRuntimeAlive,
+  isTransientRuntimeDisconnect,
+  runtimeErrorMessage,
+} from '../../shared/extension-context';
 import type {
   Agent,
   AgentMessage,
+  AutoSendPermissionStore,
   ConnectionStatus,
   DetectedChatElements,
   FederationChannel,
@@ -17,12 +37,6 @@ import type {
   PanelTab,
   StreamingState,
 } from '../../shared/types';
-import {
-  isExtensionContextInvalidated,
-  isExtensionRuntimeAlive,
-  isTransientRuntimeDisconnect,
-  runtimeErrorMessage,
-} from '../../shared/extension-context';
 import { isControlPlaneRelayMessage, isTnfSaaSChatHost } from '../../shared/utils';
 
 const PANEL_MIN_WIDTH = 300;
@@ -93,6 +107,7 @@ export class EnhancedFloatingPanel {
   private notifications: Notification[] = [];
   private tasks: OrchestrationTask[] = [];
   private unreadCount = 0;
+  private autoSendPermissions: AutoSendPermissionStore = createDefaultAutoSendStore();
 
   // Track recently broadcast messages to prevent duplicates
   private recentBroadcasts: Map<string, number> = new Map();
@@ -257,6 +272,11 @@ export class EnhancedFloatingPanel {
       }
     } catch (e) {
       // Storage not available
+    }
+    try {
+      this.autoSendPermissions = await loadAutoSendPermissions();
+    } catch {
+      this.autoSendPermissions = createDefaultAutoSendStore();
     }
   }
 
@@ -1166,6 +1186,12 @@ export class EnhancedFloatingPanel {
             this.update();
           }
         }
+        if (changes[AUTO_SEND_STORAGE_KEY]) {
+          this.autoSendPermissions = normalizeAutoSendStore(
+            changes[AUTO_SEND_STORAGE_KEY].newValue
+          );
+          this.update();
+        }
       }
     };
     chrome.storage.onChanged.addListener(this.storageListener);
@@ -1355,10 +1381,25 @@ export class EnhancedFloatingPanel {
   private getMaxPanelHeight(): number {
     return Math.max(PANEL_MIN_HEIGHT, Math.min(PANEL_MAX_HEIGHT, window.innerHeight - 16));
   }
+  private getCurrentAutoSendEvaluation() {
+    const store = this.autoSendPermissions || createDefaultAutoSendStore();
+    const host = typeof window !== 'undefined' ? window.location.hostname : '';
+    return evaluateAutoSendPermission(store, host, this.currentChannel);
+  }
+
   /**
    * Render input area
    */
   private renderInputArea(): string {
+    const autoSendEval = this.getCurrentAutoSendEvaluation();
+    const autoSendLabel = autoSendEval.allowed ? '⚡ Auto-Send: ON' : '📝 Auto-Send: OFF';
+    const autoSendTitle = autoSendEval.allowed
+      ? `Unattended relay auto-send enabled (${autoSendEval.scope}) — click to switch to Draft Only for this site`
+      : 'Unattended relay auto-send is OFF (draft-only) — click to allow for this site';
+    const autoSendStyle = autoSendEval.allowed
+      ? 'background:rgba(0,255,136,0.14); color:#00FF88; border:1px solid rgba(0,255,136,0.35);'
+      : 'background:rgba(255,184,0,0.12); color:#FFB800; border:1px solid rgba(255,184,0,0.35);';
+
     return `
       <div class="fcp6-input-area">
         <div class="fcp6-input-row">
@@ -1375,9 +1416,14 @@ export class EnhancedFloatingPanel {
           </button>
         </div>
         <div class="fcp6-input-hint">
-          <button class="fcp6-btn fcp6-input-action" data-action="inject-to-chat" title="Inject only to the page chat">
-            Inject to Page
-          </button>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="fcp6-btn fcp6-input-action" data-action="inject-to-chat" title="Inject and submit to the page chat">
+              Inject to Page
+            </button>
+            <button class="fcp6-btn fcp6-input-action" data-action="toggle-domain-autosend" title="${this.escapeHtml(autoSendTitle)}" style="${autoSendStyle} font-size:10px; padding:3px 7px;">
+              ${autoSendLabel}
+            </button>
+          </div>
           <span class="fcp6-shortcut-hint">
             <span class="fcp6-shortcut-key">Enter</span>
             <span>to send</span>
@@ -1567,12 +1613,38 @@ export class EnhancedFloatingPanel {
     `;
   }
 
+  private isDisplayableChatMessage(msg: any): boolean {
+    if (!msg || typeof msg !== 'object') return false;
+    const msgType = String(msg.messageType || msg.type || '').toUpperCase();
+    if (
+      msgType === 'HEARTBEAT' ||
+      msgType === 'PING' ||
+      msgType === 'PONG' ||
+      msgType === 'PRESENCE' ||
+      msgType === 'ACK'
+    ) {
+      return false;
+    }
+    const text =
+      typeof msg.content === 'string' ? msg.content.trim() : String(msg.content ?? '').trim();
+    return text.length > 0;
+  }
+
+  private formatSafeMessageTime(timestamp: unknown): string {
+    if (timestamp === null || timestamp === undefined || timestamp === '') return '';
+    const numeric = typeof timestamp === 'number' ? timestamp : Number(timestamp);
+    const parsed = Number.isFinite(numeric) ? new Date(numeric) : new Date(String(timestamp));
+    if (Number.isNaN(parsed.getTime())) return '';
+    return this.formatTime(parsed.getTime());
+  }
+
   private renderChatMessagesHtml(): string {
-    if (this.messages.length === 0) {
+    const visibleMessages = this.messages.filter((msg) => this.isDisplayableChatMessage(msg));
+    if (visibleMessages.length === 0) {
       return `<div class="fcp6-empty"><div class="fcp6-empty-icon">💬</div><p>No messages yet</p><p style="font-size: 11px; opacity: 0.6;">Send a message to start chatting</p></div>`;
     }
 
-    return this.messages
+    return visibleMessages
       .slice(-50)
       .map((msg) => {
         // Resolve Sender Name and ID
@@ -1657,7 +1729,7 @@ export class EnhancedFloatingPanel {
                   </button>
                 </div>
               </div>
-              <span class="fcp6-chat-time">${this.formatTime(msg.timestamp)}</span>
+              <span class="fcp6-chat-time">${this.formatSafeMessageTime(msg.timestamp)}</span>
             </div>
             <div class="fcp6-chat-content" style="user-select: text; -webkit-user-select: text; cursor: text;">${this.escapeHtml(msg.content)}</div>
           </div>
@@ -1862,17 +1934,31 @@ export class EnhancedFloatingPanel {
    * Render settings tab
    */
   private renderSettingsTab(): string {
+    const store = this.autoSendPermissions || createDefaultAutoSendStore();
+    const autoSendEval = this.getCurrentAutoSendEvaluation();
+    const domainGrants = Object.values(store.domains || {});
+    const channelGrants = Object.values(store.channels || {});
+    const currentDomainLabel = autoSendEval.domainKey || 'this site';
+    const currentChannelId = this.currentChannel || '';
+    const currentChannelGrant = currentChannelId ? store.channels?.[currentChannelId] : undefined;
+    const currentStatusLabel =
+      autoSendEval.status === 'granted'
+        ? `Allowed (${autoSendEval.scope})`
+        : autoSendEval.status === 'denied'
+          ? 'Draft Only (denied)'
+          : 'Not set (prompts once)';
+
     return `
       <div class="fcp6-section-title">Panel Settings</div>
       <div style="padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px;">
 
         <div style="margin-bottom: 12px;">
           <label style="display:block; font-size:11px; margin-bottom:4px; opacity:0.7;">Opacity</label>
-          <input type="range" data-setting="opacity" min="0.2" max="1" step="0.1" value="${this.state.opacity || 1}" style="width:100%;">
+          <input type="range" data-setting="opacity" min="0.2" max="1" step="0.1" value="${this.state?.opacity || 1}" style="width:100%;">
         </div>
 
         <div style="margin-bottom: 12px; display:flex; align-items:center;">
-          <input type="checkbox" data-setting="alwaysOnTop" ${this.state.isPinned ? 'checked' : ''} style="margin-right:8px;">
+          <input type="checkbox" data-setting="alwaysOnTop" ${this.state?.isPinned ? 'checked' : ''} style="margin-right:8px;">
           <label style="font-size:11px;">Always on Top (Pin)</label>
         </div>
 
@@ -1890,6 +1976,76 @@ export class EnhancedFloatingPanel {
            <button class="fcp6-btn" data-action="save-settings" style="flex:1; width:auto; background:rgba(0,217,255,0.2); color:#00D9FF;">Save</button>
            <button class="fcp6-btn" data-action="reset-settings" style="flex:1; width:auto;">Reset</button>
         </div>
+      </div>
+
+      <div class="fcp6-section-title" style="margin-top:16px;">Unattended Auto-Send Permissions</div>
+      <div style="padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+        <div style="font-size:10px; color:rgba(255,255,255,0.68); margin-bottom:10px; line-height:1.4;">
+          ${this.escapeHtml(AUTO_SEND_DISCLOSURE)}
+        </div>
+
+        <div style="margin-bottom: 10px; display:flex; align-items:center;">
+          <input type="checkbox" data-setting="globalAutoSend" ${store.globalAutoSend ? 'checked' : ''} style="margin-right:8px;">
+          <label style="font-size:11px;">Allow auto-submit on all connected AI tabs</label>
+        </div>
+
+        <div style="padding:8px; background:rgba(255,255,255,0.04); border-radius:6px; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; font-size:11px;">
+            <span>Site: <strong>${this.escapeHtml(currentDomainLabel)}</strong></span>
+            <span style="color:${autoSendEval.allowed ? '#00FF88' : '#FFB800'}; font-size:10px;">${this.escapeHtml(currentStatusLabel)}</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="fcp6-btn" data-action="allow-domain-autosend" style="flex:1; width:auto; font-size:10px; background:rgba(0,255,136,0.16); color:#00FF88;">Allow Site</button>
+            <button class="fcp6-btn" data-action="deny-domain-autosend" style="flex:1; width:auto; font-size:10px; background:rgba(255,184,0,0.14); color:#FFB800;">Draft Only</button>
+            <button class="fcp6-btn" data-action="clear-domain-autosend" data-domain="${this.escapeHtml(autoSendEval.domainKey)}" style="flex:1; width:auto; font-size:10px;">Clear</button>
+          </div>
+        </div>
+
+        ${
+          currentChannelId
+            ? `<div style="padding:8px; background:rgba(255,255,255,0.04); border-radius:6px; margin-bottom:8px;">
+                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; font-size:11px;">
+                   <span>Channel: <strong>#${this.escapeHtml(currentChannelId)}</strong></span>
+                   <span style="color:${currentChannelGrant?.granted ? '#00FF88' : currentChannelGrant ? '#FFB800' : 'rgba(255,255,255,0.55)'}; font-size:10px;">
+                     ${currentChannelGrant ? (currentChannelGrant.granted ? 'Allowed' : 'Draft Only') : 'Inherits site/global'}
+                   </span>
+                 </div>
+                 <div style="display:flex; gap:6px;">
+                   <button class="fcp6-btn" data-action="allow-channel-autosend" data-channel-id="${this.escapeHtml(currentChannelId)}" style="flex:1; width:auto; font-size:10px; background:rgba(0,255,136,0.16); color:#00FF88;">Allow Channel</button>
+                   <button class="fcp6-btn" data-action="deny-channel-autosend" data-channel-id="${this.escapeHtml(currentChannelId)}" style="flex:1; width:auto; font-size:10px; background:rgba(255,184,0,0.14); color:#FFB800;">Draft Only</button>
+                   <button class="fcp6-btn" data-action="clear-channel-autosend" data-channel-id="${this.escapeHtml(currentChannelId)}" style="flex:1; width:auto; font-size:10px;">Clear</button>
+                 </div>
+               </div>`
+            : ''
+        }
+
+        ${
+          domainGrants.length > 0 || channelGrants.length > 0
+            ? `<div style="font-size:10px; opacity:0.65; margin-bottom:4px;">Saved overrides:</div>
+               <div style="display:flex; flex-direction:column; gap:4px;">
+                 ${domainGrants
+                   .map(
+                     (grant) => `
+                   <div style="display:flex; justify-content:space-between; align-items:center; font-size:10px; padding:4px 6px; background:rgba(255,255,255,0.03); border-radius:4px;">
+                     <span>Site ${this.escapeHtml(grant.domain)} — <strong style="color:${grant.granted ? '#00FF88' : '#FFB800'};">${grant.granted ? 'Allow' : 'Draft Only'}</strong></span>
+                     <button class="fcp6-btn" data-action="clear-domain-autosend" data-domain="${this.escapeHtml(grant.domain)}" style="width:auto; height:auto; padding:1px 6px; font-size:10px;">✕</button>
+                   </div>
+                 `
+                   )
+                   .join('')}
+                 ${channelGrants
+                   .map(
+                     (grant) => `
+                   <div style="display:flex; justify-content:space-between; align-items:center; font-size:10px; padding:4px 6px; background:rgba(255,255,255,0.03); border-radius:4px;">
+                     <span>Channel #${this.escapeHtml(grant.channelId)} — <strong style="color:${grant.granted ? '#00FF88' : '#FFB800'};">${grant.granted ? 'Allow' : 'Draft Only'}</strong></span>
+                     <button class="fcp6-btn" data-action="clear-channel-autosend" data-channel-id="${this.escapeHtml(grant.channelId)}" style="width:auto; height:auto; padding:1px 6px; font-size:10px;">✕</button>
+                   </div>
+                 `
+                   )
+                   .join('')}
+               </div>`
+            : `<div style="font-size:10px; color:rgba(255,255,255,0.45);">No per-site or per-channel overrides saved yet.</div>`
+        }
       </div>
 
       <div class="fcp6-section-title" style="margin-top:16px;">Connection</div>
@@ -2324,8 +2480,9 @@ export class EnhancedFloatingPanel {
             callback?.({ success: false, contextInvalidated: true, error: errorMessage });
             return;
           }
-          if (isTransientRuntimeDisconnect(errorMessage) && attempt < 1) {
-            window.setTimeout(() => send(attempt + 1), 400);
+          if (isTransientRuntimeDisconnect(errorMessage) && attempt < 2) {
+            const delay = attempt === 0 ? 400 : 800;
+            window.setTimeout(() => send(attempt + 1), delay);
             return;
           }
           if (isTransientRuntimeDisconnect(errorMessage)) {
@@ -2334,7 +2491,7 @@ export class EnhancedFloatingPanel {
               errorMessage
             );
             if (message?.type !== 'GET_STATE') {
-              window.setTimeout(() => this.requestConnectionState(), 500);
+              window.setTimeout(() => this.requestConnectionState(), 1000);
             }
             callback?.({ success: false, transient: true, error: errorMessage });
             return;
@@ -2521,8 +2678,11 @@ export class EnhancedFloatingPanel {
     const debugMode = this.container?.querySelector(
       '[data-setting="debugMode"]'
     ) as HTMLInputElement;
+    const globalAutoSend = this.container?.querySelector(
+      '[data-setting="globalAutoSend"]'
+    ) as HTMLInputElement;
 
-    const settings = {
+    const panelUpdates = {
       relayUrl: relayUrl?.value || DEFAULT_NODES.relay,
       autoReconnect: autoReconnect?.checked ?? true,
       opacity: parseFloat(opacity?.value || '1'),
@@ -2531,32 +2691,41 @@ export class EnhancedFloatingPanel {
     };
 
     // Update state
-    this.state.opacity = settings.opacity;
-    this.state.isPinned = settings.alwaysOnTop;
+    this.state.opacity = panelUpdates.opacity;
+    this.state.isPinned = panelUpdates.alwaysOnTop;
 
     // Apply opacity
     if (this.container) {
-      this.container.style.opacity = String(settings.opacity);
+      this.container.style.opacity = String(panelUpdates.opacity);
     }
 
-    // Save to storage
-    chrome.storage.local.set({ fuse_settings: settings }, () => {
-      this.addNotification({
-        id: Date.now().toString(),
-        title: 'Settings Saved',
-        message: 'Your settings have been saved successfully',
-        type: 'success',
-        priority: 'normal',
-        timestamp: Date.now(),
-        read: false,
+    if (globalAutoSend) {
+      void setGlobalAutoSendPermission(globalAutoSend.checked, 'panel-settings').then((store) => {
+        this.autoSendPermissions = store;
+        this.update();
       });
-      this.update();
-    });
+    }
 
-    // Send to background for relay URL update
-    this.safeSendMessage({
-      type: 'UPDATE_SETTINGS',
-      settings,
+    // Merge with existing fuse_settings so popup-managed keys (allowedSites, autoMonitor, etc.) persist.
+    chrome.storage.local.get(['fuse_settings'], (existing) => {
+      const merged = { ...(existing?.fuse_settings || {}), ...panelUpdates };
+      chrome.storage.local.set({ fuse_settings: merged }, () => {
+        this.addNotification({
+          id: Date.now().toString(),
+          title: 'Settings Saved',
+          message: 'Your settings have been saved successfully',
+          type: 'success',
+          priority: 'normal',
+          timestamp: Date.now(),
+          read: false,
+        });
+        this.update();
+      });
+
+      this.safeSendMessage({
+        type: 'UPDATE_SETTINGS',
+        settings: merged,
+      });
     });
 
     this.saveState();
@@ -3218,6 +3387,84 @@ export class EnhancedFloatingPanel {
       case 'inject-to-chat':
         this.injectToPageChat();
         break;
+      case 'toggle-domain-autosend': {
+        const currentEval = this.getCurrentAutoSendEvaluation();
+        const nextAllowed = !currentEval.allowed;
+        void setDomainAutoSendPermission(
+          window.location.hostname,
+          nextAllowed,
+          'panel-settings'
+        ).then((store) => {
+          this.autoSendPermissions = store;
+          this.showToast(
+            nextAllowed
+              ? `Unattended auto-send enabled for ${currentEval.domainKey || 'this site'}`
+              : `Auto-send set to Draft Only for ${currentEval.domainKey || 'this site'}`
+          );
+          this.update();
+        });
+        break;
+      }
+      case 'allow-domain-autosend':
+        void setDomainAutoSendPermission(window.location.hostname, true, 'panel-settings').then(
+          (store) => {
+            this.autoSendPermissions = store;
+            this.showToast('Site auto-send permission saved');
+            this.update();
+          }
+        );
+        break;
+      case 'deny-domain-autosend':
+        void setDomainAutoSendPermission(window.location.hostname, false, 'panel-settings').then(
+          (store) => {
+            this.autoSendPermissions = store;
+            this.showToast('Site set to Draft Only');
+            this.update();
+          }
+        );
+        break;
+      case 'clear-domain-autosend': {
+        const domain = element?.dataset.domain || window.location.hostname;
+        void clearDomainAutoSendPermission(domain).then((store) => {
+          this.autoSendPermissions = store;
+          this.showToast(`Cleared override for ${domain}`);
+          this.update();
+        });
+        break;
+      }
+      case 'allow-channel-autosend': {
+        const channelId = element?.dataset.channelId || this.currentChannel || '';
+        if (channelId) {
+          void setChannelAutoSendPermission(channelId, true).then((store) => {
+            this.autoSendPermissions = store;
+            this.showToast(`Auto-send allowed for #${channelId}`);
+            this.update();
+          });
+        }
+        break;
+      }
+      case 'deny-channel-autosend': {
+        const channelId = element?.dataset.channelId || this.currentChannel || '';
+        if (channelId) {
+          void setChannelAutoSendPermission(channelId, false).then((store) => {
+            this.autoSendPermissions = store;
+            this.showToast(`#${channelId} set to Draft Only`);
+            this.update();
+          });
+        }
+        break;
+      }
+      case 'clear-channel-autosend': {
+        const channelId = element?.dataset.channelId || this.currentChannel || '';
+        if (channelId) {
+          void clearChannelAutoSendPermission(channelId).then((store) => {
+            this.autoSendPermissions = store;
+            this.showToast(`Cleared override for #${channelId}`);
+            this.update();
+          });
+        }
+        break;
+      }
       case 'toggle-channel-pause':
         this.toggleCurrentChannelPause();
         break;

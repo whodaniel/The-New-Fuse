@@ -113,14 +113,16 @@ function mapActionToType(action: Action): string {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
 
-  // Use unified standalone utilities
-  const redis = createStandaloneRedisClient({ lazyConnect: true } as any);
+  // Use unified standalone utilities — only connect standalone Redis when Upstash REST is not configured.
   const upstash = createUpstashRestClient();
+  const redis = upstash ? null : createStandaloneRedisClient({ lazyConnect: true } as any);
 
-  redis.on('error', (err: any) => {
-    console.error(`[super-cycle] redis error: ${err?.message || String(err)}`);
-  });
-  await connectStandaloneRedisClient(redis).catch(() => {});
+  if (redis) {
+    redis.on('error', (err: any) => {
+      console.error(`[super-cycle] redis error: ${err?.message || String(err)}`);
+    });
+    await connectStandaloneRedisClient(redis).catch(() => {});
+  }
 
   try {
     if (args.action === 'status') {
@@ -207,7 +209,17 @@ async function main() {
     }
     console.log(`[super-cycle] sent ${event.type} for ${args.processId}`);
   } finally {
-    await redis.quit();
+    if (redis) {
+      if ((redis as any).status === 'ready') {
+        await Promise.race([
+          redis.quit().catch(() => {}),
+          new Promise((resolve) => setTimeout(resolve, 1500)),
+        ]);
+      }
+      if (typeof (redis as any).disconnect === 'function') {
+        (redis as any).disconnect();
+      }
+    }
   }
 }
 

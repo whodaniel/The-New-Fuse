@@ -544,7 +544,7 @@ const Dashboard = () => {
                       <button
                         key={activity.agentId}
                         type="button"
-                        className="w-full text-left flex items-center justify-between p-4 bg-black/20 border border-white/10 rounded-md backdrop-blur-sm hover:bg-transparent/10 transition-all duration-200"
+                        className="w-full text-left flex items-center justify-between p-4 bg-black/20 border border-white/10 rounded-md backdrop-blur-sm hover:bg-white/10 transition-all duration-200"
                         onClick={() => navigate(`/dashboard/agents/${activity.agentId}`)}
                       >
                         <div>
@@ -646,7 +646,7 @@ const Dashboard = () => {
                             {item.value} ({percent}%)
                           </span>
                         </div>
-                        <div className="w-full h-2 rounded-full bg-transparent/10 overflow-hidden">
+                        <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
                           <div
                             className={`${item.color} h-full rounded-full`}
                             style={{ width: `${percent}%` }}

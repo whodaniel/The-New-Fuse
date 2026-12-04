@@ -48,7 +48,7 @@ def parse_args() -> argparse.Namespace:
         default="",
         help=(
             "Optional workdir passed to clawhub installer preset. "
-            "Useful with CloudRuntime: '/app' or project root."
+            "Useful with Railway: '/app' or project root."
         ),
     )
     parser.add_argument(
@@ -73,11 +73,6 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         default=True,
         help="Skip commands when target skill folder already exists (clawhub preset).",
-    )
-    parser.add_argument(
-        "--continue-on-error",
-        action="store_true",
-        help="Continue executing remaining commands even if one install fails.",
     )
     return parser.parse_args()
 
@@ -171,8 +166,6 @@ def main() -> int:
             if rc != 0:
                 print(f"Failed to open: {url}", file=sys.stderr)
 
-    failed = 0
-    attempted = 0
     if args.install_template or args.installer:
         print("\ninstall_commands")
         for slug, owner, owner_slug, _ in plans:
@@ -186,18 +179,10 @@ def main() -> int:
                 continue
             print(cmd)
             if args.apply:
-                attempted += 1
                 rc = run_with_retries(cmd, args.retries, args.retry_delay)
                 if rc != 0:
-                    failed += 1
                     print(f"Command failed ({rc}): {cmd}", file=sys.stderr)
-                    if not args.continue_on_error:
-                        return rc
-
-    if args.apply:
-        print(f"\nsummary\tattempted={attempted}\tfailed={failed}\tsucceeded={attempted - failed}")
-        if failed > 0:
-            return 1
+                    return rc
 
     return 0
 

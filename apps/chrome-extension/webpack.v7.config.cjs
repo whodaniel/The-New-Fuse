@@ -1,4 +1,5 @@
 // Fuse Connect v7 webpack config
+const fs = require('fs');
 const path = require('path');
 const CopyPlugin = require('copy-webpack-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
@@ -105,11 +106,13 @@ module.exports = (env, argv) => {
             // Manifest side_panel.default_path must exist or Chrome refuses Load Unpacked.
             info: { minimized: true },
           },
-          // Committed icon source of truth (do not use noErrorOnMissing — Chrome
-          // refuses Load Unpacked when action icons are absent).
-          { from: './assets/icons', to: 'icons' },
-          // Also include any generated variants under ./icons (connected/error/etc).
-          { from: './icons', to: 'icons', noErrorOnMissing: true, force: true },
+          // Committed icon source of truth when present; generated/existing ./icons
+          // is always required and verified afterward by verify-extension-dist.cjs.
+          ...(fs.existsSync(path.resolve(__dirname, 'assets/icons'))
+            ? [{ from: './assets/icons', to: 'icons' }]
+            : []),
+          // Include required icons + state variants under ./icons (connected/error/etc).
+          { from: './icons', to: 'icons', force: true },
           {
             from: './src/v6/native-host',
             to: 'native-host',

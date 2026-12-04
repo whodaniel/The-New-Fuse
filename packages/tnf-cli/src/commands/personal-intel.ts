@@ -6,12 +6,20 @@
  */
 import chalk from 'chalk';
 import type { Command } from 'commander';
+import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { findCommand, getOrCreateCommand } from './_registry.js';
 
-type PersonalIntelSourceId = 'google_ai' | 'apple_notes' | 'cli_import' | 'other';
+type PersonalIntelSourceId =
+  | 'google_ai'
+  | 'apple_notes'
+  | 'google_drive'
+  | 'private_github'
+  | 'local_device'
+  | 'cli_import'
+  | 'other';
 
 interface PersonalIntelItem {
   id: string;
@@ -188,8 +196,10 @@ function baseSources(items: PersonalIntelItem[]): SourceModuleStatus[] {
       id: 'google_drive',
       name: 'Google Drive',
       kind: 'storage_location',
-      description: 'Consented Drive location pointers (metadata only — not connected).',
-      status: 'not_connected',
+      description: 'Consented Drive location pointers (metadata only — read-only).',
+      status: counts.has('google_drive') ? 'mirrored' : 'not_connected',
+      itemCount: counts.get('google_drive'),
+      cliHint: 'Connect on /platform or drop google_drive_mirror.json',
     },
     {
       id: 'dropbox',
@@ -210,15 +220,19 @@ function baseSources(items: PersonalIntelItem[]): SourceModuleStatus[] {
       id: 'local_device',
       name: 'Local device',
       kind: 'local',
-      description: 'Approved local path hints and device-local working sets (planned connector).',
-      status: 'not_connected',
+      description: 'Approved local path hints and device-local working sets.',
+      status: counts.has('local_device') ? 'mirrored' : 'not_connected',
+      itemCount: counts.get('local_device'),
+      cliHint: '~/.tnf/personal-intelligence/local_device_paths.json',
     },
     {
       id: 'private_github',
       name: 'Private GitHub',
       kind: 'cli',
-      description: 'Private repo locations for personal or client artifacts (planned connector).',
-      status: 'not_connected',
+      description: 'Private repo locations for personal or client artifacts.',
+      status: counts.has('private_github') ? 'mirrored' : 'not_connected',
+      itemCount: counts.get('private_github'),
+      cliHint: 'tnf personal-intel sync-github',
     },
     {
       id: 'cli_import',
@@ -233,8 +247,49 @@ function baseSources(items: PersonalIntelItem[]): SourceModuleStatus[] {
   return catalog;
 }
 
+function mapJsonMirrorFile(
+  fileName: string,
+  source: PersonalIntelSourceId,
+  sourceLabel: string
+): PersonalIntelItem[] {
+  const file = path.join(intelDir(), fileName);
+  if (!fs.existsSync(file)) return [];
+  try {
+    const raw = JSON.parse(fs.readFileSync(file, 'utf8')) as
+      | Array<Record<string, unknown>>
+      | { items?: Array<Record<string, unknown>> };
+    const rows = Array.isArray(raw) ? raw : Array.isArray(raw?.items) ? raw.items : [];
+    return rows
+      .filter((r) => r && (r.title || r.name || r.path))
+      .map((r, i) => ({
+        id: String(r.id || `${source}-${i + 1}`),
+        source,
+        sourceLabel,
+        title: String(r.title || r.name || r.path),
+        subtitle: r.subtitle ? String(r.subtitle) : undefined,
+        activityAt: r.activityAt ? String(r.activityAt) : undefined,
+        metricLabel: r.metricLabel ? String(r.metricLabel) : undefined,
+        metricValue:
+          typeof r.metricValue === 'number' || typeof r.metricValue === 'string'
+            ? r.metricValue
+            : undefined,
+        workspace: r.workspace ? String(r.workspace) : r.path ? String(r.path) : undefined,
+        resumeHint: r.resumeHint ? String(r.resumeHint) : undefined,
+      }));
+  } catch {
+    return [];
+  }
+}
+
 export function buildUnifiedIndex(): UnifiedPersonalIntelPayload {
-  const items = [...mapGoogleSessions(), ...mapFactoids(), ...mapAppleNotes()];
+  const items = [
+    ...mapGoogleSessions(),
+    ...mapFactoids(),
+    ...mapAppleNotes(),
+    ...mapJsonMirrorFile('google_drive_mirror.json', 'google_drive', 'Google Drive'),
+    ...mapJsonMirrorFile('private_github_mirror.json', 'private_github', 'Private GitHub'),
+    ...mapJsonMirrorFile('local_device_paths.json', 'local_device', 'Local device'),
+  ];
   return {
     generatedAt: new Date().toISOString(),
     totalItems: items.length,
@@ -377,6 +432,68 @@ export function registerPersonalIntelCommand(program: Command): void {
           }
         }
       );
+  }
+
+  if (!findCommand(cmd, 'sync-github')) {
+    cmd
+      .command('sync-github')
+      .description('Sync private GitHub repo metadata via gh CLI into local Personal Intelligence')
+      .option('--json', 'Machine-readable output')
+      .action((options: { json?: boolean }) => {
+        try {
+          const out = execFileSync(
+            'gh',
+            [
+              'repo',
+              'list',
+              '--visibility',
+              'private',
+              '--limit',
+              '100',
+              '--json',
+              'nameWithOwner,description,url,updatedAt,diskUsage',
+            ],
+            { encoding: 'utf8' }
+          );
+          const repos = JSON.parse(out) as Array<{
+            nameWithOwner: string;
+            description?: string;
+            url: string;
+            updatedAt?: string;
+            diskUsage?: number;
+          }>;
+          const items = repos.map((repo, idx) => ({
+            id: `gh-cli-${idx + 1}`,
+            source: 'private_github',
+            sourceLabel: 'Private GitHub',
+            title: repo.nameWithOwner,
+            subtitle: repo.description || 'Private repository',
+            activityAt: repo.updatedAt,
+            metricLabel: 'KB',
+            metricValue: repo.diskUsage ?? 0,
+            workspace: repo.url,
+            resumeHint: `git clone ${repo.url}`,
+          }));
+          fs.mkdirSync(intelDir(), { recursive: true });
+          const mirrorFile = path.join(intelDir(), 'private_github_mirror.json');
+          fs.writeFileSync(mirrorFile, JSON.stringify({ items }, null, 2));
+          const index = writeUnifiedIndex();
+          if (options.json) {
+            console.log(
+              JSON.stringify({ synced: items.length, totalItems: index.totalItems }, null, 2)
+            );
+            return;
+          }
+          console.log(
+            chalk.green(
+              `\n✓ Synced ${items.length} private GitHub repos; unified index now has ${index.totalItems} items\n`
+            )
+          );
+        } catch (err: any) {
+          console.error(chalk.red(`Error: ${err.message}`));
+          process.exit(1);
+        }
+      });
   }
 
   if (!findCommand(cmd, 'status')) {

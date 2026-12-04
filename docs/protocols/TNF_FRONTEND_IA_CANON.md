@@ -16,12 +16,12 @@ that fight PremiumLayout chrome and burn screen real estate.
 
 ## Canonical mental model
 
-| Surface                   | Canonical route / entry                                        | Job                                           |
-| ------------------------- | -------------------------------------------------------------- | --------------------------------------------- |
-| **Page-scoped AI assist** | FAB / `openAIAssist()` → `FeatureAIAssistDock` dialog          | Help **on this page** with route/page context |
-| **Conversations**         | `/chat` (`ChatHub`, `?mode=agents\|multi\|workspace\|unified`) | Dedicated chat work                           |
-| **Admin ops plane**       | `/command-center` (`CommandCore`, `?tab=mesh\|fleet\|streams`) | Mesh / fleet / streams governance             |
-| **Create agent**          | `/agents/new`                                                  | Only agent creator entry                      |
+| Surface                   | Canonical route / entry                                                     | Job                                           |
+| ------------------------- | --------------------------------------------------------------------------- | --------------------------------------------- |
+| **Page-scoped AI assist** | FAB / header Ask AI / canvas nav → `openAIAssist()` → `FeatureAIAssistDock` | Help **on this page** with route/page context |
+| **Conversations**         | `/chat` (`ChatHub`, `?mode=agents\|multi\|workspace\|unified`)              | Dedicated chat work                           |
+| **Admin ops plane**       | `/command-center` (`CommandCore`, `?tab=mesh\|fleet\|streams`)              | Mesh / fleet / streams governance             |
+| **Create agent**          | `/agents/new`                                                               | Only agent creator entry                      |
 
 Aliases must **redirect**, not ship a second product.
 
@@ -49,15 +49,24 @@ Aliases must **redirect**, not ship a second product.
    not register two conflicting Route elements for the same path.
 8. **Feature-local AI panels** (e.g. workflow builder
    `WorkflowAIAssistantPanel`) must be **operator-toggled**, and those routes
-   should use `hasOwnLayout` so the global FAB does not fight the canvas.
+   should use `hasOwnLayout` so the global FAB does not fight the canvas. Canvas
+   shells (`FullscreenBrandLayout`) mount `FeatureAIAssistDock variant="host"`
+   (no FAB) plus an Ask AI control that calls `openAIAssist()`. Do **not**
+   reintroduce a bottom-right FAB on canvas routes.
 9. **Legacy redirects policy.** Do not add a path to both `LEGACY_REDIRECTS` and
    an explicit `ComprehensiveRouter` Route. Prefer one source of truth.
 10. **Nav copy must match IA.** Sidebar / header labels that say Chat, Command
     Core, or Ask AI must land on the rows in the table above.
+11. **One page-scoped assist implementation.** Do not revive
+    `components/ai-assistant.tsx` or ship a second global assist FAB/dialog. All
+    page-scoped Ask AI flows go through `FeatureAIAssistDock`.
 
 ## Preferred implementation pointers
 
 - Assist dialog: `apps/frontend/src/components/ai/FeatureAIAssistDock.tsx`
+  - `variant="dock"` — Premium/Public FAB
+  - `variant="inline"` — legacy sidebar Ask AI button
+  - `variant="host"` — canvas: listener only, no FAB
 - Open event: `apps/frontend/src/utils/aiAssistEvents.ts`
   (`AI_ASSIST_OPEN_EVENT` / `openAIAssist`)
 - Chat hub: `apps/frontend/src/pages/chat/ChatHub.tsx`
@@ -68,7 +77,7 @@ Aliases must **redirect**, not ship a second product.
   via `pnpm run agents:bank:package`; reconcile via
   `pnpm run agents:bank:reconcile` / `tnf agents bank reconcile`
 - Layout mounts: `apps/frontend/src/layouts/PremiumLayout.tsx`,
-  `PublicLayout.tsx`
+  `PublicLayout.tsx` (dock FAB); `FullscreenBrandLayout.tsx` (host + nav Ask AI)
 - Router: `apps/frontend/src/ComprehensiveRouter.tsx`
 - Nav source: `apps/frontend/src/config/sidebarNavigation.ts`
 - Compatibility redirects: `apps/frontend/src/config/legacyRedirects.ts`
@@ -82,6 +91,9 @@ Aliases must **redirect**, not ship a second product.
   redirect
 - Stub header search/notifications that toast “nothing” and look broken — wire
   them or remove them
+- Reintroducing `components/ai-assistant.tsx` or a second global assist surface
+- Mounting `FeatureAIAssistDock variant="dock"` (FAB) on canvas /
+  `FullscreenBrandLayout` routes
 
 ## Verify
 
@@ -92,6 +104,9 @@ Before merging frontend chrome/chat changes:
 3. Confirm `SmartNavigation` appears once on a public route.
 4. Click Ask AI → assist dialog opens with **page context**, not Command Core.
 5. Hit legacy chat/create URLs → land on `/chat?mode=…` or `/agents/new`.
+6. On a canvas route (`/workflows/builder`, `/nexus`): no bottom-right AI FAB;
+   Ask AI in the canvas nav still opens `FeatureAIAssistDock`.
+7. Confirm `components/ai-assistant.tsx` is **absent** (retired).
 
 ## Related
 

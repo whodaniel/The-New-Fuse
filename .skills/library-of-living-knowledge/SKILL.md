@@ -351,7 +351,7 @@ export class AgentLifecycleManager {
 ### Cron Job Configuration
 
 ```typescript
-// Integration with TNF Cloud ( thenewfuse.com + CloudRuntime)
+// Integration with TNF Cloud ( thenewfuse.com + Railway)
 
 export class AutomatedOrchestrationService {
   @Cron('*/5 * * * *') // Every 5 minutes
@@ -536,7 +536,7 @@ async function agentInitialize(agentId, role) {
 Once all critical pieces are in place:
 
 ```
-thenewfuse.com (Cloud) + CloudRuntime
+thenewfuse.com (Cloud) + Railway
 ├── Heartbeat Monitor (Always Running)
 │   ├── Checks all agents every 5s
 │   └── Auto-recovers failures

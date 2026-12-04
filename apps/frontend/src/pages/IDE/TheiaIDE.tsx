@@ -110,7 +110,7 @@ const TheiaIDE: React.FC = () => {
         <div>
           <button
             onClick={handleOpenInNewTab}
-            className="text-sm px-3 py-1.5 text-gray-300 hover:text-white hover:bg-transparent/10 rounded transition-colors flex items-center gap-2"
+            className="text-sm px-3 py-1.5 text-gray-300 hover:text-white hover:bg-white/10 rounded transition-colors flex items-center gap-2"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             Open in New Tab

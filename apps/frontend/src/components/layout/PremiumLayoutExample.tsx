@@ -132,7 +132,7 @@ const ActivityItem: React.FC<ActivityItemProps> = ({ title, description, time, s
   };
 
   return (
-    <div className="flex items-start gap-4 p-4 bg-transparent/5 rounded-md hover:bg-transparent/10 transition-all duration-200">
+    <div className="flex items-start gap-4 p-4 bg-white/5 rounded-md hover:bg-white/10 transition-all duration-200">
       <div className={`w-2 h-2 rounded-full mt-2 ${statusColors[status]}`} />
       <div className="flex-1">
         <h4 className="text-white font-medium mb-1">{title}</h4>

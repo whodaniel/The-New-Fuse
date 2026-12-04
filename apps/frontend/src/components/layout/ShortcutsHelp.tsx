@@ -29,7 +29,7 @@ export const ShortcutsHelp: React.FC = () => {
           >
             <button
               onClick={() => setShowHelp(false)}
-              className="absolute top-4 right-6 text-gray-400 hover:text-white transition-colors p-2 hover:bg-transparent/5 rounded-full"
+              className="absolute top-4 right-6 text-gray-400 hover:text-white transition-colors p-2 hover:bg-white/10 rounded-full"
             >
               <X className="w-5 h-5" />
             </button>
@@ -52,7 +52,7 @@ export const ShortcutsHelp: React.FC = () => {
                             {shortcut.key.split('+').map((k) => (
                               <kbd
                                 key={k}
-                                className="min-w-[24px] px-2 py-1 text-[10px] font-mono font-bold bg-transparent/10 border border-white/10 rounded-md text-gray-200 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] flex items-center justify-center"
+                                className="min-w-[24px] px-2 py-1 text-[10px] font-mono font-bold bg-white/10 border border-white/10 rounded-md text-gray-200 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] flex items-center justify-center"
                               >
                                 {k === 'Cmd'
                                   ? navigator.platform.includes('Mac')
@@ -73,7 +73,7 @@ export const ShortcutsHelp: React.FC = () => {
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Keyboard className="w-4 h-4" />
                 <span>
-                  Press <kbd className="bg-transparent/5 px-1 rounded">?</kbd> again to close
+                  Press <kbd className="bg-white/10 px-1 rounded">?</kbd> again to close
                 </span>
               </div>
               <PremiumButton variant="outline" size="sm" onClick={() => setShowHelp(false)}>

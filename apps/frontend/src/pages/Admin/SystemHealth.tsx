@@ -204,7 +204,7 @@ export const SystemHealth: React.FC = () => {
                 className="p-5 border-white/10 hover:border-white/20 transition-all group"
               >
                 <div className="flex items-center justify-between mb-4">
-                  <div className="p-2 rounded-md bg-transparent/5 border border-white/10 text-gray-400 group-hover:text-white transition-colors">
+                  <div className="p-2 rounded-md bg-white/5 border border-white/10 text-gray-400 group-hover:text-white transition-colors">
                     <Database className="w-5 h-5" />
                   </div>
                   <div
@@ -314,7 +314,7 @@ const GaugeItem: React.FC<{
       </div>
       <div className="text-sm font-bold text-gray-400 uppercase tracking-widest">{label}</div>
     </div>
-    <div className="relative h-2 bg-transparent/5 border border-white/10 rounded-full overflow-hidden">
+    <div className="relative h-2 bg-white/5 border border-white/10 rounded-full overflow-hidden">
       <div
         className={`absolute inset-y-0 left-0 bg-gradient-to-r from-${color}-600 to-${color}-400 transition-all duration-1000`}
         style={{ width: `${value}%` }}
@@ -343,7 +343,7 @@ const AlertItem: React.FC<{
   desc: string;
   time: string;
 }> = ({ type, title, desc, time }) => (
-  <div className="p-4 rounded-md bg-transparent/5 border border-white/10 flex gap-3 group hover:bg-transparent/10 transition-colors">
+  <div className="p-4 rounded-md bg-white/5 border border-white/10 flex gap-3 group hover:bg-white/10 transition-colors">
     <div
       className={`mt-1 h-2 w-2 rounded-full shrink-0 ${
         type === 'warning' ? 'bg-amber-500' : type === 'success' ? 'bg-emerald-500' : 'bg-blue-500'

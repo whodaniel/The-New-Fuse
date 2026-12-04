@@ -58,6 +58,7 @@ import type { OrchestrationTask } from './protocol/task-protocol.js';
 import type { TNFEnvelope } from './protocol/tnf-envelope.js';
 import type { RedisRelayBridge } from './redis-relay-bridge.js';
 import type { StallDetector } from './services/stall-detector.js';
+import { buildInternalLedgerHeaders } from './utils/internal-ledger-auth.js';
 
 // Configuration
 function resolveRelayPort(argv: string[] = process.argv): number {
@@ -306,8 +307,12 @@ export class TNFRelayServer extends EventEmitter {
   private registryReplySubscriberReady = false;
   private pendingAgentRegistrations: Map<string, PendingAgentRegistration> = new Map();
   private allowAnonymous = false;
+  private isShuttingDown = false;
   private readonly rateBuckets = new WeakMap<WebSocket, { tokens: number; last: number }>();
-  private readonly maxFrameBytes = Number.parseInt(process.env.RELAY_MAX_FRAME_BYTES || '65536', 10);
+  private readonly maxFrameBytes = Number.parseInt(
+    process.env.RELAY_MAX_FRAME_BYTES || '65536',
+    10
+  );
   private readonly maxBufferedAmount = Number.parseInt(
     process.env.RELAY_MAX_BUFFERED_AMOUNT || '1048576',
     10
@@ -316,7 +321,7 @@ export class TNFRelayServer extends EventEmitter {
     process.env.RELAY_RATE_TOKENS_PER_SEC || '20',
     10
   );
-  private readonly rateBurst = Number.parseInt(process.env.RELAY_RATE_BURST || '40', 10);
+  private readonly rateBurst = Number.parseInt(process.env.RELAY_RATE_BURST || '120', 10);
 
   constructor(port: number = PORT) {
     super();
@@ -531,7 +536,20 @@ export class TNFRelayServer extends EventEmitter {
 
     switch (pathname) {
       case '/':
-      case '/health':
+      case '/health': {
+        const wssHealthy = !this.isShuttingDown && ((this.wss as any)?._state ?? 0) === 0;
+        if (!wssHealthy) {
+          res.writeHead(503);
+          res.end(
+            JSON.stringify({
+              status: 'shutting_down',
+              relay: 'stopping',
+              websocket: false,
+              timestamp: new Date().toISOString(),
+            })
+          );
+          break;
+        }
         res.writeHead(200);
         res.end(
           JSON.stringify({
@@ -542,11 +560,14 @@ export class TNFRelayServer extends EventEmitter {
             version: '1.0.0',
             agents: this.agents.size,
             channels: this.channels.size,
+            allowAnonymous: this.allowAnonymous,
+            authRequired: !this.authService && !this.allowAnonymous,
             uptime: process.uptime(),
             timestamp: new Date().toISOString(),
           })
         );
         break;
+      }
 
       case '/agents':
         res.writeHead(200);
@@ -829,12 +850,19 @@ export class TNFRelayServer extends EventEmitter {
         fmt.phaseChanged(event.conversationId, event.from, event.to);
 
         // Broadcast phase change to channel
+        const now = Date.now();
+        const phaseMsgId = `sys-${now}`;
         this.broadcastToChannel(event.conversationId, {
-          id: `sys-${Date.now()}`,
+          id: phaseMsgId,
           type: 'CHANNEL_MESSAGE',
           source: 'system',
           channel: event.conversationId,
+          timestamp: now,
           payload: {
+            id: phaseMsgId,
+            from: 'system',
+            channel: event.conversationId,
+            timestamp: now,
             type: 'system',
             content: `Conversation phase changed to: ${event.to.toUpperCase()}`,
             metadata: {
@@ -843,7 +871,6 @@ export class TNFRelayServer extends EventEmitter {
               previousPhase: event.from,
             },
           },
-          timestamp: Date.now(),
         });
       });
 
@@ -887,14 +914,26 @@ export class TNFRelayServer extends EventEmitter {
             ws.close(1009, 'frame too large');
             return;
           }
-          if (!this.takeRateToken(ws)) {
+          let message: ProtocolMessage;
+          try {
+            message = JSON.parse(raw);
+          } catch (parseError) {
+            if (!this.takeRateToken(ws)) {
+              this.send(ws, {
+                type: 'ERROR',
+                payload: { message: 'Rate limit exceeded', code: 'RATE_LIMITED' },
+              });
+              return;
+            }
+            throw parseError;
+          }
+          if (!this.isRateLimitExemptMessage(message) && !this.takeRateToken(ws)) {
             this.send(ws, {
               type: 'ERROR',
               payload: { message: 'Rate limit exceeded', code: 'RATE_LIMITED' },
             });
             return;
           }
-          const message: ProtocolMessage = JSON.parse(raw);
           // `finalizeAgentRegistration` may have bound an agentId on this WS
           // asynchronously (Redis publish + master-clock round-trip), so the
           // closure-local `agentId` can lag behind the WeakMap. Fall back to
@@ -997,7 +1036,7 @@ export class TNFRelayServer extends EventEmitter {
           return null;
         }
 
-        if (this.authService) {
+        if (this.authService && (!this.allowAnonymous || token)) {
           if (!token) {
             console.warn(`[Relay] Authentication failed for agent. Token required but missing.`);
             this.send(ws, {
@@ -1220,8 +1259,9 @@ export class TNFRelayServer extends EventEmitter {
           // channel keeps the same id across relay restarts; timestamps did not.
           const channelId = this.allocateChannelId(requestedName);
           const invited = Array.isArray((payload as Record<string, unknown>)?.members)
-            ? ((payload as Record<string, unknown>).members as unknown[])
-                .filter((id): id is string => typeof id === 'string' && id.trim().length > 0)
+            ? ((payload as Record<string, unknown>).members as unknown[]).filter(
+                (id): id is string => typeof id === 'string' && id.trim().length > 0
+              )
             : [];
           const members = [...new Set([...(agentId ? [agentId] : []), ...invited])];
           const newChannel: Channel = {
@@ -1518,11 +1558,13 @@ export class TNFRelayServer extends EventEmitter {
           agent.name = patch.name.trim();
         }
         if (Array.isArray(patch.capabilities)) {
-          agent.capabilities = patch.capabilities.filter(
-            (c): c is string => typeof c === 'string'
-          );
+          agent.capabilities = patch.capabilities.filter((c): c is string => typeof c === 'string');
         }
-        if (patch.metadata && typeof patch.metadata === 'object' && !Array.isArray(patch.metadata)) {
+        if (
+          patch.metadata &&
+          typeof patch.metadata === 'object' &&
+          !Array.isArray(patch.metadata)
+        ) {
           agent.metadata = {
             ...(agent.metadata || {}),
             ...(patch.metadata as Record<string, unknown>),
@@ -2054,21 +2096,33 @@ export class TNFRelayServer extends EventEmitter {
     }
 
     // Convert TNF Envelope back to Protocol Message format for WebSocket clients
+    // while ensuring payload preserves core display/routing fields (`id`, `from`,
+    // `channel`, `timestamp`) so downstream renderers never show `unknown-id`
+    // or `Invalid Date`.
+    const numericTimestamp = new Date(envelope.timestamp).getTime() || Date.now();
+    const normalizedPayload: Record<string, unknown> = {
+      ...(typeof payload === 'object' && payload !== null ? payload : {}),
+    };
+    if (!normalizedPayload.id) normalizedPayload.id = envelope.id;
+    if (!normalizedPayload.from && envelope.from?.agentId) {
+      normalizedPayload.from = envelope.from.agentId;
+    }
+    if (!normalizedPayload.channel && channelId) normalizedPayload.channel = channelId;
+    if (!normalizedPayload.timestamp) normalizedPayload.timestamp = numericTimestamp;
+    if (envelopeMetadata) {
+      normalizedPayload.metadata = {
+        ...payloadMetadata,
+        ...envelopeMetadata,
+      };
+    }
+
     const protocolMsg: ProtocolMessage = {
       id: envelope.id,
       type: envelope.type === 'event' ? 'CHANNEL_MESSAGE' : 'MESSAGE_RECEIVE', // Map to existing types
       source: envelope.from.agentId,
       channel: channelId,
-      payload: envelopeMetadata
-        ? {
-            ...payload,
-            metadata: {
-              ...payloadMetadata,
-              ...envelopeMetadata,
-            },
-          }
-        : envelope.payload,
-      timestamp: new Date(envelope.timestamp).getTime(),
+      payload: normalizedPayload,
+      timestamp: numericTimestamp,
       metadata: envelopeMetadata,
     };
 
@@ -2164,12 +2218,7 @@ export class TNFRelayServer extends EventEmitter {
       process.env.LEDGER_INTERNAL_INGEST_URL ||
       process.env.LEDGER_INGEST_URL ||
       'http://localhost:3001/api/unified-ledger/internal/ingest/orchestration';
-    const internalSecret =
-      process.env.TNF_INTERNAL_INGEST_SECRET || process.env.UNIFIED_LEDGER_INTERNAL_SECRET;
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (internalSecret) {
-      headers['x-tnf-internal-secret'] = internalSecret;
-    }
+    const headers = buildInternalLedgerHeaders({ 'Content-Type': 'application/json' }, ingestUrl);
 
     try {
       await (globalThis as any).fetch(ingestUrl, {
@@ -2241,6 +2290,11 @@ export class TNFRelayServer extends EventEmitter {
         payload: { channels: this.visibleChannelsFor(id) },
       });
     });
+  }
+
+  public isRateLimitExemptMessage(message: Partial<ProtocolMessage> | null | undefined): boolean {
+    const type = message?.type;
+    return type === 'HEARTBEAT' || type === 'PING' || type === 'PONG';
   }
 
   private denyPrivateChannelAccess(
@@ -2598,12 +2652,7 @@ export class TNFRelayServer extends EventEmitter {
       process.env.LEDGER_INTERNAL_TIMELINE_URL ||
       process.env.LEDGER_TIMELINE_URL ||
       'http://localhost:3001/api/timeline/internal/events';
-    const internalSecret =
-      process.env.TNF_INTERNAL_INGEST_SECRET || process.env.UNIFIED_LEDGER_INTERNAL_SECRET;
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (internalSecret) {
-      headers['x-tnf-internal-secret'] = internalSecret;
-    }
+    const headers = buildInternalLedgerHeaders({ 'Content-Type': 'application/json' }, timelineUrl);
 
     try {
       await (globalThis as any).fetch(timelineUrl, {
@@ -3019,7 +3068,63 @@ export class TNFRelayServer extends EventEmitter {
   }
 
   public stop(): Promise<void> {
+    this.isShuttingDown = true;
     return new Promise((resolve) => {
+      let finalized = false;
+      const finalize = async (): Promise<void> => {
+        if (finalized) return;
+        finalized = true;
+        clearTimeout(forceTimer);
+        if (this.activityRedis) {
+          try {
+            const client = this.activityRedis as any;
+            const redisStatus =
+              typeof client?.status === 'string' ? String(client.status).toLowerCase() : null;
+            const redisIsOpen = typeof client?.isOpen === 'boolean' ? client.isOpen : undefined;
+            const looksClosed =
+              redisStatus === 'end' ||
+              redisStatus === 'close' ||
+              redisStatus === 'closed' ||
+              redisIsOpen === false;
+
+            if (!looksClosed && typeof client?.quit === 'function') {
+              await client.quit();
+            }
+          } catch (err) {
+            console.warn(
+              '[Relay] Failed to close activity Redis cleanly:',
+              err instanceof Error ? err.message : String(err)
+            );
+          } finally {
+            this.activityRedis = null;
+          }
+        }
+        // Upstash REST client doesn't need explicit closing as it is HTTP-based
+        this.activityUpstash = null;
+        fmt.serverStopped();
+        this.emit('stopped');
+        resolve();
+      };
+
+      const closeOrTerminateSockets = (force: boolean): void => {
+        const allSockets = new Set<WebSocket>([...this.sockets.values(), ...this.wss.clients]);
+        for (const ws of allSockets) {
+          try {
+            if (force) ws.terminate();
+            else ws.close();
+          } catch {
+            // ignore socket state errors during shutdown
+          }
+        }
+      };
+
+      const forceTimer = setTimeout(() => {
+        closeOrTerminateSockets(true);
+        (this.server as any).closeAllConnections?.();
+        void finalize();
+      }, 2500);
+      forceTimer.unref?.();
+
       if (this.heartbeatInterval) {
         clearInterval(this.heartbeatInterval);
       }
@@ -3027,44 +3132,18 @@ export class TNFRelayServer extends EventEmitter {
       // Stop stall detector
       this.stallDetector.stop();
 
-      // Close all connections
-      this.sockets.forEach((ws) => ws.close());
+      // Close all WebSocket connections with a short terminate fallback so a slow client cannot stall shutdown.
+      const terminateTimer = setTimeout(() => closeOrTerminateSockets(true), 500);
+      terminateTimer.unref?.();
+      closeOrTerminateSockets(false);
 
       this.wss.close(() => {
+        clearTimeout(terminateTimer);
         this.server.close(() => {
-          const finalize = async (): Promise<void> => {
-            if (this.activityRedis) {
-              try {
-                const client = this.activityRedis as any;
-                const redisStatus =
-                  typeof client?.status === 'string' ? String(client.status).toLowerCase() : null;
-                const redisIsOpen = typeof client?.isOpen === 'boolean' ? client.isOpen : undefined;
-                const looksClosed =
-                  redisStatus === 'end' ||
-                  redisStatus === 'close' ||
-                  redisStatus === 'closed' ||
-                  redisIsOpen === false;
-
-                if (!looksClosed && typeof client?.quit === 'function') {
-                  await client.quit();
-                }
-              } catch (err) {
-                console.warn(
-                  '[Relay] Failed to close activity Redis cleanly:',
-                  err instanceof Error ? err.message : String(err)
-                );
-              } finally {
-                this.activityRedis = null;
-              }
-            }
-            // Upstash REST client doesn't need explicit closing as it is HTTP-based
-            this.activityUpstash = null;
-            fmt.serverStopped();
-            this.emit('stopped');
-            resolve();
-          };
           void finalize();
         });
+        (this.server as any).closeIdleConnections?.();
+        (this.server as any).closeAllConnections?.();
       });
     });
   }

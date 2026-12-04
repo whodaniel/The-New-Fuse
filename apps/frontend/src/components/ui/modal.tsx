@@ -64,8 +64,10 @@ export const ModalContent = forwardRef<
   return (
     <div
       ref={ref}
+      role="dialog"
+      aria-modal="true"
       className={cn(
-        'relative w-full transform overflow-hidden rounded-md bg-transparent dark:bg-transparent text-left shadow-none transition-all',
+        'relative w-full transform overflow-hidden rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/15 text-left shadow-2xl transition-all',
         sizeClasses[size],
         className
       )}

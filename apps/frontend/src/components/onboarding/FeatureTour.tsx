@@ -17,8 +17,8 @@ export const FeatureTour: React.FC = () => {
   const tourSteps: TourStep[] = [
     {
       target: '#ai-assistant',
-      title: 'AI Assistant',
-      description: 'Get intelligent code suggestions and autocompletion',
+      title: 'AI Assist',
+      description: 'Ask about the current page — open anytime from Ask AI or the sparkles button.',
       position: 'right',
     },
     {

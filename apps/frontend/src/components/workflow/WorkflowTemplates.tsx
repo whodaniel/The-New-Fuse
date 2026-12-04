@@ -1,7 +1,7 @@
 // @ts-nocheck
-import { Button, ScrollArea, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
 import { WorkflowApiService, WorkflowTemplate } from '@/api/workflow';
 import {
+  Button,
   Card,
   CardContent,
   CardDescription,
@@ -15,8 +15,13 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  ScrollArea,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
 } from '@/components/ui';
-import { ArrowRight, FileTemplate, Loader2, Plus } from 'lucide-react';
+import { ArrowRight, LayoutTemplate, Loader2, Plus } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
 // Template categories
@@ -84,7 +89,7 @@ export const WorkflowTemplates: React.FC<WorkflowTemplatesProps> = ({ onApplyTem
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="h-8">
-          <FileTemplate className="h-4 w-4 mr-2" />
+          <LayoutTemplate className="h-4 w-4 mr-2" />
           Templates
         </Button>
       </DialogTrigger>

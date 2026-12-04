@@ -103,7 +103,7 @@ export const ExecutionConsole: React.FC = () => {
       </div>
 
       <GlassCard className="overflow-hidden">
-        <div className="p-4 border-b border-white/10 flex items-center justify-between bg-transparent/5">
+        <div className="p-4 border-b border-white/10 flex items-center justify-between bg-white/5">
           <div className="flex items-center gap-2">
             <PlayCircle className="w-5 h-5 text-blue-400" />
             <h2 className="text-lg font-bold text-white">Live Runtimes</h2>
@@ -120,7 +120,7 @@ export const ExecutionConsole: React.FC = () => {
 
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-transparent/5 text-left text-[10px] font-bold text-muted-foreground uppercase tracking-widest border-b border-white/10">
+            <thead className="bg-white/5 text-left text-[10px] font-bold text-muted-foreground uppercase tracking-widest border-b border-white/10">
               <tr>
                 <th className="px-3 py-2">Runtime Identity</th>
                 <th className="px-3 py-2">Status</th>
@@ -144,7 +144,7 @@ export const ExecutionConsole: React.FC = () => {
                 </tr>
               ) : (
                 executions.map((exec) => (
-                  <tr key={exec.id} className="hover:bg-transparent/5 transition-colors group">
+                  <tr key={exec.id} className="hover:bg-white/5 transition-colors group">
                     <td className="px-3 py-2">
                       <div className="flex flex-col">
                         <span className="text-sm font-bold text-white">{exec.workflowName}</span>
@@ -193,7 +193,7 @@ export const ExecutionConsole: React.FC = () => {
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button className="p-2 rounded-md bg-transparent/5 hover:bg-transparent/10 text-white transition-all">
+                        <button className="p-2 rounded-md bg-white/5 hover:bg-white/10 text-white transition-all">
                           <History className="w-4 h-4" />
                         </button>
                         {exec.status === 'running' && (

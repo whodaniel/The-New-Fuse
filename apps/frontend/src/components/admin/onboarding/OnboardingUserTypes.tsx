@@ -292,7 +292,7 @@ export const OnboardingUserTypes: React.FC<OnboardingUserTypesProps> = ({
 
       {!isLoading && !error && (
         <div className="space-y-6">
-          <div className="bg-transparent rounded-md shadow-none-none border">
+          <div className="bg-transparent rounded-md shadow-sm border">
             <div className="px-3 py-2 border-b border-gray-200">
               <div className="flex justify-between items-center">
                 <h3 className="text-lg font-medium text-gray-900">User Types</h3>
@@ -394,7 +394,7 @@ export const OnboardingUserTypes: React.FC<OnboardingUserTypesProps> = ({
             </div>
           </div>
 
-          <div className="bg-transparent rounded-md shadow-none-none border">
+          <div className="bg-transparent rounded-md shadow-sm border">
             <div className="px-3 py-2 border-b border-gray-200">
               <h3 className="text-lg font-medium text-gray-900">User Type Detection</h3>
             </div>
@@ -480,7 +480,7 @@ export const OnboardingUserTypes: React.FC<OnboardingUserTypesProps> = ({
               &#8203;
             </span>
 
-            <div className="inline-block align-bottom bg-transparent rounded-md text-left overflow-hidden shadow-none-none-none transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <div className="inline-block align-bottom bg-transparent rounded-md text-left overflow-hidden shadow-sm-none transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
               <div className="bg-transparent px-4 pt-5 pb-4 sm:p-4 sm:pb-4">
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-lg leading-6 font-medium text-gray-900">
@@ -519,7 +519,7 @@ export const OnboardingUserTypes: React.FC<OnboardingUserTypesProps> = ({
                         onChange={handleInputChange}
                         placeholder="e.g., human, ai_agent"
                         readOnly={!isNewUserType}
-                        className={`mt-1 block w-full border-gray-300 rounded-md shadow-none-none-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm ${
+                        className={`mt-1 block w-full border-gray-300 rounded-md shadow-sm-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm ${
                           !isNewUserType ? 'bg-transparent' : ''
                         }`}
                       />
@@ -542,7 +542,7 @@ export const OnboardingUserTypes: React.FC<OnboardingUserTypesProps> = ({
                         value={editingUserType.name}
                         onChange={handleInputChange}
                         placeholder="e.g., Human User, AI Agent"
-                        className="mt-1 block w-full border-gray-300 rounded-md shadow-none-none-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                        className="mt-1 block w-full border-gray-300 rounded-md shadow-sm-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                       />
                     </div>
 
@@ -560,7 +560,7 @@ export const OnboardingUserTypes: React.FC<OnboardingUserTypesProps> = ({
                         onChange={handleInputChange}
                         placeholder="Describe this user type"
                         rows={2}
-                        className="mt-1 block w-full border-gray-300 rounded-md shadow-none-none-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                        className="mt-1 block w-full border-gray-300 rounded-md shadow-sm-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                       />
                     </div>
 
@@ -599,7 +599,7 @@ export const OnboardingUserTypes: React.FC<OnboardingUserTypesProps> = ({
                         value={editingUserType.detectionMethod}
                         onChange={handleDetectionMethodChange}
                         title="Detection method"
-                        className="mt-1 block w-full border-gray-300 rounded-md shadow-none-none-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                        className="mt-1 block w-full border-gray-300 rounded-md shadow-sm-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                       >
                         <option value="header">HTTP Header</option>
                         <option value="auth">Authentication Type</option>
@@ -625,7 +625,7 @@ export const OnboardingUserTypes: React.FC<OnboardingUserTypesProps> = ({
                             value={editingUserType.detectionConfig.headerName || ''}
                             onChange={handleInputChange}
                             placeholder="e.g., X-Agent-Type"
-                            className="mt-1 block w-full border-gray-300 rounded-md shadow-none-none-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                            className="mt-1 block w-full border-gray-300 rounded-md shadow-sm-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                           />
                         </div>
 
@@ -643,7 +643,7 @@ export const OnboardingUserTypes: React.FC<OnboardingUserTypesProps> = ({
                             value={editingUserType.detectionConfig.headerValue || ''}
                             onChange={handleInputChange}
                             placeholder="e.g., ai_agent"
-                            className="mt-1 block w-full border-gray-300 rounded-md shadow-none-none-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                            className="mt-1 block w-full border-gray-300 rounded-md shadow-sm-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                           />
                         </div>
                       </div>
@@ -664,7 +664,7 @@ export const OnboardingUserTypes: React.FC<OnboardingUserTypesProps> = ({
                           value={editingUserType.detectionConfig.authType || ''}
                           onChange={handleInputChange}
                           placeholder="e.g., api_key, oauth, password"
-                          className="mt-1 block w-full border-gray-300 rounded-md shadow-none-none-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                          className="mt-1 block w-full border-gray-300 rounded-md shadow-sm-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                         />
                       </div>
                     )}
@@ -684,7 +684,7 @@ export const OnboardingUserTypes: React.FC<OnboardingUserTypesProps> = ({
                           value={editingUserType.detectionConfig.behaviorPattern || ''}
                           onChange={handleInputChange}
                           placeholder="e.g., human-like interaction patterns"
-                          className="mt-1 block w-full border-gray-300 rounded-md shadow-none-none-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                          className="mt-1 block w-full border-gray-300 rounded-md shadow-sm-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                         />
                         <p className="mt-1 text-sm text-muted-foreground">
                           This is a simplified representation. In a real implementation, behavior
@@ -707,7 +707,7 @@ export const OnboardingUserTypes: React.FC<OnboardingUserTypesProps> = ({
                         value={editingUserType.onboardingFlow}
                         onChange={handleInputChange}
                         placeholder="e.g., human-onboarding, ai-agent-onboarding"
-                        className="mt-1 block w-full border-gray-300 rounded-md shadow-none-none-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                        className="mt-1 block w-full border-gray-300 rounded-md shadow-sm-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                       />
                       <p className="mt-1 text-sm text-muted-foreground">
                         The ID of the onboarding flow to use for this user type
@@ -728,7 +728,7 @@ export const OnboardingUserTypes: React.FC<OnboardingUserTypesProps> = ({
                         value={editingUserType.priority}
                         onChange={handleInputChange}
                         placeholder="e.g., 10"
-                        className="mt-1 block w-full border-gray-300 rounded-md shadow-none-none-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                        className="mt-1 block w-full border-gray-300 rounded-md shadow-sm-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                       />
                       <p className="mt-1 text-sm text-muted-foreground">
                         Higher priority user types are evaluated first during detection
@@ -742,14 +742,14 @@ export const OnboardingUserTypes: React.FC<OnboardingUserTypesProps> = ({
                 <button
                   type="button"
                   onClick={handleSaveUserType}
-                  className="w-full inline-flex justify-center rounded-md border border-transparent shadow-none-none-none px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
+                  className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm-none px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
                 >
                   Save
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-none-none-none px-4 py-2 bg-transparent text-base font-medium text-foreground hover:bg-muted/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                  className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm-none px-4 py-2 bg-transparent text-base font-medium text-foreground hover:bg-muted/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
                 >
                   Cancel
                 </button>

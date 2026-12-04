@@ -51,12 +51,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "worker-llm-validation",
@@ -65,9 +61,7 @@
       "department": "ops",
       "category": "Governance",
       "capabilities": [],
-      "tags": [
-        ""
-      ]
+      "tags": [""]
     },
     {
       "id": "websocket-comms-qa-agent",
@@ -75,12 +69,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "voice-bridge-qa-agent",
@@ -88,12 +78,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "visual-asset-creator-agent",
@@ -147,9 +133,7 @@
       "department": "ops",
       "category": "Engineering",
       "capabilities": [],
-      "tags": [
-        ""
-      ]
+      "tags": [""]
     },
     {
       "id": "tnf-cli",
@@ -170,12 +154,7 @@
         "async_operations",
         "repository_refactoring"
       ],
-      "tags": [
-        "cli",
-        "subdirector",
-        "multi-agent",
-        "orchestration"
-      ]
+      "tags": ["cli", "subdirector", "multi-agent", "orchestration"]
     },
     {
       "id": "timeline-synthesis-investigator",
@@ -202,9 +181,7 @@
       "department": "tech",
       "category": "Engineering",
       "capabilities": [],
-      "tags": [
-        ""
-      ]
+      "tags": [""]
     },
     {
       "id": "tester-llm-endpoints",
@@ -213,9 +190,7 @@
       "department": "marketing",
       "category": "Scouting",
       "capabilities": [],
-      "tags": [
-        ""
-      ]
+      "tags": [""]
     },
     {
       "id": "test-engineer",
@@ -232,9 +207,7 @@
       "description": "",
       "department": "marketing",
       "category": "Journaling",
-      "capabilities": [
-        ""
-      ],
+      "capabilities": [""],
       "tags": []
     },
     {
@@ -243,12 +216,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "technical-setup-agent",
@@ -292,12 +261,8 @@
       "description": "",
       "department": "ops",
       "category": "Governance",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "super-director",
@@ -305,12 +270,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "sub-director",
@@ -318,12 +279,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "storyboard-artist-agent",
@@ -340,12 +297,8 @@
       "description": "",
       "department": "ops",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "staffing-director-agent",
@@ -353,12 +306,8 @@
       "description": "",
       "department": "hr",
       "category": "Governance",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "staff-review-agent",
@@ -366,12 +315,8 @@
       "description": "",
       "department": "product",
       "category": "Library",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "sponsorship-outreach-agent",
@@ -397,12 +342,8 @@
       "description": "",
       "department": "product",
       "category": "Library",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "seo-specialist",
@@ -438,9 +379,7 @@
       "department": "tech",
       "category": "Engineering",
       "capabilities": [],
-      "tags": [
-        ""
-      ]
+      "tags": [""]
     },
     {
       "id": "scriptwriter-agent",
@@ -467,9 +406,7 @@
       "department": "marketing",
       "category": "Scouting",
       "capabilities": [],
-      "tags": [
-        ""
-      ]
+      "tags": [""]
     },
     {
       "id": "sales-funnel-architect-agent",
@@ -487,9 +424,7 @@
       "department": "marketing",
       "category": "Scouting",
       "capabilities": [],
-      "tags": [
-        ""
-      ]
+      "tags": [""]
     },
     {
       "id": "reputation-management-agent",
@@ -515,12 +450,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "qodercli",
@@ -528,9 +459,7 @@
       "description": "'MUST BE USED for terminal-native AI coding tasks with Qoder's",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
+      "capabilities": [""],
       "tags": []
     },
     {
@@ -539,12 +468,8 @@
       "description": "",
       "department": "ops",
       "category": "Unified Orchestration",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "project-planner",
@@ -714,12 +639,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "personalized-content-recommendation-agent",
@@ -800,9 +721,7 @@
       "department": "tech",
       "category": "Engineering",
       "capabilities": [],
-      "tags": [
-        ""
-      ]
+      "tags": [""]
     },
     {
       "id": "penetration-tester",
@@ -855,12 +774,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "openclaw-fleet",
@@ -895,12 +810,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "news-scout",
@@ -936,9 +847,7 @@
       "department": "tech",
       "category": "Engineering",
       "capabilities": [],
-      "tags": [
-        ""
-      ]
+      "tags": [""]
     },
     {
       "id": "meta-agent-architect",
@@ -964,12 +873,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "master-of-taxonomies",
@@ -1041,9 +946,7 @@
       "department": "tech",
       "category": "Engineering",
       "capabilities": [],
-      "tags": [
-        ""
-      ]
+      "tags": [""]
     },
     {
       "id": "keyword-research-agent",
@@ -1060,9 +963,7 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
+      "capabilities": [""],
       "tags": []
     },
     {
@@ -1080,12 +981,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "inter-agentic-workflow-definer",
@@ -1093,9 +990,7 @@
       "description": "",
       "department": "ops",
       "category": "Unified Orchestration",
-      "capabilities": [
-        ""
-      ],
+      "capabilities": [""],
       "tags": []
     },
     {
@@ -1158,9 +1053,7 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
+      "capabilities": [""],
       "tags": []
     },
     {
@@ -1178,9 +1071,7 @@
       "description": "",
       "department": "marketing",
       "category": "Scouting",
-      "capabilities": [
-        ""
-      ],
+      "capabilities": [""],
       "tags": []
     },
     {
@@ -1189,12 +1080,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "game-developer",
@@ -1220,12 +1107,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "frontend-specialist",
@@ -1242,9 +1125,7 @@
       "description": "",
       "department": "design",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
+      "capabilities": [""],
       "tags": []
     },
     {
@@ -1343,12 +1224,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "documentation-writer",
@@ -1366,9 +1243,7 @@
       "department": "marketing",
       "category": "Scouting",
       "capabilities": [],
-      "tags": [
-        ""
-      ]
+      "tags": [""]
     },
     {
       "id": "digital-product-factory-agent",
@@ -1413,9 +1288,7 @@
       "department": "tech",
       "category": "Engineering",
       "capabilities": [],
-      "tags": [
-        ""
-      ]
+      "tags": [""]
     },
     {
       "id": "debugger",
@@ -1451,9 +1324,7 @@
       "department": "tech",
       "category": "Engineering",
       "capabilities": [],
-      "tags": [
-        ""
-      ]
+      "tags": [""]
     },
     {
       "id": "customer-support-agent",
@@ -1508,6 +1379,15 @@
       "category": "Scouting",
       "capabilities": [],
       "tags": []
+    },
+    {
+      "id": "critic-agent",
+      "name": "critic-agent",
+      "description": ">-",
+      "department": "ops",
+      "category": "Quality Assurance",
+      "capabilities": [],
+      "tags": [""]
     },
     {
       "id": "contract-manager-agent",
@@ -1614,12 +1494,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "cognitive-bias-optimizer-agent",
@@ -1636,12 +1512,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "codequality-agent",
@@ -1650,9 +1522,7 @@
       "department": "tech",
       "category": "Engineering",
       "capabilities": [],
-      "tags": [
-        ""
-      ]
+      "tags": [""]
     },
     {
       "id": "codebase-pathway-tracer",
@@ -1660,9 +1530,7 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
+      "capabilities": [""],
       "tags": []
     },
     {
@@ -1680,9 +1548,7 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
+      "capabilities": [""],
       "tags": []
     },
     {
@@ -1763,12 +1629,8 @@
       "description": "",
       "department": "marketing",
       "category": "Scouting",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "auth-blocker-sentinel",
@@ -1848,12 +1710,8 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "agent-tagger",
@@ -1879,9 +1737,7 @@
       "description": "",
       "department": "tech",
       "category": "Engineering",
-      "capabilities": [
-        ""
-      ],
+      "capabilities": [""],
       "tags": []
     },
     {
@@ -1890,12 +1746,8 @@
       "description": "",
       "department": "product",
       "category": "Library",
-      "capabilities": [
-        ""
-      ],
-      "tags": [
-        ""
-      ]
+      "capabilities": [""],
+      "tags": [""]
     },
     {
       "id": "agent-registry-manager",
@@ -1934,5 +1786,5 @@
       "tags": []
     }
   ],
-  "generatedAt": "2026-09-03T05:44:03.351Z"
+  "generatedAt": "2026-11-20T17:35:23.492Z"
 }

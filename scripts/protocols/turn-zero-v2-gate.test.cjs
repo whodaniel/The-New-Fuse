@@ -32,16 +32,22 @@ test('blocks restricted personal content from public OSS destination', () => {
   assert.match(result.errors.join('\n'), /cannot target oss_runtime/);
 });
 
-test('accepts a complete public corporate OSS classification', () => {
+test('accepts a complete public core OSS classification and rejects deprecated corporate domain', () => {
   const result = validateClassification({
-    workDomain: 'corporate', artifactDestination: 'oss_runtime', dataResidency: 'product_state', sensitivity: 'public',
+    workDomain: 'core', artifactDestination: 'oss_runtime', dataResidency: 'product_state', sensitivity: 'public',
   });
   assert.deepStrictEqual(result, { ok: true, unresolved: false, errors: [] });
+
+  const deprecated = validateClassification({
+    workDomain: 'corporate', artifactDestination: 'oss_runtime', dataResidency: 'product_state', sensitivity: 'public',
+  });
+  assert.strictEqual(deprecated.ok, false);
+  assert.match(deprecated.errors.join('\n'), /invalid work domain: corporate/);
 });
 
 test('unknown values are non-write-ready rather than guessed', () => {
   const result = validateClassification({
-    workDomain: 'corporate', artifactDestination: 'unknown', dataResidency: 'unknown', sensitivity: 'unknown',
+    workDomain: 'core', artifactDestination: 'unknown', dataResidency: 'unknown', sensitivity: 'unknown',
   });
   assert.strictEqual(result.ok, false);
   assert.strictEqual(result.unresolved, true);

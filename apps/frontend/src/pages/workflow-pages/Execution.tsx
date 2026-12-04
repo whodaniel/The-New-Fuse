@@ -254,7 +254,7 @@ const WorkflowExecution: React.FC = () => {
                 className="flex items-center justify-between p-3 border border-white/10 rounded-md bg-black/20"
               >
                 <div className="flex items-center">
-                  <div className="w-8 h-8 rounded-full bg-transparent/5 flex items-center justify-center mr-3 font-mono text-xs text-white">
+                  <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-3 font-mono text-xs text-white">
                     {index + 1}
                   </div>
                   <div>
@@ -273,7 +273,7 @@ const WorkflowExecution: React.FC = () => {
                           ? 'bg-red-500/20 text-red-400'
                           : status === 'running'
                             ? 'bg-blue-500/20 text-blue-400'
-                            : 'bg-transparent/5 text-gray-400'
+                            : 'bg-white/5 text-gray-400'
                     }`}
                   >
                     {status}

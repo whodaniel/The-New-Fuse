@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "leases": [
+    {
+      "agent": "danielgoldberg",
+      "task": "session-handoff continuation window",
+      "paths": [
+        ".gcloudignore",
+        "Dockerfile.api",
+        "apps/api/src/services/auth.service.ts",
+        "docs/operations/tnf-substrate-seal.json",
+        "docs/protocols/AGENT_STATUS_LEDGER.md",
+        "docs/protocols/LIVING_STATE.md",
+        "docs/protocols/handoff-registry.json",
+        "docs/protocols/reports/SESSION_HANDOFF_LATEST.json",
+        "docs/protocols/reports/SESSION_HANDOFF_LATEST.md",
+        "docs/protocols/workspace-leases.json",
+        "apps/api/src/app.module.ts",
+        "apps/api/src/modules/personal-intelligence/personal-intelligence.controller.ts",
+        "apps/api/src/modules/personal-intelligence/personal-intelligence.module.ts",
+        "apps/api/src/modules/personal-intelligence/personal-intelligence.service.spec.ts",
+        "apps/api/src/modules/personal-intelligence/personal-intelligence.service.ts",
+        "apps/api/src/modules/personal-intelligence/personal-intelligence.store.ts",
+        "apps/api/src/modules/personal-intelligence/personal-intelligence.types.ts",
+        "apps/frontend/src/ComprehensiveRouter.tsx",
+        "apps/frontend/src/components/personal-intelligence/GoogleAiSourceModule.tsx",
+        "apps/frontend/src/components/personal-intelligence/SourceIngestPanel.tsx",
+        "apps/frontend/src/components/personal-intelligence/types.ts",
+        "apps/frontend/src/pages/PlatformHub.tsx",
+        "docs/protocols/reports/session_handoff_tnf-orchestrator-20261113T193829-d423dc1c.json",
+        "docs/protocols/reports/session_handoff_tnf-orchestrator-20261113T193829-d423dc1c.md",
+        "packages/tnf-cli/src/cli.ts",
+        "packages/tnf-cli/src/commands/personal-intel.ts",
+        "cloudflare-sharedstate/",
+        "docs/protocols/reports/session_handoff_tnf-orchestrator-20261114T011005-3df94443.json",
+        "docs/protocols/reports/session_handoff_tnf-orchestrator-20261114T011005-3df94443.md",
+        "docs/protocols/reports/session_handoff_tnf-orchestrator-20261114T011639-b20c08bf.json",
+        "docs/protocols/reports/session_handoff_tnf-orchestrator-20261114T011639-b20c08bf.md",
+        "docs/protocols/reports/session_handoff_tnf-orchestrator-20261114T011912-3ee0067a.json",
+        "docs/protocols/reports/session_handoff_tnf-orchestrator-20261114T011912-3ee0067a.md",
+        "docs/protocols/reports/session_handoff_tnf-orchestrator-20261114T012039-9247cecf.json",
+        "docs/protocols/reports/session_handoff_tnf-orchestrator-20261114T012039-9247cecf.md",
+        "docs/protocols/reports/session_handoff_tnf-orchestrator-20261114T012208-3368a2ff.json",
+        "docs/protocols/reports/session_handoff_tnf-orchestrator-20261114T012208-3368a2ff.md",
+        "docs/protocols/reports/session_handoff_tnf-orchestrator-20261114T014422-92696725.json",
+        "docs/protocols/reports/session_handoff_tnf-orchestrator-20261114T014422-92696725.md",
+        "docs/protocols/reports/session_handoff_tnf-orchestrator-20261114T015307-53184fe2.json"
+      ],
+      "acquiredAt": "2026-11-14T02:05:06.541Z",
+      "ttlMinutes": 120
+    }
+  ]
+}

@@ -36,7 +36,7 @@ interface BrokerStats {
 // ⚡ Bolt: Wrapped MessageListItem in React.memo to prevent O(n) re-renders
 // of the entire message bus list when new messages arrive or stats update.
 const MessageListItem = React.memo<{ msg: A2AMessage }>(({ msg }) => (
-  <div className="p-4 hover:bg-transparent/5 transition-colors flex items-center gap-4 group">
+  <div className="p-4 hover:bg-white/5 transition-colors flex items-center gap-4 group">
     <div className="flex flex-col items-center justify-center w-8 shrink-0">
       <div className="text-[10px] text-muted-foreground font-mono">
         {new Date(msg.timestamp).toLocaleTimeString([], {
@@ -49,7 +49,7 @@ const MessageListItem = React.memo<{ msg: A2AMessage }>(({ msg }) => (
 
     <div className="flex-1 min-w-0">
       <div className="flex items-center gap-2 mb-1">
-        <span className="bg-transparent/5 border border-white/10 text-[10px] font-mono text-cyan-300 px-1.5 py-0.5 rounded">
+        <span className="bg-white/5 border border-white/10 text-[10px] font-mono text-cyan-300 px-1.5 py-0.5 rounded">
           {msg.type}
         </span>
         <span className="text-xs text-gray-400 truncate max-w-[100px] font-mono">
@@ -246,7 +246,7 @@ export const A2AControl: React.FC = () => {
                 messages.map((msg) => (
                   <div
                     key={msg.id}
-                    className="p-4 hover:bg-transparent/5 transition-colors flex items-center gap-4 group"
+                    className="p-4 hover:bg-white/5 transition-colors flex items-center gap-4 group"
                   >
                     <div className="flex flex-col items-center justify-center w-8 shrink-0">
                       <div className="text-[10px] text-muted-foreground font-mono">
@@ -260,7 +260,7 @@ export const A2AControl: React.FC = () => {
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="bg-transparent/5 border border-white/10 text-[10px] font-mono text-cyan-300 px-1.5 py-0.5 rounded">
+                        <span className="bg-white/5 border border-white/10 text-[10px] font-mono text-cyan-300 px-1.5 py-0.5 rounded">
                           {msg.type}
                         </span>
                         <span className="text-xs text-gray-400 truncate max-w-[100px] font-mono">
@@ -349,7 +349,7 @@ const StatCard: React.FC<{ label: string; value: string; icon: React.ReactNode }
   icon,
 }) => (
   <GlassCard className="p-4 flex items-center gap-4">
-    <div className="w-12 h-12 rounded-md bg-transparent/5 border border-white/10 flex items-center justify-center">
+    <div className="w-12 h-12 rounded-md bg-white/5 border border-white/10 flex items-center justify-center">
       {icon}
     </div>
     <div>
@@ -366,7 +366,7 @@ const ProtocolBadge: React.FC<{ label: string; active?: boolean }> = ({ label, a
     className={`px-2 py-1 rounded text-[10px] font-bold border ${
       active
         ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-400'
-        : 'bg-transparent/5 border-white/10 text-muted-foreground'
+        : 'bg-white/5 border-white/10 text-muted-foreground'
     }`}
   >
     {label}
@@ -377,7 +377,7 @@ const ControlToggle: React.FC<{ label: string; active?: boolean }> = ({ label, a
   <div className="flex items-center justify-between">
     <span className="text-xs text-gray-300">{label}</span>
     <div
-      className={`w-8 h-4 rounded-full relative transition-colors ${active ? 'bg-emerald-500/40' : 'bg-transparent/10'}`}
+      className={`w-8 h-4 rounded-full relative transition-colors ${active ? 'bg-emerald-500/40' : 'bg-white/10'}`}
     >
       <div
         className={`absolute top-0.5 w-3 h-3 rounded-full transition-all ${active ? 'right-0.5 bg-emerald-400' : 'left-0.5 bg-gray-500'}`}

@@ -273,3 +273,12 @@ test('send() closes the socket when bufferedAmount exceeds the ceiling', () => {
   assert.equal(ws.closeCode, 1013);
   assert.equal(ws.sent.length, 0);
 });
+
+test('liveness frames (HEARTBEAT/PING/PONG) are exempt from rate-limit throttling', () => {
+  const server = bareServer();
+  assert.equal(server.isRateLimitExemptMessage({ type: 'HEARTBEAT' }), true);
+  assert.equal(server.isRateLimitExemptMessage({ type: 'PING' }), true);
+  assert.equal(server.isRateLimitExemptMessage({ type: 'PONG' }), true);
+  assert.equal(server.isRateLimitExemptMessage({ type: 'MESSAGE_SEND' }), false);
+  assert.equal(server.isRateLimitExemptMessage(null), false);
+});

@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, ServiceUnavailableException } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { DatabaseService } from '@the-new-fuse/database';
 import { AuthLevel, RequireAuthLevel } from '../guards/secure-auth.guard';
@@ -89,6 +89,33 @@ export class HealthController {
         error: (error as Error).message,
         timestamp: new Date().toISOString(),
       };
+    }
+  }
+
+  @Get('db')
+  @ApiOperation({
+    summary: 'Database readiness probe',
+    description:
+      'Used by Cloud Run / k8s readiness probes. Returns HTTP 503 when the database is unreachable.',
+  })
+  async checkDb() {
+    try {
+      await this.db.executeRaw('SELECT 1');
+      return {
+        status: 'ok',
+        database: 'connected',
+        timestamp: new Date().toISOString(),
+      };
+    } catch (error) {
+      // Nest will serialize this as 200 unless we throw — probe consumers need
+      // a non-2xx status, so throw ServiceUnavailable after logging.
+      console.error('DB readiness check failed:', error);
+      throw new ServiceUnavailableException({
+        status: 'error',
+        database: 'disconnected',
+        error: (error as Error).message,
+        timestamp: new Date().toISOString(),
+      });
     }
   }
 

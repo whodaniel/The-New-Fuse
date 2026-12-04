@@ -15,10 +15,10 @@ const buttonVariants = cva(
       variant: {
         primary: 'btn-primary',
         secondary: 'btn-secondary',
-        outline: 'btn-outline border-white/10 hover:bg-transparent/5 hover:text-white',
+        outline: 'btn-outline border-white/15 hover:bg-white/10 hover:text-white',
         success: 'btn-success',
         danger: 'btn-danger',
-        ghost: 'bg-transparent hover:bg-transparent/5 text-slate-300 hover:text-white',
+        ghost: 'bg-transparent hover:bg-white/10 text-slate-300 hover:text-white',
         link: 'bg-transparent underline-offset-4 hover:underline text-blue-400',
       },
       size: {
@@ -330,7 +330,7 @@ const GlassCard = forwardRef<HTMLDivElement, GlassCardProps>(
         ref={ref}
         variant="glass"
         className={cn(
-          'backdrop-blur-md bg-transparent/[0.03] dark:bg-slate-900/[0.35] border border-white/[0.12]',
+          'backdrop-blur-md bg-white/[0.03] dark:bg-slate-900/[0.35] border border-white/[0.12]',
           gradient,
           className
         )}
@@ -494,8 +494,10 @@ const Modal = ({ isOpen, onClose, children, title, size = 'md' }: ModalProps) =>
 
       <div className="flex min-h-full items-center justify-center p-4 text-center">
         <div
+          role="dialog"
+          aria-modal="true"
           className={cn(
-            'relative w-full transform overflow-hidden rounded-md bg-transparent dark:bg-transparent text-left shadow-none transition-all',
+            'relative w-full transform overflow-hidden rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/15 text-left shadow-2xl transition-all',
             sizeClasses[size]
           )}
         >

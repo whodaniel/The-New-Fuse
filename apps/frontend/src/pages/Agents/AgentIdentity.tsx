@@ -163,7 +163,7 @@ export const AgentIdentityPage: React.FC = () => {
                   <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-2">
                     Agency Belonging
                   </span>
-                  <div className="p-4 rounded-md bg-transparent/5 border border-white/10">
+                  <div className="p-4 rounded-md bg-white/5 border border-white/10">
                     <div className="text-lg font-bold text-white">{identity.agencyName}</div>
                     <div className="text-xs text-muted-foreground font-mono mt-1">
                       {identity.agencyId}

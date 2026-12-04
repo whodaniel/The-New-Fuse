@@ -2,8 +2,12 @@
  * Operator Synergy Service
  * Single orchestration plane for relay, federation, browser, and API surfaces.
  */
-import { discoverLocalEndpoints } from '../config/endpointDiscovery';
-import { resolveEnvironmentEndpoints, resolveRelayUrlForEnvironment } from '../config/endpoints';
+import { clearDiscoveryCache, discoverLocalEndpoints } from '../config/endpointDiscovery';
+import {
+  LOCAL_ENDPOINTS,
+  resolveEnvironmentEndpoints,
+  resolveRelayUrlForEnvironment,
+} from '../config/endpoints';
 import type { FederationChannel } from '../lib/sharedFederation';
 import { relayHealthUrl } from '../lib/sharedFederation';
 import { useAgentStore } from '../stores/agentStore';
@@ -22,7 +26,7 @@ import wsService from './websocket';
 
 const INITIAL: OperatorSynergySnapshot = {
   environment: 'local',
-  relayUrl: 'ws://127.0.0.1:3000/ws',
+  relayUrl: LOCAL_ENDPOINTS.relay,
   apiUrl: 'http://localhost:3001',
   relayConnected: false,
   relayRegistered: false,
@@ -190,6 +194,7 @@ class OperatorSynergyServiceClass extends EventEmitter<OperatorSynergyEvent> {
 
   /** Re-probe local API/relay after Start API / Start Relay. */
   async rediscoverLocal(): Promise<void> {
+    clearDiscoveryCache();
     const environment = this.snapshot.environment;
     const customApiUrl = environment === 'custom' ? this.snapshot.apiUrl : '';
     await this.bootstrap(environment, customApiUrl);

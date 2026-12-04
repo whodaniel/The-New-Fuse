@@ -1,17 +1,17 @@
 # TNF Master Reconciliation & Audit Report
 
-**Generated:** 2026-11-11T23:42:13.043Z  
+**Generated:** 2026-12-02T06:23:59.958Z  
 **Status:** ⚠️ AUDIT GAPS DETECTED  
-**Total Duration:** 5152ms
+**Total Duration:** 331451ms
 
 ## Step Execution Breakdown
 
-- **environment**: ✓ OK (1751ms)
-- **schemaIntegrity**: ✓ OK (1648ms)
-- **selfEvolution**: ✗ FAILED (0ms)
-- **codebaseLineage**: ✗ FAILED (1ms)
-- **processHealth**: ✗ FAILED (1702ms)
-- **goalReconciliation**: ✓ OK (2ms)
+- **environment**: ✓ OK (1400ms)
+- **schemaIntegrity**: ✓ OK (4111ms)
+- **selfEvolution**: ✓ OK (322396ms)
+- **codebaseLineage**: ✓ OK (1138ms)
+- **processHealth**: ✗ FAILED (2261ms)
+- **goalReconciliation**: ✓ OK (39ms)
 
 ---
 

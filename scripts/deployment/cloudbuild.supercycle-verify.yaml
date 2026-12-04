@@ -1,0 +1,21 @@
+steps:
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "build"
+      - "-f"
+      - "scripts/deployment/Dockerfile.supercycle-verify"
+      - "-t"
+      - "us-central1-docker.pkg.dev/$PROJECT_ID/tnf-services/tnf-supercycle-verify-job:${_IMAGE_TAG}"
+      - "-t"
+      - "us-central1-docker.pkg.dev/$PROJECT_ID/tnf-services/tnf-supercycle-verify-job:latest"
+      - "."
+
+images:
+  - "us-central1-docker.pkg.dev/$PROJECT_ID/tnf-services/tnf-supercycle-verify-job:${_IMAGE_TAG}"
+  - "us-central1-docker.pkg.dev/$PROJECT_ID/tnf-services/tnf-supercycle-verify-job:latest"
+
+substitutions:
+  _IMAGE_TAG: "v1"
+
+options:
+  logging: CLOUD_LOGGING_ONLY

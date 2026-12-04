@@ -11,6 +11,106 @@ import time
 
 U2A_RE = re.compile(r"^\[U2A\b[^\]]*\]\s*(.+)$", re.IGNORECASE)
 
+# Canonical Whisper/browser silence-hallucination & filler drop list shared
+# across voice_server.py and stream_watch.py (single source of truth).
+NOISE_TRANSCRIPTS = {
+    "transcription",
+    "thank you",
+    "thanks",
+    "thanks for watching",
+    "thank you for watching",
+    "thank you for watching okay",
+    "thanks for listening",
+    "you",
+    "mm",
+    "mmm",
+    "hmm",
+    "uh",
+    "um",
+    "ah",
+    "oh",
+    "bye",
+    "okay",
+    "ok",
+    "subtitle",
+    "subtitles",
+    "subtitles by",
+    "music",
+    "applause",
+    "silence",
+    "blank audio",
+    "clears throat",
+    "cough",
+    "coughing",
+    "sigh",
+    "sighs",
+    "laughter",
+    "laughs",
+    "the end",
+    # Observed Whisper silence-loop hallucinations on macOS mic idle buffers.
+    "and the other one",
+    "and the new one",
+    "and the",
+    "and data",
+    "and then we ll see our next video",
+    "and then we can change the world thank you for watching okay",
+}
+
+# Pure stage directions / non-speech Whisper annotations like "(clears throat)." or "[Music]".
+STAGE_DIRECTION_RE = re.compile(r"^[\(\[\*][^\)\]\*]{1,60}[\)\]\*][\.\!\?]*$")
+
+_RECENT_SHORT_PHRASES: list[tuple[float, str]] = []
+_REPEAT_HALLUCINATION_WINDOW_SEC = float(
+    os.environ.get("VOICE_REPEAT_HALLUCINATION_WINDOW_SEC", "600")
+)
+_REPEAT_HALLUCINATION_MAX_TOKENS = 6
+_REPEAT_HALLUCINATION_THRESHOLD = int(
+    os.environ.get("VOICE_REPEAT_HALLUCINATION_THRESHOLD", "2")
+)
+
+
+def is_noise_transcript(text: str, *, track_repeats: bool = False) -> bool:
+    """Drop Whisper/browser filler, stage directions, and silence-loop hallucinations."""
+    cleaned = " ".join((text or "").split()).strip()
+    if not cleaned:
+        return True
+    if STAGE_DIRECTION_RE.match(cleaned):
+        return True
+    letters = re.sub(r"[^a-z0-9]+", "", cleaned.lower())
+    if len(letters) < 4:
+        return True
+    norm = re.sub(r"[^a-z0-9\s]+", " ", cleaned.lower())
+    norm = " ".join(norm.split())
+    if norm in NOISE_TRANSCRIPTS:
+        return True
+    tokens = norm.split()
+    if len(tokens) == 1 and tokens[0] in NOISE_TRANSCRIPTS:
+        return True
+    # Single-word stutter loops from Whisper on ambient audio (e.g. "Oh, no, no, no, no, no!").
+    if len(tokens) >= 4:
+        counts: dict[str, int] = {}
+        for tok in tokens:
+            counts[tok] = counts.get(tok, 0) + 1
+        dominant = max(counts.values())
+        if dominant / len(tokens) >= 0.75:
+            return True
+    if track_repeats and len(tokens) <= _REPEAT_HALLUCINATION_MAX_TOKENS:
+        now = time.time()
+        cutoff = now - _REPEAT_HALLUCINATION_WINDOW_SEC
+        _RECENT_SHORT_PHRASES[:] = [
+            (ts, phrase) for (ts, phrase) in _RECENT_SHORT_PHRASES if ts >= cutoff
+        ]
+        consecutive = 0
+        for _, prev in reversed(_RECENT_SHORT_PHRASES):
+            if prev == norm:
+                consecutive += 1
+            else:
+                break
+        _RECENT_SHORT_PHRASES.append((now, norm))
+        if consecutive >= _REPEAT_HALLUCINATION_THRESHOLD:
+            return True
+    return False
+
 
 def normalize_profile(raw: str | None) -> str:
     profile = (raw or "main").strip().lower()

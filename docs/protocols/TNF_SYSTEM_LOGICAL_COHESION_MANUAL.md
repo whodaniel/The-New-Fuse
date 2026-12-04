@@ -49,7 +49,7 @@ The logical cohesion of TNF rests upon five interdependent pillars:
 
 ### 1. State-Freshness Axioms & Ground Truth Validation
 
-- **Protocol Reference:** `docs/protocols/STATE_FRESHNESS_AXIOM_SUITE.md`
+- **Protocol Reference:** `docs/protocols/STATE_FRESHNESS_MANDATE.md`
 - **Core Principle:** _No claim or cached state retains authority without
   empirical re-verification._
 - **Cohesive Link:** Ground truth is the foundation of the flywheel. Before any
@@ -104,7 +104,7 @@ The logical cohesion of TNF rests upon five interdependent pillars:
 
 | Pillar       | Focus Area           | Primary Artifact / Entrypoint          | System Role                     |
 | :----------- | :------------------- | :------------------------------------- | :------------------------------ |
-| **Pillar 1** | Freshness & Truth    | `STATE_FRESHNESS_AXIOM_SUITE.md`       | Immune System & Validation Rail |
+| **Pillar 1** | Freshness & Truth    | `STATE_FRESHNESS_MANDATE.md`           | Immune System & Validation Rail |
 | **Pillar 2** | Network Growth       | `tnf assimilate scan`                  | Evolutionary Engine             |
 | **Pillar 3** | Loop Topology        | `tnf-autonomous-loop-topology`         | Safety Map & Decision Tree      |
 | **Pillar 4** | Fleet Operations     | `AGENTS.md`                            | Execution Harness               |

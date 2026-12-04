@@ -1,5 +1,5 @@
 {
-  "totalAgents": 196,
+  "totalAgents": 197,
   "totalCapabilities": 12,
   "totalTags": 5,
   "totalRelationships": 0,
@@ -18,8 +18,9 @@
     "Governance",
     "Journaling",
     "Library",
+    "Quality Assurance",
     "Scouting",
     "Unified Orchestration"
   ],
-  "generatedAt": "2026-09-03T05:44:03.351Z"
+  "generatedAt": "2026-11-20T17:35:23.492Z"
 }

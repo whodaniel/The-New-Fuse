@@ -11,6 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import {
   Area,
   AreaChart,
@@ -135,25 +136,48 @@ export default function APIAnalyticsFull() {
     }
   };
 
+  const handleExportReport = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      timeRange,
+      metrics,
+      statusCodeData,
+      methodData,
+      requestData,
+      endpointData,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `tnf-api-analytics-${timeRange}-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    toast.success('API analytics report exported');
+  };
+
   return (
-    <div className="p-4 max-w-[1600px] mx-auto bg-transparent min-h-screen">
+    <div className="p-4 md:p-6 max-w-[1600px] mx-auto min-h-screen text-slate-100">
       {/* Header */}
       <div className="mb-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 mb-2 flex items-center">
-              <Activity className="h-8 w-8 mr-3 text-blue-600" />
+            <h1 className="text-2xl font-bold text-white mb-2 flex items-center">
+              <Activity className="h-8 w-8 mr-3 text-blue-400" />
               API Analytics
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-slate-400">
               Monitor API usage, performance, and health (Real-Time Data)
             </p>
           </div>
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-3">
             <select
+              aria-label="Select API analytics time range"
               value={timeRange}
               onChange={(e) => setTimeRange(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+              className="px-4 py-2 bg-slate-950/90 border border-white/15 text-white rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none"
             >
               <option value="1h">Last Hour</option>
               <option value="24h">Last 24 Hours</option>
@@ -161,13 +185,18 @@ export default function APIAnalyticsFull() {
               <option value="30d">Last 30 Days</option>
             </select>
             <button
+              type="button"
               onClick={loadMetrics}
-              className="px-4 py-2 border border-gray-300 rounded-md hover:bg-muted/20 flex items-center"
+              className="px-4 py-2 border border-white/15 bg-slate-900/60 text-slate-200 rounded-md hover:bg-white/10 flex items-center transition-colors"
             >
               <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
               Refresh
             </button>
-            <button className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 flex items-center">
+            <button
+              type="button"
+              onClick={handleExportReport}
+              className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-500 flex items-center transition-colors"
+            >
               <Download className="h-4 w-4 mr-2" />
               Export Report
             </button>
@@ -178,57 +207,64 @@ export default function APIAnalyticsFull() {
       {/* Key Metrics */}
       {metrics && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div className="bg-transparent rounded-md shadow-none-none p-4 border-l-4 border-blue-500">
+          <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4 border-l-4 border-l-blue-500">
             <div className="flex items-center justify-between mb-2">
-              <Globe className="h-8 w-8 text-blue-500" />
-              <TrendingUp className="h-5 w-5 text-green-500" />
+              <Globe className="h-8 w-8 text-blue-400" />
+              <TrendingUp className="h-5 w-5 text-emerald-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">
+            <div className="text-2xl font-bold text-white">
               {metrics.totalRequests.toLocaleString()}
             </div>
-            <div className="text-sm text-muted-foreground">Total Requests</div>
+            <div className="text-sm text-slate-400">Total Requests</div>
           </div>
 
-          <div className="bg-transparent rounded-md shadow-none-none p-4 border-l-4 border-green-500">
+          <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4 border-l-4 border-l-emerald-500">
             <div className="flex items-center justify-between mb-2">
-              <Zap className="h-8 w-8 text-green-500" />
+              <Zap className="h-8 w-8 text-emerald-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{metrics.avgResponseTime}</div>
-            <div className="text-sm text-muted-foreground">Avg Response Time (ms)</div>
+            <div className="text-2xl font-bold text-white">{metrics.avgResponseTime}</div>
+            <div className="text-sm text-slate-400">Avg Response Time (ms)</div>
           </div>
 
-          <div className="bg-transparent rounded-md shadow-none-none p-4 border-l-4 border-red-500">
+          <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4 border-l-4 border-l-red-500">
             <div className="flex items-center justify-between mb-2">
-              <AlertTriangle className="h-8 w-8 text-red-500" />
+              <AlertTriangle className="h-8 w-8 text-red-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{metrics.errorRate}%</div>
-            <div className="text-sm text-muted-foreground">Error Rate</div>
-            <div className="mt-2 text-xs text-red-600">
+            <div className="text-2xl font-bold text-white">{metrics.errorRate}%</div>
+            <div className="text-sm text-slate-400">Error Rate</div>
+            <div className="mt-2 text-xs text-red-400">
               {metrics.failedRequests.toLocaleString()} failed requests
             </div>
           </div>
 
-          <div className="bg-transparent rounded-md shadow-none-none p-4 border-l-4 border-purple-500">
+          <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4 border-l-4 border-l-purple-500">
             <div className="flex items-center justify-between mb-2">
-              <Clock className="h-8 w-8 text-purple-500" />
+              <Clock className="h-8 w-8 text-purple-400" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">Active</div>
-            <div className="text-sm text-muted-foreground">System Status</div>
+            <div className="text-2xl font-bold text-white">Active</div>
+            <div className="text-sm text-slate-400">System Status</div>
           </div>
         </div>
       )}
 
       {/* Request Volume Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
-        <div className="bg-transparent rounded-md shadow-none-none p-4">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Request Volume Over Time</h3>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4">
+          <h3 className="text-lg font-semibold text-white mb-4">Request Volume Over Time</h3>
           {requestData.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <AreaChart data={requestData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="time" />
-                <YAxis />
-                <Tooltip />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
+                <XAxis dataKey="time" stroke="#94a3b8" />
+                <YAxis stroke="#94a3b8" />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#0f172a',
+                    border: '1px solid rgba(255,255,255,0.12)',
+                    borderRadius: '0.5rem',
+                    color: '#f8fafc',
+                  }}
+                />
                 <Legend />
                 <Area
                   type="monotone"
@@ -241,22 +277,29 @@ export default function APIAnalyticsFull() {
               </AreaChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[300px] flex items-center justify-center text-gray-400">
+            <div className="h-[300px] flex items-center justify-center text-slate-400">
               No data available for this time range
             </div>
           )}
         </div>
 
-        <div className="bg-transparent rounded-md shadow-none-none p-4">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Response Time & Errors</h3>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4">
+          <h3 className="text-lg font-semibold text-white mb-4">Response Time & Errors</h3>
           {requestData.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={requestData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="time" />
-                <YAxis yAxisId="left" />
-                <YAxis yAxisId="right" orientation="right" />
-                <Tooltip />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
+                <XAxis dataKey="time" stroke="#94a3b8" />
+                <YAxis yAxisId="left" stroke="#94a3b8" />
+                <YAxis yAxisId="right" orientation="right" stroke="#94a3b8" />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#0f172a',
+                    border: '1px solid rgba(255,255,255,0.12)',
+                    borderRadius: '0.5rem',
+                    color: '#f8fafc',
+                  }}
+                />
                 <Legend />
                 <Line
                   yAxisId="left"
@@ -277,7 +320,7 @@ export default function APIAnalyticsFull() {
               </LineChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[300px] flex items-center justify-center text-gray-400">
+            <div className="h-[300px] flex items-center justify-center text-slate-400">
               No data available for this time range
             </div>
           )}
@@ -286,8 +329,8 @@ export default function APIAnalyticsFull() {
 
       {/* Status Codes and Methods */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
-        <div className="bg-transparent rounded-md shadow-none-none p-4">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">HTTP Status Codes</h3>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4">
+          <h3 className="text-lg font-semibold text-white mb-4">HTTP Status Codes</h3>
           {statusCodeData.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
@@ -304,31 +347,45 @@ export default function APIAnalyticsFull() {
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#0f172a',
+                    border: '1px solid rgba(255,255,255,0.12)',
+                    borderRadius: '0.5rem',
+                    color: '#f8fafc',
+                  }}
+                />
                 <Legend />
               </PieChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[300px] flex items-center justify-center text-gray-400">
+            <div className="h-[300px] flex items-center justify-center text-slate-400">
               No status codes recorded
             </div>
           )}
         </div>
 
-        <div className="bg-transparent rounded-md shadow-none-none p-4">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">HTTP Methods</h3>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4">
+          <h3 className="text-lg font-semibold text-white mb-4">HTTP Methods</h3>
           {methodData.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={methodData} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis type="number" />
-                <YAxis dataKey="name" type="category" />
-                <Tooltip />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
+                <XAxis type="number" stroke="#94a3b8" />
+                <YAxis dataKey="name" type="category" stroke="#94a3b8" />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#0f172a',
+                    border: '1px solid rgba(255,255,255,0.12)',
+                    borderRadius: '0.5rem',
+                    color: '#f8fafc',
+                  }}
+                />
                 <Bar dataKey="value" fill="#3b82f6" />
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[300px] flex items-center justify-center text-gray-400">
+            <div className="h-[300px] flex items-center justify-center text-slate-400">
               No method data available
             </div>
           )}
@@ -336,51 +393,51 @@ export default function APIAnalyticsFull() {
       </div>
 
       {/* Top Endpoints */}
-      <div className="bg-transparent rounded-md shadow-none-none p-4">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Top API Endpoints</h3>
+      <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4">
+        <h3 className="text-lg font-semibold text-white mb-4">Top API Endpoints</h3>
         <div className="overflow-x-auto">
           {endpointData.length > 0 ? (
-            <table className="min-w-full divide-y divide-border/50">
-              <thead className="bg-transparent">
+            <table className="min-w-full divide-y divide-white/10">
+              <thead className="bg-slate-950/60">
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                     Endpoint
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                     Requests
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                     Avg Response Time
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                     Errors
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                     Error Rate
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-transparent divide-y divide-border/50">
+              <tbody className="divide-y divide-white/10">
                 {endpointData.map((endpoint, index) => (
-                  <tr key={index} className="hover:bg-muted/20">
+                  <tr key={index} className="hover:bg-white/5 transition-colors">
                     <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900 font-mono">
+                      <div className="text-sm font-medium text-white font-mono">
                         {endpoint.endpoint}
                       </div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">
+                      <div className="text-sm text-slate-200">
                         {endpoint.requests.toLocaleString()}
                       </div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{endpoint.avgTime.toFixed(1)}ms</div>
+                      <div className="text-sm text-slate-200">{endpoint.avgTime.toFixed(1)}ms</div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-red-600">{endpoint.errors}</div>
+                      <div className="text-sm text-red-400">{endpoint.errors}</div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">
+                      <div className="text-sm text-slate-200">
                         {(endpoint.requests > 0
                           ? (endpoint.errors / endpoint.requests) * 100
                           : 0
@@ -393,7 +450,7 @@ export default function APIAnalyticsFull() {
               </tbody>
             </table>
           ) : (
-            <div className="h-[100px] flex items-center justify-center text-gray-400">
+            <div className="h-[100px] flex items-center justify-center text-slate-400">
               No endpoint activity recorded
             </div>
           )}

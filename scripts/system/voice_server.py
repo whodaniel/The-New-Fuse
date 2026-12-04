@@ -909,48 +909,10 @@ def looks_like_ai_echo(candidate: str, spoken: str) -> bool:
     return False
 
 
-_NOISE_TRANSCRIPTS = {
-    "transcription",
-    "thank you",
-    "thanks",
-    "thanks for watching",
-    "thank you for watching",
-    "you",
-    "mm",
-    "mmm",
-    "hmm",
-    "uh",
-    "um",
-    "ah",
-    "oh",
-    "bye",
-    "okay",
-    "ok",
-    "subtitle",
-    "subtitles",
-    "music",
-    "applause",
-    "silence",
-    "the end",
-}
-
-
-def is_noise_transcript(text: str) -> bool:
-    """Drop Whisper/browser filler and empty-audio hallucinations."""
-    cleaned = " ".join((text or "").split()).strip()
-    if not cleaned:
-        return True
-    letters = re.sub(r"[^a-z0-9]+", "", cleaned.lower())
-    if len(letters) < 4:
-        return True
-    norm = re.sub(r"[^a-z0-9\s]+", " ", cleaned.lower())
-    norm = " ".join(norm.split())
-    if norm in _NOISE_TRANSCRIPTS:
-        return True
-    tokens = norm.split()
-    if len(tokens) == 1 and tokens[0] in _NOISE_TRANSCRIPTS:
-        return True
-    return False
+from voice_user_tag import (
+    NOISE_TRANSCRIPTS as _NOISE_TRANSCRIPTS,
+    is_noise_transcript,
+)
 
 
 def post_json(url, payload, timeout_seconds):
@@ -1049,10 +1011,20 @@ def resolve_whisper_cmd() -> str | None:
     candidates = []
     if os.path.isfile(bundled) and os.access(bundled, os.X_OK):
         candidates.append(bundled)
+    extra_dirs = [
+        os.path.expanduser("~/bin"),
+        os.path.expanduser("~/.local/bin"),
+        "/opt/homebrew/bin",
+        "/usr/local/bin",
+    ]
     for name in ("whisper-cli", "whisper-cpp", "whisper.cpp"):
         path = shutil.which(name)
         if path and path not in candidates:
             candidates.append(path)
+        for d in extra_dirs:
+            candidate = os.path.join(d, name)
+            if os.path.isfile(candidate) and os.access(candidate, os.X_OK) and candidate not in candidates:
+                candidates.append(candidate)
     for path in candidates:
         try:
             probe = subprocess.run(
@@ -1942,7 +1914,7 @@ def send():
             pass
         time.sleep(0.15)
 
-    if text and is_noise_transcript(text):
+    if text and is_noise_transcript(text, track_repeats=True):
         log_event("NOISE_SUPPRESS", text[:80])
         return "NOISE_SUPPRESSED"
 

@@ -434,6 +434,9 @@ export const AgentsRevolution = () => {
             </div>
             <div className="flex items-center gap-2 bg-black/20 p-1.5 rounded-xl border border-white/5">
               <button
+                type="button"
+                aria-label="Grid view"
+                aria-pressed={viewMode === 'grid'}
                 onClick={() => setViewMode('grid')}
                 className={`p-2.5 rounded-lg transition-all ${
                   viewMode === 'grid'
@@ -444,6 +447,9 @@ export const AgentsRevolution = () => {
                 <LayoutGrid className="w-4 h-4" />
               </button>
               <button
+                type="button"
+                aria-label="List view"
+                aria-pressed={viewMode === 'list'}
                 onClick={() => setViewMode('list')}
                 className={`p-2.5 rounded-lg transition-all ${
                   viewMode === 'list'

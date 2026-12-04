@@ -226,7 +226,7 @@ const VisualizerAction: React.FC<{ icon: React.ReactNode; ariaLabel: string }> =
   ariaLabel,
 }) => (
   <button
-    className="p-2 rounded-md bg-transparent/5 border border-white/10 text-gray-400 hover:text-white hover:bg-transparent/10 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+    className="p-2 rounded-md bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/10 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
     aria-label={ariaLabel}
     title={ariaLabel}
   >

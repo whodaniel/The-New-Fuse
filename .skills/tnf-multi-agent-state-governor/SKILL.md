@@ -64,14 +64,45 @@ python3 .skills/tnf-multi-agent-state-governor/scripts/tnf_multi_agent_state_gov
 
 ## Retention Defaults
 
+### Agent Home Retention
+
 - Keep latest 120 files in `~/.claude/shell-snapshots`.
 - Keep latest 2 `~/.gemini/settings.json.backup.*` files.
+
+### TNF Internal Retention
+
+- Keep latest 50 files in `~/.tnf/inbound` queue.
+- Keep latest 30 files in `~/.tnf/reports/protocols/agent-state-governance`.
+- Delete `~/.tnf/inbound/*.json` older than 7 days.
 - Delete `~/.tnf/terminal-heartbeat/state/history/*` older than 30 days.
-- Gzip dormant TNF JSONL histories older than 21 days:
+- Delete `~/.tnf/gemini-wrapper-home/Library/Caches/**/*` older than 7 days.
+
+### Stale Lock Detection
+
+- Detect `~/.tnf/locks/*.lock` directories older than 1 day.
+- Check PID liveness before deletion.
+- Delete only confirmed stale locks.
+
+### Federation Log Management
+
+- Keep max 10 `~/.tnf/federation-watchdog-*.jsonl` files.
+- Keep max 10 `~/.tnf/federation-watchdog-*.log` files.
+- Delete files older than 30 days (if over max_count).
+
+### Log Rotation
+
+- Rotate `~/.tnf/logs/tnf-agent-daemon.log` if > 10MB or > 7 days old.
+- Rotate `~/.tnf/logs/hermes-tnf-bridge.log` if > 5MB or > 7 days old.
+- Rotate `~/.tnf/terminal-heartbeat/logs/cron.log` if > 10MB or > 7 days old.
+
+### Gzip Dormant Histories
+
+- Gzip TNF JSONL histories older than 21 days:
   - `~/.tnf/master-heartbeat/state/master-heartbeat-history.jsonl`
   - `~/.tnf/perpetual-scaffold/state/watchdog-history.jsonl`
   - `~/.tnf/subdirector-autopilot/state/subdirector-autopilot-history.jsonl`
   - `~/.tnf/cloud-health/state/history.jsonl`
+  - `~/.tnf/terminal-heartbeat/state/terminal-heartbeat-history.jsonl`
 
 ## Output Artifacts
 

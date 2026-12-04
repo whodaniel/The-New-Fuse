@@ -2,6 +2,7 @@ import type { User as SupabaseUser } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { apiService } from '../services/api';
+import { useAgentStore } from '../stores/agentStore';
 
 export interface User {
   id: string;
@@ -37,6 +38,10 @@ const syncApiToken = async () => {
       const exchanged = await apiService.exchangeSupabaseToken(session.access_token);
       if (exchanged?.accessToken) {
         apiService.setToken(exchanged.accessToken);
+        const agentState = useAgentStore.getState();
+        if (agentState.apiAuthRequired || agentState.apiOffline || agentState.agents.length === 0) {
+          void agentState.fetchAgents({ force: true });
+        }
         return;
       }
     } catch (err) {

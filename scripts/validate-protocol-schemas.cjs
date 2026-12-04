@@ -17,6 +17,8 @@ const requiredFiles = [
   'tnf-session-handoff.schema.json',
   'tnf-hook-chain.schema.json',
   'tnf-extension-manifest.schema.json',
+  'tnf-channel-map.schema.json',
+  'tnf-ledger-module-registry.schema.json',
 ];
 
 function fail(message) {

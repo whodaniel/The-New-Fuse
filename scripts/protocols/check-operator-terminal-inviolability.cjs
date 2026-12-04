@@ -32,6 +32,8 @@ const TMUX_SEND_KEYS_ALLOWLIST = new Set([
 // or the audit log this guard is supposed to defend.
 const SKIP_DIRS = new Set([
   '.git',
+  '.tnf',
+  '.voicebridge',
   'node_modules',
   'dist',
   'build',
@@ -39,6 +41,9 @@ const SKIP_DIRS = new Set([
   '.turbo',
   '.cache',
   '.verifier',
+  '.venv',
+  'venv',
+  'target',
   'coverage',
   'pnpm-lock.yaml',
 ]);
@@ -153,6 +158,34 @@ const RULES = [
       'D24 treats tmux send-keys as a keystroke path. Only scripts/lib/tnf-tmux-inject.cjs ' +
       'may issue it, and only after shouldInjectTmuxPane.',
   },
+  {
+    id: 'voice-beam-default-on',
+    appliesTo: (p) =>
+      /\.(cjs|js|mjs|ts|sh)$/.test(p) &&
+      !p.startsWith('scripts/archive/') &&
+      !/\.test\.(cjs|js|mjs|ts)$/.test(p) &&
+      p !== 'scripts/protocols/check-operator-terminal-inviolability.cjs',
+    matches: (content) => {
+      const findings = [];
+      const lines = content.split(/\r?\n/);
+      lines.forEach((line, i) => {
+        const code = line.replace(/\/\/.*$/, '').replace(/#.*$/, '');
+        if (!/VOICE_RESPONSE_AUDIO_DEFAULT_ON/.test(code)) return;
+        if (
+          /VOICE_RESPONSE_AUDIO_DEFAULT_ON\s*(?:\|\||\?\?)\s*['"]?(?:1|true)['"]?/.test(code) ||
+          /VOICE_RESPONSE_AUDIO_DEFAULT_ON:-(?:1|true)\}/.test(code) ||
+          /(?:^|[\s;])(?:export\s+)?VOICE_RESPONSE_AUDIO_DEFAULT_ON\s*=\s*['"]?(?:1|true)['"]?(?:\s|$|;)/.test(code)
+        ) {
+          findings.push({ line: i + 1, snippet: line.trim() });
+        }
+      });
+      return findings;
+    },
+    severity: 'block',
+    rationale:
+      'D24 + Voice Beam Default-OFF Law: VOICE_RESPONSE_AUDIO_DEFAULT_ON must default to "0" ' +
+      'across all boot/CLI entrypoints so unsolicited voice/audio activation cannot hijack operator terminals.',
+  },
 ];
 
 // CHALLENGE_RATIONALE_LOG must contain a matching entry for every crontab
@@ -209,6 +242,13 @@ function walk(root, visitor, rel = '') {
 
 function main() {
   const argv = process.argv.slice(2);
+  if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(
+      'Usage: node scripts/protocols/check-operator-terminal-inviolability.cjs [--only=<rule-id>]\n' +
+        `Rules: ${RULES.map((r) => r.id).join(', ')}`
+    );
+    process.exit(0);
+  }
   const onlyArg = argv.find((a) => a.startsWith('--only='));
   const onlyRule = onlyArg ? onlyArg.slice('--only='.length) : null;
 
@@ -217,19 +257,21 @@ function main() {
   const acceptedOptInLines = [];
 
   walk(REPO_ROOT, (abs, rel) => {
+    const applicableRules = RULES.filter(
+      (rule) => (!onlyRule || rule.id === onlyRule) && rule.appliesTo(rel)
+    );
+    if (applicableRules.length === 0) return;
+
     let content;
     try {
+      const stat = fs.statSync(abs);
+      if (stat.size > 2 * 1024 * 1024) return;
       content = fs.readFileSync(abs, 'utf8');
     } catch (_e) {
       return;
     }
-    // Skip very large files (generated bundles, snapshots) — rules aren't
-    // meaningful for them and we don't want to bog CI down.
-    if (content.length > 2 * 1024 * 1024) return;
 
-    for (const rule of RULES) {
-      if (onlyRule && rule.id !== onlyRule) continue;
-      if (!rule.appliesTo(rel)) continue;
+    for (const rule of applicableRules) {
       const hits = rule.matches(content);
       for (const hit of hits) {
         if (rule.id === 'crontab-opt-in-without-rationale' && hit.snippet.match(/tnf-terminal-heartbeat-pulse-LEGACY-OPT-IN/)) {

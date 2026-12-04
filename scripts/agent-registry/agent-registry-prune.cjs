@@ -33,7 +33,8 @@ const CLEANUP_THRESHOLDS = {
   // Default for other types: 1 (no duplicates allowed)
 };
 
-const STALE_DAYS_THRESHOLD = 7; // Offline agents older than this get archived
+const STALE_DAYS_THRESHOLD = 7; // Stale agents older than this get archived
+const ACTIVE_GRACE_MS = 60 * 60 * 1000; // Never archive agents seen within the last hour
 const ARCHIVE_HASH = 'tnf:agent-registry:archived';
 const ACTIVE_HASH = 'tnf:agent-registry';
 
@@ -61,18 +62,21 @@ function parseISODate(dateString) {
 }
 
 function isStaleOfflineAgent(agentData) {
-  const status = agentData.status;
-  const lastSeen = agentData.lastSeen;
-  
-  if (status !== 'offline') return false;
-  
+  const lastSeen = agentData.lastSeen || agentData.registeredAt;
   const lastSeenTime = parseISODate(lastSeen);
   if (lastSeenTime === 0) return false; // Invalid date, don't archive
-  
+
   const now = Date.now();
   const ageDays = (now - lastSeenTime) / (1000 * 60 * 60 * 24);
-  
+
+  // Archive any agent (offline or abandoned "active" ghost) unseen for > STALE_DAYS_THRESHOLD
   return ageDays > STALE_DAYS_THRESHOLD;
+}
+
+function isFreshLiveAgent(agentData) {
+  const lastSeenTime = parseISODate(agentData.lastSeen || agentData.registeredAt);
+  if (lastSeenTime === 0) return false;
+  return Date.now() - lastSeenTime <= ACTIVE_GRACE_MS;
 }
 
 function getAgentType(agentData) {
@@ -106,6 +110,11 @@ function getAgentType(agentData) {
     }
   }
   
+  // Fallback to individual agent name so distinct workers are NEVER lumped into one "unknown" bucket
+  if (name && name.trim() !== '') {
+    return `named:${name.trim()}`;
+  }
+
   return 'unknown';
 }
 
@@ -164,7 +173,10 @@ async function deduplicateByType(dryRun = false) {
   
   // Process each type
   for (const [type, agents] of Object.entries(agentsByType)) {
-    const maxAllowed = CLEANUP_THRESHOLDS[type] || 1; // Default to 1 if not specified
+    if (type === 'unknown') {
+      continue; // Never collapse distinct unnamed agents into a single bucket
+    }
+    const maxAllowed = CLEANUP_THRESHOLDS[type] || 1; // Default to 1 per distinct agent name/type
     
     if (agents.length <= maxAllowed) {
       continue; // No need to deduplicate
@@ -172,15 +184,17 @@ async function deduplicateByType(dryRun = false) {
     
     console.log(`📊 Found ${agents.length} ${type} agents (max allowed: ${maxAllowed})`);
     
-    // Sort by registeredAt (newest first) to keep the most recent
+    // Sort by lastSeen/registeredAt (newest first) to keep the most recent
     const sortedAgents = agents.sort((a, b) => {
-      const timeA = parseISODate(a.agentData.registeredAt) || 0;
-      const timeB = parseISODate(b.agentData.registeredAt) || 0;
+      const timeA = parseISODate(a.agentData.lastSeen || a.agentData.registeredAt) || 0;
+      const timeB = parseISODate(b.agentData.lastSeen || b.agentData.registeredAt) || 0;
       return timeB - timeA; // Descending (newest first)
     });
     
-    // Archive excess agents (keep first maxAllowed, archive the rest)
-    const agentsToArchive = sortedAgents.slice(maxAllowed);
+    // Archive excess agents (keep first maxAllowed and never archive fresh <1h live workers)
+    const agentsToArchive = sortedAgents
+      .slice(maxAllowed)
+      .filter(({ agentData }) => !isFreshLiveAgent(agentData));
     
     for (const { key, agentData } of agentsToArchive) {
       const reason = `Duplicate ${type} (keeping ${maxAllowed} most recent)`;

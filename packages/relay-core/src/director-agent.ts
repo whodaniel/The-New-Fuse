@@ -5,6 +5,10 @@ import {
   createUpstashRestClient,
 } from '@the-new-fuse/infrastructure';
 import type { Cluster, Redis } from 'ioredis';
+import {
+  buildInternalLedgerHeaders,
+  resolveInternalIngestSecret,
+} from './utils/internal-ledger-auth.js';
 
 type QueueTask = {
   id: string;
@@ -275,13 +279,19 @@ class DirectorAgent {
     event: Record<string, unknown>
   ): Promise<void> {
     const base = CONFIG.LEDGER_API_BASE.replace(/\/$/, '');
-    const patchUrl = `${base}/api/unified-ledger/records/${encodeURIComponent(task.id)}`;
-    const ingestUrl = `${base}/api/unified-ledger/ingest/orchestration`;
+    const useInternal = Boolean(resolveInternalIngestSecret(base));
+    const patchUrl = useInternal
+      ? `${base}/api/unified-ledger/internal/records/${encodeURIComponent(task.id)}`
+      : `${base}/api/unified-ledger/records/${encodeURIComponent(task.id)}`;
+    const ingestUrl = useInternal
+      ? `${base}/api/unified-ledger/internal/ingest/orchestration`
+      : `${base}/api/unified-ledger/ingest/orchestration`;
+    const headers = buildInternalLedgerHeaders({ 'content-type': 'application/json' }, base);
 
     try {
       const patchRes = await fetch(patchUrl, {
         method: 'PATCH',
-        headers: { 'content-type': 'application/json' },
+        headers,
         body: JSON.stringify({
           status,
           itinerary: task.itinerary || undefined,
@@ -299,7 +309,7 @@ class DirectorAgent {
     try {
       await fetch(ingestUrl, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers,
         body: JSON.stringify({
           type: 'TASK_DISPATCH',
           action: 'director_review_resolution',

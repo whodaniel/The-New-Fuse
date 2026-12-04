@@ -5496,6 +5496,78 @@
       ]
     },
     {
+      "name": "personal-intel",
+      "aliases": [],
+      "description": "Build and upload owner-scoped Personal Intelligence unified index",
+      "options": [],
+      "commands": [
+        {
+          "name": "index",
+          "aliases": [],
+          "description": "Build ~/.tnf/personal-intelligence/personal_intelligence_index.json from local sources",
+          "options": [
+            {
+              "flags": "--json",
+              "description": "Print the index JSON"
+            },
+            {
+              "flags": "--mirror",
+              "description": "Also copy index (+ google concordance) into apps/frontend/public/local-intel/ when repo is detectable"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "name": "status",
+          "aliases": [],
+          "description": "Show local Personal Intelligence store + index summary",
+          "options": [
+            {
+              "flags": "--json",
+              "description": "Machine-readable output"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "name": "sync-github",
+          "aliases": [],
+          "description": "Sync private GitHub repo metadata via gh CLI into local Personal Intelligence",
+          "options": [
+            {
+              "flags": "--json",
+              "description": "Machine-readable output"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "name": "upload",
+          "aliases": [],
+          "description": "PUT unified index to auth’d /api/personal-intelligence",
+          "options": [
+            {
+              "flags": "--api <url>",
+              "description": "API base including /api"
+            },
+            {
+              "flags": "--json",
+              "description": "Machine-readable output"
+            },
+            {
+              "flags": "--token <jwt>",
+              "description": "Auth JWT (or TNF_JWT)"
+            },
+            {
+              "flags": "--use-existing",
+              "description": "Upload existing index without rebuilding"
+            }
+          ],
+          "commands": []
+        }
+      ]
+    },
+    {
       "name": "pi",
       "aliases": [],
       "description": "Pass through any Pi CLI command with TNF harness MCP routing",

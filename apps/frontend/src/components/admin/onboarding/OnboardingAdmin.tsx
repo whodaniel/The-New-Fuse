@@ -115,7 +115,7 @@ export const OnboardingAdmin: React.FC = () => {
         </div>
       )}
 
-      <div className="bg-transparent shadow-none-none rounded-md">
+      <div className="bg-transparent shadow-sm rounded-md">
         <div className="border-b border-gray-200">
           <nav className="-mb-px flex space-x-8" aria-label="Tabs">
             {[

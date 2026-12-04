@@ -188,7 +188,9 @@ export default function WorkspaceOverview() {
     for (const summaryProject of summaryProjects) {
       const key = normalizeProjectKey(summaryProject.projectName || 'Unassigned');
       const tracks = Array.isArray(summaryProject.timelineTrackKeys)
-        ? summaryProject.timelineTrackKeys.filter((track) => typeof track === 'string' && track.trim().length > 0)
+        ? summaryProject.timelineTrackKeys.filter(
+            (track) => typeof track === 'string' && track.trim().length > 0
+          )
         : [];
       for (const track of tracks) {
         trackKeys.add(track);
@@ -273,7 +275,7 @@ export default function WorkspaceOverview() {
   if (!targetWorkspaceId) {
     return (
       <div className="p-4">
-        <div className="rounded-md border border-border/70 bg-transparent p-4 text-sm text-muted-foreground">
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4 text-sm text-slate-300">
           No workspace selected.
         </div>
       </div>
@@ -287,104 +289,114 @@ export default function WorkspaceOverview() {
   return (
     <div className="p-4 space-y-6">
       <div className="mb-2">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">
+        <h1 className="text-2xl font-bold text-white mb-2">
           Workspace Overview: {displayWorkspaceName}
         </h1>
-        <p className="text-muted-foreground">
+        <p className="text-slate-400">
           Private owner+agent timeline visibility with project and asset exposure
         </p>
       </div>
 
       {loadError ? (
-        <div className="rounded-md border border-amber-300 bg-amber-100/80 px-4 py-2 text-sm text-amber-900">
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
           {loadError}
         </div>
       ) : null}
 
-      <div className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+      <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl px-4 py-3 text-sm text-slate-300">
         <p>
-          <span className="font-semibold">Owner scope:</span> {ownerScopeId || 'unresolved'}
+          <span className="font-semibold text-white">Owner scope:</span>{' '}
+          {ownerScopeId || 'unresolved'}
         </p>
         <p className="mt-1">
-          <span className="font-semibold">Privacy model:</span> Timeline data is restricted to
-          the workspace owner and delegated agents.
+          <span className="font-semibold text-white">Privacy model:</span> Timeline data is
+          restricted to the workspace owner and delegated agents.
         </p>
         <p className="mt-1">
-          <span className="font-semibold">Access scope:</span>{' '}
+          <span className="font-semibold text-white">Access scope:</span>{' '}
           {assetSummary?.scope || (isDelegatedScope ? 'delegated' : 'owner')}
         </p>
         {isDelegatedScope ? (
-          <p className="mt-1 text-amber-700">
+          <p className="mt-1 text-amber-300">
             Delegated access detected. You are viewing the owner timeline scope in read-only mode.
           </p>
         ) : null}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-transparent p-4 rounded-md shadow">
-          <h3 className="text-sm font-semibold text-muted-foreground">Workspace Projects</h3>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{projects.length}</p>
-          <p className="text-xs text-muted-foreground mt-1">{activeProjects} active</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4">
+          <h3 className="text-sm font-semibold text-slate-400">Workspace Projects</h3>
+          <p className="text-2xl font-bold text-white mt-1">{projects.length}</p>
+          <p className="text-xs text-slate-400 mt-1">{activeProjects} active</p>
         </div>
-        <div className="bg-transparent p-4 rounded-md shadow">
-          <h3 className="text-sm font-semibold text-muted-foreground">Timeline Events</h3>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{derived.totalTimelineEvents}</p>
-          <p className="text-xs text-muted-foreground mt-1">owner-scoped</p>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4">
+          <h3 className="text-sm font-semibold text-slate-400">Timeline Events</h3>
+          <p className="text-2xl font-bold text-white mt-1">{derived.totalTimelineEvents}</p>
+          <p className="text-xs text-slate-400 mt-1">owner-scoped</p>
         </div>
-        <div className="bg-transparent p-4 rounded-md shadow">
-          <h3 className="text-sm font-semibold text-muted-foreground">Linked Assets</h3>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{derived.uniqueLinkedAssets}</p>
-          <p className="text-xs text-muted-foreground mt-1">unique refs</p>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4">
+          <h3 className="text-sm font-semibold text-slate-400">Linked Assets</h3>
+          <p className="text-2xl font-bold text-white mt-1">{derived.uniqueLinkedAssets}</p>
+          <p className="text-xs text-slate-400 mt-1">unique refs</p>
         </div>
-        <div className="bg-transparent p-4 rounded-md shadow">
-          <h3 className="text-sm font-semibold text-muted-foreground">Parallel Tracks</h3>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{derived.uniqueTrackCount}</p>
-          <p className="text-xs text-muted-foreground mt-1">timeline tracks</p>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4">
+          <h3 className="text-sm font-semibold text-slate-400">Parallel Tracks</h3>
+          <p className="text-2xl font-bold text-white mt-1">{derived.uniqueTrackCount}</p>
+          <p className="text-xs text-slate-400 mt-1">timeline tracks</p>
         </div>
       </div>
 
-      <div className="bg-transparent rounded-md shadow p-4">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold text-gray-900">Project Exposure Matrix</h2>
-          <Link to={timelineLink} className="text-sm font-medium text-blue-700 hover:text-blue-800">
+      <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 className="text-xl font-semibold text-white">Project Exposure Matrix</h2>
+          <Link to={timelineLink} className="text-sm font-medium text-blue-400 hover:text-blue-300">
             Open Owner Timeline
           </Link>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="border-b border-border/70">
+            <thead className="border-b border-white/10">
               <tr>
-                <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Project</th>
-                <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Workspace Status</th>
-                <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Timeline Events</th>
-                <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Linked Assets</th>
-                <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Latest Evidence</th>
+                <th className="px-3 py-2 text-left font-semibold text-slate-400">Project</th>
+                <th className="px-3 py-2 text-left font-semibold text-slate-400">
+                  Workspace Status
+                </th>
+                <th className="px-3 py-2 text-left font-semibold text-slate-400">
+                  Timeline Events
+                </th>
+                <th className="px-3 py-2 text-left font-semibold text-slate-400">Linked Assets</th>
+                <th className="px-3 py-2 text-left font-semibold text-slate-400">
+                  Latest Evidence
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody className="divide-y divide-white/10">
               {derived.rows.map((row) => (
-                <tr key={row.key}>
+                <tr key={row.key} className="hover:bg-white/5 transition-colors">
                   <td className="px-3 py-2">
-                    <div className="font-medium text-gray-900">{row.projectName}</div>
+                    <div className="font-medium text-white">{row.projectName}</div>
                     {row.timelineTrackKeys.length > 0 ? (
-                      <div className="text-xs text-muted-foreground mt-1">
+                      <div className="text-xs text-slate-400 mt-1">
                         Tracks: {row.timelineTrackKeys.join(', ')}
                       </div>
                     ) : null}
                   </td>
-                  <td className="px-3 py-2 text-muted-foreground">
-                    {row.workspaceProject?.status || (row.workspaceProject ? 'active' : 'timeline-only')}
+                  <td className="px-3 py-2 text-slate-300">
+                    {row.workspaceProject?.status ||
+                      (row.workspaceProject ? 'active' : 'timeline-only')}
                   </td>
-                  <td className="px-3 py-2 text-gray-900">{row.timelineEventCount}</td>
-                  <td className="px-3 py-2 text-gray-900">{row.linkedAssetCount}</td>
-                  <td className="px-3 py-2 text-muted-foreground">{formatTimestamp(row.latestEvidenceAt)}</td>
+                  <td className="px-3 py-2 text-white">{row.timelineEventCount}</td>
+                  <td className="px-3 py-2 text-white">{row.linkedAssetCount}</td>
+                  <td className="px-3 py-2 text-slate-400">
+                    {formatTimestamp(row.latestEvidenceAt)}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
           {derived.rows.length === 0 ? (
-            <p className="mt-4 text-sm text-muted-foreground">
+            <p className="mt-4 text-sm text-slate-400">
               No projects or timeline evidence found for this workspace scope.
             </p>
           ) : null}
@@ -392,17 +404,21 @@ export default function WorkspaceOverview() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-transparent rounded-md shadow p-4">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Recent Timeline Evidence</h2>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4">
+          <h2 className="text-xl font-semibold text-white mb-4">Recent Timeline Evidence</h2>
           {derived.recentEvents.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No timeline events available in this scope.</p>
+            <p className="text-sm text-slate-400">No timeline events available in this scope.</p>
           ) : (
             <div className="space-y-3">
               {derived.recentEvents.slice(0, 10).map((event) => (
-                <div key={event.id} className="rounded-md border border-border/60 px-3 py-2">
-                  <p className="font-medium text-gray-900">{event.title}</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {event.projectName} • {formatTimestamp(event.timestamp)} • {event.linkedAssetCount} linked assets
+                <div
+                  key={event.id}
+                  className="rounded-md border border-white/10 bg-white/5 px-3 py-2"
+                >
+                  <p className="font-medium text-white">{event.title}</p>
+                  <p className="text-xs text-slate-400 mt-1">
+                    {event.projectName} • {formatTimestamp(event.timestamp)} •{' '}
+                    {event.linkedAssetCount} linked assets
                   </p>
                 </div>
               ))}
@@ -410,17 +426,21 @@ export default function WorkspaceOverview() {
           )}
         </div>
 
-        <div className="bg-transparent rounded-md shadow p-4">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Top Linked Assets</h2>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-4">
+          <h2 className="text-xl font-semibold text-white mb-4">Top Linked Assets</h2>
           {derived.topAssets.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No linked assets available in this scope.</p>
+            <p className="text-sm text-slate-400">No linked assets available in this scope.</p>
           ) : (
             <div className="space-y-3">
               {derived.topAssets.map((asset) => (
-                <div key={asset.ref} className="rounded-md border border-border/60 px-3 py-2">
-                  <p className="font-medium text-gray-900 break-all">{asset.ref}</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {asset.occurrences} occurrences • {asset.projects.length} projects • {formatTimestamp(asset.lastSeenAt)}
+                <div
+                  key={asset.ref}
+                  className="rounded-md border border-white/10 bg-white/5 px-3 py-2"
+                >
+                  <p className="font-medium text-white break-all">{asset.ref}</p>
+                  <p className="text-xs text-slate-400 mt-1">
+                    {asset.occurrences} occurrences • {asset.projects.length} projects •{' '}
+                    {formatTimestamp(asset.lastSeenAt)}
                   </p>
                 </div>
               ))}

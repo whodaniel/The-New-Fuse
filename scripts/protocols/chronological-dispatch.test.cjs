@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { spawnSync } = require('node:child_process');
 
-test('chronological-dispatch writes a fallback artifact when explicitly allowed', () => {
+test('chronological-dispatch writes a fallback artifact with honest-failure exit 1 when Redis is unreachable', () => {
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tnf-chronological-dispatch-'));
   const profilesPath = path.join(
     tempRoot,
@@ -44,25 +44,30 @@ test('chronological-dispatch writes a fallback artifact when explicitly allowed'
     'protocols',
     'chronological-dispatch.cjs'
   );
-  const stdout = execFileSync('node', [scriptPath, '--process-id', 'tenant-test-dispatch'], {
+  const run = spawnSync('node', [scriptPath, '--process-id', 'tenant-test-dispatch'], {
     cwd: process.cwd(),
     env: {
       ...process.env,
       TNF_REPO_ROOT: tempRoot,
       ALLOW_LOCAL_DISPATCH_FALLBACK: 'true',
+      REDIS_URL: 'redis://127.0.0.1:1',
     },
     encoding: 'utf8',
   });
 
-  const parsed = JSON.parse(stdout);
-  assert.equal(parsed.ok, true);
+  // Honest failure: fallback persistence is not delivery, so exit status must be 1.
+  assert.equal(run.status, 1, `expected exit 1 on Redis fallback, stderr=${run.stderr}`);
+  const parsed = JSON.parse(run.stdout);
+  assert.equal(parsed.ok, false);
+  assert.equal(parsed.dispatched, false);
   assert.equal(parsed.fallback, 'local-artifact');
   assert.ok(parsed.artifactPath);
   assert.ok(fs.existsSync(parsed.artifactPath));
 
   const artifact = JSON.parse(fs.readFileSync(parsed.artifactPath, 'utf8'));
   assert.equal(artifact.queueItem.processId, 'tenant-test-dispatch');
-  assert.equal(artifact.targetQueue, 'tnf:master:tasks:planning');
+  // `directive` is a realtime lane, so resolveTargetQueue routes to realtime.
+  assert.equal(artifact.targetQueue, 'tnf:master:tasks:realtime');
 
   fs.rmSync(tempRoot, { recursive: true, force: true });
 });

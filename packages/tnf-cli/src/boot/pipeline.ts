@@ -322,7 +322,10 @@ export function createBootPipeline(
           console.log(chalk.dim(`   [handoff] turn-end preflight skipped: ${msg}`));
         }
         try {
-          await runCommand('node', ['scripts/protocols/enforce-session-handoff.cjs', '--mode=runtime']);
+          await runCommand('node', [
+            'scripts/protocols/enforce-session-handoff.cjs',
+            '--mode=runtime',
+          ]);
         } catch (gateErr: unknown) {
           const msg = gateErr instanceof Error ? gateErr.message : String(gateErr ?? 'unknown');
           console.log(chalk.yellow(`   [handoff] gate warning (non-fatal): ${msg}`));
@@ -461,7 +464,7 @@ export function createBootPipeline(
         await runCommand('bash', [bootScript], {
           env: {
             VOICE_KWS_ALWAYS_ON: process.env.VOICE_KWS_ALWAYS_ON || '1',
-            VOICE_RESPONSE_AUDIO_DEFAULT_ON: process.env.VOICE_RESPONSE_AUDIO_DEFAULT_ON || '1',
+            VOICE_RESPONSE_AUDIO_DEFAULT_ON: process.env.VOICE_RESPONSE_AUDIO_DEFAULT_ON || '0',
             MINI_OMNI_ENABLED: process.env.MINI_OMNI_ENABLED || 'false',
           },
         });

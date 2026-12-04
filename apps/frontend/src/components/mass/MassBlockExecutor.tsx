@@ -271,7 +271,7 @@ export const MassBlockExecutor: React.FC<MassBlockExecutorProps> = ({
                   </div>
                 </div>
                 {selectedBlock === blockType.type && (
-                  <span className="text-xs font-bold uppercase tracking-wider px-2 py-1 rounded bg-transparent/20">
+                  <span className="text-xs font-bold uppercase tracking-wider px-2 py-1 rounded bg-white/20">
                     Selected
                   </span>
                 )}

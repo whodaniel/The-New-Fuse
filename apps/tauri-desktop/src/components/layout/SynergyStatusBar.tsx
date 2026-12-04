@@ -12,7 +12,7 @@ import { useRoute } from '../route-context';
 const CHIP_ROUTES: Record<string, string> = {
   Voice: '/voice',
   Library: '/library',
-  Relay: '/computer-use',
+  Relay: '/terminal',
   Federation: '/a2a',
   Extension: '/computer-use',
   API: '/settings',
@@ -112,9 +112,9 @@ export const SynergyStatusBar: React.FC = () => {
       ))}
       <div className="synergy-meta">
         <span
-          title={`${population.registered} registered · ${population.online} online · ${population.federated} reported by relay`}
+          title={`${population.registered} registered · ${population.online} online · ${population.federated} reported by relay · ${population.channels} relay channels`}
         >
-          {describePopulation(population)} · {population.channels} channels
+          {describePopulation(population)} · {population.channels} relay channels
         </span>
         {population.divergent ? (
           <span

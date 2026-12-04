@@ -43,7 +43,7 @@ export const AuditLogs: React.FC = () => {
         />
       </div>
 
-      <div className="bg-transparent dark:bg-transparent rounded-md shadow-none-none overflow-hidden">
+      <div className="bg-transparent dark:bg-transparent rounded-md shadow-sm overflow-hidden">
         <table className="min-w-full divide-y divide-border/50 dark:divide-border/40">
           <thead className="bg-transparent dark:bg-neutral-900">
             <tr>

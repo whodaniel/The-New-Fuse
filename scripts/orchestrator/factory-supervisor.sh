@@ -81,13 +81,24 @@ compute_backoff() {
     echo "${BASE_BACKOFF_SEC}"
     return
   fi
+  local exp=$(( failure_count - 1 ))
+  # Guard against 64-bit signed integer overflow in pow2 (failures >= 63 overflowed to 0s backoff).
+  if (( exp >= 20 )); then
+    echo "${MAX_BACKOFF_SEC}"
+    return
+  fi
   local factor
-  factor="$(pow2 $(( failure_count - 1 )))"
+  factor="$(pow2 "${exp}")"
   local delay=$(( BASE_BACKOFF_SEC * factor ))
-  if (( delay > MAX_BACKOFF_SEC )); then
+  if (( delay <= 0 || delay > MAX_BACKOFF_SEC )); then
     delay="${MAX_BACKOFF_SEC}"
   fi
   echo "${delay}"
+}
+
+is_fleet_paused() {
+  local mode_file="${HOME}/.tnf/fleet/mode.json"
+  [[ -f "${mode_file}" ]] && grep -q '"mode"[[:space:]]*:[[:space:]]*"paused"' "${mode_file}" 2>/dev/null
 }
 
 file_mtime_epoch() {
@@ -244,6 +255,14 @@ write_int "${FAILURES_FILE}" "$(read_int "${FAILURES_FILE}" 0)"
 write_int "${NEXT_RETRY_FILE}" "$(read_int "${NEXT_RETRY_FILE}" 0)"
 
 while true; do
+  if is_fleet_paused; then
+    log "info" "fleet is paused (~/.tnf/fleet/mode.json); skipping recovery check for ${MAX_BACKOFF_SEC}s"
+    if [[ "${SUPERVISOR_ONCE}" == "true" ]]; then
+      exit 0
+    fi
+    sleep "${MAX_BACKOFF_SEC}"
+    continue
+  fi
   unhealthy_services="$(collect_unhealthy)"
   if [[ -z "${unhealthy_services}" ]]; then
     if [[ "$(read_int "${FAILURES_FILE}" 0)" != "0" ]]; then

@@ -364,7 +364,7 @@ const NewAgent: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
             >
-              <TabsList className="bg-transparent/5 backdrop-blur-md border border-white/10 p-1 rounded-md">
+              <TabsList className="bg-white/5 backdrop-blur-md border border-white/10 p-1 rounded-md">
                 <TabsTrigger
                   value="basic"
                   className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-blue-500 data-[state=active]:text-white rounded-md px-4 py-2 text-gray-400 transition-all"
@@ -478,7 +478,7 @@ const NewAgent: React.FC = () => {
                                 <Check className="w-4 h-4 text-emerald-400" />
                               </div>
                             ) : (
-                              <div className="w-8 h-8 rounded-md bg-transparent/5 flex items-center justify-center">
+                              <div className="w-8 h-8 rounded-md bg-white/5 flex items-center justify-center">
                                 <Zap className="w-4 h-4 text-muted-foreground" />
                               </div>
                             )}
@@ -541,7 +541,7 @@ const NewAgent: React.FC = () => {
                           step="0.1"
                           value={formData.temperature}
                           onChange={handleInputChange}
-                          className="w-full h-2 bg-transparent/10 rounded-md appearance-none cursor-pointer accent-purple-500"
+                          className="w-full h-2 bg-white/10 rounded-md appearance-none cursor-pointer accent-purple-500"
                         />
                         <div className="flex justify-between text-xs text-muted-foreground mt-1">
                           <span>Deterministic</span>

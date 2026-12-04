@@ -151,7 +151,7 @@ export const PremiumSidebar: React.FC<PremiumSidebarProps> = ({
       {/* Mobile overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}
@@ -181,7 +181,7 @@ export const PremiumSidebar: React.FC<PremiumSidebarProps> = ({
               )}
             </div>
             <button
-              className="ml-auto md:hidden text-gray-400 hover:text-white"
+              className="ml-auto lg:hidden text-gray-400 hover:text-white p-1.5 rounded-md hover:bg-white/10"
               onClick={() => setIsOpen(false)}
               aria-label="Close sidebar"
             >
@@ -235,10 +235,10 @@ export const PremiumSidebar: React.FC<PremiumSidebarProps> = ({
           </nav>
 
           {/* Collapse Toggle */}
-          <div className="hidden md:flex p-4 border-t border-white/10 bg-black/20 justify-end">
+          <div className="hidden lg:flex p-4 border-t border-white/10 bg-black/20 justify-end">
             <button
               onClick={() => setIsCollapsed(!isCollapsed)}
-              className="p-2 rounded-md text-gray-400 hover:text-white hover:bg-transparent/5 transition-colors w-full flex justify-center"
+              className="p-2 rounded-md text-gray-400 hover:text-white hover:bg-white/10 transition-colors w-full flex justify-center"
               aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
               {isCollapsed ? (

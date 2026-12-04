@@ -3,17 +3,32 @@
 const fs = require('fs');
 const path = require('path');
 
-const CALENDAR_PATH = path.join(__dirname, '../../docs/operations/TNF_STAFF_MASTER_CALENDAR_AND_SCHEDULE.md');
+const DEFAULT_CALENDAR_PATH = path.join(
+  __dirname,
+  '../../docs/operations/TNF_SWARM_MASTER_SCHEDULE.md'
+);
 
-function validateOrchestrationHealth() {
+function resolveCalendarPath(argv = process.argv.slice(2)) {
+  const fileIdx = argv.indexOf('--file');
+  if (fileIdx !== -1 && argv[fileIdx + 1]) {
+    return path.resolve(argv[fileIdx + 1]);
+  }
+  const eqArg = argv.find((arg) => arg.startsWith('--file='));
+  if (eqArg) {
+    return path.resolve(eqArg.slice('--file='.length));
+  }
+  return DEFAULT_CALENDAR_PATH;
+}
+
+function validateOrchestrationHealth(calendarPath = resolveCalendarPath()) {
   console.log('Validating Orchestration Governance Health...');
 
-  if (!fs.existsSync(CALENDAR_PATH)) {
-    console.error(`Error: Could not find Master Calendar at ${CALENDAR_PATH}`);
+  if (!fs.existsSync(calendarPath)) {
+    console.error(`Error: Could not find Master Schedule at ${calendarPath}`);
     process.exit(1);
   }
 
-  const content = fs.readFileSync(CALENDAR_PATH, 'utf-8');
+  const content = fs.readFileSync(calendarPath, 'utf-8');
   
   // Find the Schedule Table
   const tableLines = content.split('\n').filter(line => line.trim().startsWith('|'));

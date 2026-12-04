@@ -1,5 +1,5 @@
 -- Agent Registry Schema
--- Generated at 2026-09-03T05:44:03.351Z
+-- Generated at 2026-11-20T17:35:23.492Z
 
 CREATE TABLE IF NOT EXISTS agents (
   id TEXT PRIMARY KEY,

@@ -335,4 +335,59 @@ defensively normalized (GAP 2, 3), documented in canonical surfaces (GAP 4, 6,
 
 1. **Gap Area**: Agent lifecycle management
    - **Location**: Agent registry / health check system
-   - **Drift Risk**: Stale agents persist indefinitely without automatic deregistration - Old Broker, Old Director, Old Project Planner, Old Hermes Infra, Old Sub-Director, Gemini wrapper, News-Scout, and 5 onboarding agents all stale/offline for 20min-3.5hrs but still registered
+   - **Drift Risk**: Stale agents persist indefinitely without automatic
+     deregistration - Old Broker, Old Director, Old Project Planner, Old Hermes
+     Infra, Old Sub-Director, Gemini wrapper, News-Scout, and 5 onboarding
+     agents all stale/offline for 20min-3.5hrs but still registered
+
+1. **Gap Area**: Edge Security / Mock Auth Bypass Residue (2026-12-01)
+   - **Location**: apps/api-gateway/cloudflare-auth-worker.js
+   - **Drift Risk**: Untracked worker intercepts all 10 /api/auth/\* endpoints
+     locally and returns 'jwt-token-placeholder' and 'simulated-user'. Must
+     never be committed or deployed; remove or isolate to test fixtures.
+1. **Gap Area**: Dual-Face Competitor+Supplier Governance — Plugsky (2026-12-01)
+   - **Location**: data/providers/catalog.json,
+     data/harness/provider-failover-policy.json,
+     data/agent-ecosystem/platform-capabilities.json
+   - **Drift Risk**: Plugsky (plugsky.com) is both a flat-rate LLM aggregator
+     competitor and a connected free-compute fleet supplier. Requires ongoing
+     14-day competitor cadence (watch for expansion into agent
+     orchestration/MCP/harness) plus strict competitor-supplier-isolation
+     (Founder's Firewall: non-sensitive/public workloads only; zero proprietary
+     TNF source or credentials).
+1. **Gap Area**: Voice Modality KWS Ingest & LaunchAgent Calibration
+   (2026-12-01)
+   - **Location**: scripts/system/voice_server.py,
+     ~/Library/LaunchAgents/com.tnf.voice-beam-watchdog.plist
+   - **Drift Risk**: Whisper.cpp STT repaired (ready:true via
+     ~/bin/whisper-cli), but /kws_state reports enabled:false with empty
+     flush_url/ingest_url while audio-trigger-kws-mvp listens on :43110.
+     Requires end-to-end KWS bridge wiring validation.
+1. **Gap Area**: Browser Control Dual-Instance Port Overlap (2026-12-01)
+   - **Location**: scripts/local-ui/serve-browser-control.cjs (:1421 and :1422)
+   - **Drift Risk**: Two concurrent serve-browser-control.cjs instances
+     (forefront boot PID 38696 on :1421 and launchd
+     com.thenewfuse.browser-control PID 538 on :1422) serve duplicate UIs;
+     consolidate to a single authoritative local port.
+1. **Gap Area**: Unstalling Orchestration — Stalled Full-Auto & Legacy
+   Jules/Runner Jobs (2026-12-01)
+   - **Location**: docs/operations/tnf-full-auto-state.json,
+     ~/Library/LaunchAgents/com.thenewfuse.jules-followup.plist,
+     actions.runner.whodaniel-fuse.tnf-mac-runner
+   - **Drift Risk**: Fleet load calibration fixed (TNF_CRON_MAX_LOAD_AVG=32
+     across launchd), but com.tnf.full-auto remains quarantined pending strict
+     `tnf full-auto once`, com.thenewfuse.jules-followup exits 1 ahead of Google
+     Jules Dec 31 wind-down, and self-hosted GitHub runner exits 78.
+1. **Gap Area**: Hardcoded User Paths in Auxiliary Scripts (2026-12-01)
+   - **Location**: scripts/runtime/install-\_-launchd.sh, scripts/ingest\_\_.cjs
+   - **Drift Risk**: 15 remaining hardcoded /Users/danielgoldberg paths outside
+     core runtime/gateway (next-handler.ts and federation-sequence-checker.cjs
+     fixed); replace with $HOME / repo-root resolution for portability.
+1. **Gap Area**: Remote Common Ledger (CLNP v1.0) Automated Sync & Peer Stall
+   Watch (2026-12-01)
+   - **Location**: gdrive:TNF Agent Coordination
+     (1c0b_TKOPVs7y3oY-f4tTas5Fl6NQk03y)
+   - **Drift Risk**: Gemini workspace lane (status/gemini-app.md.docx)
+     remains >227h stale with open TASK-008/009 and owed Spark declaration in
+     ENTITY_REGISTRY.md; no automated CLI clnp-sync bridge exists yet to enforce
+     SHA-256 read-before-write + Founder's Firewall + dual-plane WS broadcast.

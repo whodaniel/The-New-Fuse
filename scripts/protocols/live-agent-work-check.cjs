@@ -136,6 +136,7 @@ function collectGit() {
         .filter((line) => !line.includes('tnf:live:agents'))
         .filter((line) => !line.includes('LIVE_AGENT_WORK_CHECK'))
         .filter((line) => !line.includes('ps -axo'))
+        .filter((line) => !line.includes('_hermes_closure_repair'))
         .slice(0, 20)
     : [];
   return {
@@ -215,7 +216,7 @@ function collectRelay() {
   let bridgeProbe = null;
   const probePath = path.join(ROOT, 'scripts/protocols/probe-a2a-bridge.cjs');
   if (fs.existsSync(probePath)) {
-    const probe = run('node', [probePath], { timeoutMs: 3500 });
+    const probe = run('node', [probePath], { timeoutMs: 6000 });
     try {
       bridgeProbe = probe.stdout ? JSON.parse(probe.stdout) : { ok: false, error: probe.stderr || probe.error || 'empty output' };
     } catch (err) {

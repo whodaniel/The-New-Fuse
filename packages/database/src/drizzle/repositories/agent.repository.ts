@@ -41,7 +41,8 @@ export class DrizzleAgentRepository {
    * Create a new agent
    */
   async create(data: Omit<NewAgent, 'id'> & { id?: string }): Promise<Agent> {
-    const id = data.id || `agent_${randomUUID().replace(/-/g, '').slice(0, 16)}`;
+    // agents.id is a UUID column — never invent non-UUID legacy prefixes here.
+    const id = data.id || randomUUID();
     const [agent] = await db
       .insert(agents)
       .values({ ...data, id } as NewAgent)

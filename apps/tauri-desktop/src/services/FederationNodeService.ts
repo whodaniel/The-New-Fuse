@@ -1,3 +1,4 @@
+import { LOCAL_ENDPOINTS } from '../config/endpoints';
 import {
   FederationNodeClient,
   generateFederationId,
@@ -14,7 +15,7 @@ export const BROWSER_EXTENSION_PLATFORM = 'chrome-extension';
 
 class FederationNodeServiceClass extends EventEmitter<FederationNodeServiceEvent> {
   private client: FederationNodeClient;
-  private relayUrl = 'ws://127.0.0.1:3000/ws';
+  private relayUrl = LOCAL_ENDPOINTS.relay;
 
   constructor() {
     super();

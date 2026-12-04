@@ -1,4 +1,4 @@
-import { LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import React, { ButtonHTMLAttributes, ReactNode } from 'react';
 
 interface PremiumButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -45,8 +45,8 @@ export const PremiumButton: React.FC<PremiumButtonProps> = ({
     secondary:
       'bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-500 hover:to-gray-600 text-white shadow-md hover:shadow-none',
     outline:
-      'border-2 border-white/20 text-white hover:bg-transparent/10 backdrop-blur-sm hover:border-white/30',
-    ghost: 'text-white hover:bg-transparent/10 backdrop-blur-sm',
+      'border-2 border-white/20 text-white hover:bg-white/10 backdrop-blur-sm hover:border-white/30',
+    ghost: 'text-white hover:bg-white/10 backdrop-blur-sm',
     danger:
       'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white shadow-none hover:shadow-none',
     gradient:
@@ -108,9 +108,9 @@ export const IconButton: React.FC<IconButtonProps> = ({
 
   const variantClasses = {
     primary: 'bg-blue-600 hover:bg-blue-500 text-white',
-    secondary: 'bg-gray-600 hover:bg-muted/200 text-white',
-    outline: 'border-2 border-white/20 text-white hover:bg-transparent/10 backdrop-blur-sm',
-    ghost: 'text-white hover:bg-transparent/10 backdrop-blur-sm',
+    secondary: 'bg-gray-600 hover:bg-gray-700 text-white',
+    outline: 'border-2 border-white/20 text-white hover:bg-white/10 backdrop-blur-sm',
+    ghost: 'text-white hover:bg-white/10 backdrop-blur-sm',
   };
 
   return (

@@ -18,7 +18,14 @@ if [[ -z "$ROOT" ]]; then
 fi
 STATE_DIR="${VOICEBRIDGE_STATE_DIR:-$ROOT/.voicebridge}"
 LOG="${TNF_VOICE_KWS_BOOT_LOG:-/tmp/tnf_voice_kws_boot.log}"
-KWS_DIR="$ROOT/apps/audio-trigger-kws-mvp"
+# Prefer TNF-Extensions symlink path; fall back to legacy in-tree location.
+if [[ -f "$ROOT/apps/extensions/audio-trigger-kws-mvp/src/server.ts" ]]; then
+  KWS_DIR="$ROOT/apps/extensions/audio-trigger-kws-mvp"
+elif [[ -f "$ROOT/apps/audio-trigger-kws-mvp/src/server.ts" ]]; then
+  KWS_DIR="$ROOT/apps/audio-trigger-kws-mvp"
+else
+  KWS_DIR="$ROOT/apps/extensions/audio-trigger-kws-mvp"
+fi
 NODE_BIN="${TNF_NODE_BIN:-$(command -v node || true)}"
 PNPM_BIN="${TNF_PNPM_BIN:-$(command -v pnpm || true)}"
 TSX_BIN="${TNF_TSX_BIN:-$ROOT/node_modules/.bin/tsx}"
@@ -138,9 +145,9 @@ wire_local_kws_env() {
         echo "VOICE_KWS_INGEST_URL=$VOICE_KWS_INGEST_URL"
         echo "VOICE_KWS_FLUSH_URL=$VOICE_KWS_FLUSH_URL"
       } >"$env_file.tmp"
-      # Preserve existing keys if present.
+      # Preserve existing keys if present (strip prior auto-written headers).
       if [[ -f "$env_file" ]]; then
-        grep -vE '^(VOICE_KWS_INGEST_URL|VOICE_KWS_FLUSH_URL)=' "$env_file" >>"$env_file.tmp" || true
+        grep -vE '^(# auto-written by tnf-voice-kws-boot\.sh|VOICE_KWS_INGEST_URL=|VOICE_KWS_FLUSH_URL=)' "$env_file" >>"$env_file.tmp" || true
       fi
       mv "$env_file.tmp" "$env_file"
       log "wired local KWS ingest → $VOICE_KWS_INGEST_URL"

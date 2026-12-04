@@ -29,7 +29,7 @@ import { useEffect, useRef, useState } from 'react';
 /* ────────────────────────────────────────────── DESIGN TOKENS ── */
 const gradientText = 'bg-clip-text text-transparent bg-gradient-to-r';
 const glassCard =
-  'relative rounded-md border border-white/[0.12] bg-transparent/[0.03] backdrop-blur-md transition-all duration-300';
+  'relative rounded-md border border-white/[0.12] bg-white/[0.03] backdrop-blur-md transition-all duration-300';
 const accentCyan = 'from-cyan-400 to-blue-500';
 const accentPurple = 'from-purple-400 to-indigo-500';
 const accentMixed = 'from-cyan-400 via-purple-400 to-pink-500';
@@ -57,7 +57,7 @@ const FeatureCard = ({
       initial={{ opacity: 0, y: 28 }}
       animate={isInView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.55, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className={`${glassCard} group p-7 hover:border-white/[0.15] hover:bg-transparent/[0.05] hover:shadow-[0_0_40px_rgba(0,200,255,0.06)]`}
+      className={`${glassCard} group p-7 hover:border-white/[0.15] hover:bg-white/[0.05] hover:shadow-[0_0_40px_rgba(0,200,255,0.06)]`}
     >
       <div
         className={`mb-5 inline-flex h-12 w-12 items-center justify-center rounded-md bg-gradient-to-br ${accent} shadow-none`}
@@ -81,7 +81,7 @@ const PlatformBadge = ({ name, delay }: { name: string; delay: number }) => {
       initial={{ opacity: 0, scale: 0.85 }}
       animate={isInView ? { opacity: 1, scale: 1 } : {}}
       transition={{ duration: 0.4, delay }}
-      className="flex items-center gap-2 rounded-full border border-white/[0.12] bg-transparent/[0.04] px-5 py-2.5 text-sm font-medium text-slate-300 backdrop-blur-sm transition-all hover:border-cyan-500/30 hover:bg-transparent/[0.07]"
+      className="flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-slate-300 backdrop-blur-sm transition-all hover:border-cyan-500/30 hover:bg-white/[0.07]"
     >
       <div className="h-2 w-2 rounded-full bg-green-400 shadow-[0_0_6px_rgba(74,222,128,0.6)]" />
       {name}
@@ -162,7 +162,7 @@ const PricingCard = ({
       className={`relative flex flex-col rounded-md border p-4 ${
         highlighted
           ? 'border-cyan-500/40 bg-gradient-to-b from-cyan-500/[0.08] to-transparent shadow-[0_0_60px_rgba(0,200,255,0.1)]'
-          : 'border-white/[0.12] bg-transparent/[0.03]'
+          : 'border-white/[0.12] bg-white/[0.03]'
       }`}
     >
       {badge && (
@@ -195,7 +195,7 @@ const PricingCard = ({
         className={`inline-flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-bold transition-all duration-200 ${
           highlighted
             ? 'bg-gradient-to-r from-cyan-500 to-purple-500 text-white shadow-none hover:shadow-cyan-500/30 hover:scale-[1.02] active:scale-[0.98]'
-            : 'border border-white/[0.12] bg-transparent/[0.05] text-white hover:bg-transparent/[0.1] active:scale-[0.98]'
+            : 'border border-white/[0.12] bg-white/[0.05] text-white hover:bg-white/[0.1] active:scale-[0.98]'
         }`}
       >
         {cta}
@@ -390,7 +390,7 @@ export default function ConnectExtensionPage() {
                 Fuse Connect
               </span>
             </span>
-            <span className="ml-2 rounded-md bg-transparent/[0.06] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+            <span className="ml-2 rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
               v8.0
             </span>
           </div>
@@ -484,7 +484,7 @@ export default function ConnectExtensionPage() {
               href="https://github.com/whodaniel"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2.5 rounded-md border border-white/[0.12] bg-transparent/[0.04] px-8 py-2 text-base font-bold text-white backdrop-blur-sm transition-all hover:bg-transparent/[0.08] active:scale-[0.97]"
+              className="inline-flex items-center gap-2.5 rounded-md border border-white/[0.12] bg-white/[0.04] px-8 py-2 text-base font-bold text-white backdrop-blur-sm transition-all hover:bg-white/[0.08] active:scale-[0.97]"
             >
               <Code2 className="h-5 w-5" />
               View on GitHub
@@ -642,7 +642,7 @@ export default function ConnectExtensionPage() {
               transition={{ duration: 0.6, delay: 0.15 }}
               className="rounded-md border border-white/[0.12] bg-[#0c0c12] p-1 shadow-none"
             >
-              <div className="flex items-center justify-between rounded-t-xl border-b border-white/[0.06] bg-transparent/[0.02] px-4 py-2">
+              <div className="flex items-center justify-between rounded-t-xl border-b border-white/[0.06] bg-white/[0.02] px-4 py-2">
                 <div className="flex items-center gap-2">
                   <div className="h-3 w-3 rounded-full bg-red-500/60" />
                   <div className="h-3 w-3 rounded-full bg-yellow-500/60" />
@@ -843,7 +843,7 @@ export default function ConnectExtensionPage() {
                 href={link.href}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2.5 rounded-md border border-white/[0.06] bg-transparent/[0.02] px-5 py-2.5 text-sm font-medium text-slate-400 transition-all hover:border-white/[0.12] hover:bg-transparent/[0.05] hover:text-white"
+                className="flex items-center gap-2.5 rounded-md border border-white/[0.06] bg-white/[0.02] px-5 py-2.5 text-sm font-medium text-slate-400 transition-all hover:border-white/[0.12] hover:bg-white/[0.05] hover:text-white"
               >
                 <link.icon className="h-4 w-4" />
                 {link.label}

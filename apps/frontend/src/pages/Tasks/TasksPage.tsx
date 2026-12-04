@@ -275,7 +275,7 @@ export default function TasksPage() {
               />
             </div>
 
-            <div className="bg-transparent/5 rounded-md p-1 flex border border-white/10 h-12 items-center">
+            <div className="bg-white/5 rounded-md p-1 flex border border-white/10 h-12 items-center">
               <IconButton
                 icon={List}
                 onClick={() => setViewMode('list')}
@@ -302,7 +302,7 @@ export default function TasksPage() {
         <GlassCard className="overflow-hidden p-0">
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-transparent/5 border-b border-white/10">
+              <thead className="bg-white/5 border-b border-white/10">
                 <tr>
                   <th className="px-3 py-2 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Task
@@ -328,7 +328,7 @@ export default function TasksPage() {
                 {sortedTasks.map((task, index) => (
                   <motion.tr
                     key={task.id}
-                    className="hover:bg-transparent/5 transition-colors group"
+                    className="hover:bg-white/5 transition-colors group"
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05 }}
@@ -352,7 +352,7 @@ export default function TasksPage() {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <div className="flex items-center gap-2">
-                        <div className="w-24 bg-transparent/10 rounded-full h-1.5">
+                        <div className="w-24 bg-white/10 rounded-full h-1.5">
                           <div
                             className="bg-blue-500 h-1.5 rounded-full"
                             style={{ width: `${task.progress}%` }}
@@ -366,6 +366,9 @@ export default function TasksPage() {
                         icon={MoreVertical}
                         variant="ghost"
                         size="sm"
+                        tooltip="View Task Details"
+                        aria-label={`View details for ${task.title}`}
+                        onClick={() => navigate(`/tasks/${task.id}`)}
                         className="text-muted-foreground hover:text-white"
                       />
                     </td>
@@ -376,7 +379,7 @@ export default function TasksPage() {
           </div>
         </GlassCard>
       ) : (
-        <div className="flex md:grid md:grid-cols-4 gap-4 overflow-x-auto pb-4 h-[calc(100vh-280px)] snap-x snap-mandatory md:snap-none">
+        <div className="flex md:grid md:grid-cols-4 gap-4 overflow-x-auto pb-4 min-h-[420px] snap-x snap-mandatory md:snap-none">
           {(['pending', 'in-progress', 'completed', 'cancelled'] as const).map((status) => {
             const statusTasks = sortedTasks.filter((t) => t.status === status);
             return (
@@ -384,7 +387,7 @@ export default function TasksPage() {
                 key={status}
                 className="flex flex-col gap-4 min-w-[280px] snap-center md:snap-align-none"
               >
-                <div className="flex items-center justify-between p-2 rounded-md bg-transparent/5 border border-white/10">
+                <div className="flex items-center justify-between p-2 rounded-md bg-white/5 border border-white/10">
                   <h3 className="text-sm font-bold capitalize text-gray-200">
                     {status.replace('-', ' ')}
                   </h3>
@@ -403,7 +406,7 @@ export default function TasksPage() {
                         transition={{ delay: index * 0.05 }}
                       >
                         <GlassCard
-                          className="p-4 hover:border-blue-500/50 transition-colors cursor-pointer group hover:bg-transparent/10"
+                          className="p-4 hover:border-blue-500/50 transition-colors cursor-pointer group hover:bg-white/10"
                           onClick={() => navigate(`/tasks/${task.id}`)}
                         >
                           <div className="flex justify-between items-start mb-2">
@@ -412,7 +415,13 @@ export default function TasksPage() {
                               icon={MoreVertical}
                               variant="ghost"
                               size="sm"
-                              className="opacity-0 group-hover:opacity-100 transition-opacity"
+                              tooltip="View Task Details"
+                              aria-label={`View details for ${task.title}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigate(`/tasks/${task.id}`);
+                              }}
+                              className="opacity-70 group-hover:opacity-100 focus:opacity-100 transition-opacity"
                             />
                           </div>
                           <h4 className="text-sm font-semibold text-white mb-1 line-clamp-2">
@@ -443,7 +452,7 @@ export default function TasksPage() {
                           </div>
 
                           <div className="mt-3">
-                            <div className="w-full bg-transparent/10 rounded-full h-1">
+                            <div className="w-full bg-white/10 rounded-full h-1">
                               <div
                                 className={`h-1 rounded-full ${task.progress === 100 ? 'bg-green-500' : 'bg-blue-500'}`}
                                 style={{ width: `${task.progress}%` }}

@@ -287,7 +287,7 @@ const AgentDashboard: React.FC = () => {
         {/* Filters and Search */}
         <motion.div
           variants={itemVariants}
-          className="bg-transparent/5 backdrop-blur-3xl border border-white/10 rounded-md shadow-none p-4 mb-8 hover:border-white/20 transition-all group"
+          className="bg-white/5 backdrop-blur-3xl border border-white/10 rounded-md shadow-none p-4 mb-8 hover:border-white/20 transition-all group"
         >
           <div className="flex flex-col lg:flex-row gap-4">
             <div className="flex-1">
@@ -332,11 +332,11 @@ const AgentDashboard: React.FC = () => {
                 </select>
               </div>
 
-              <div className="h-full w-px bg-transparent/10 mx-2 hidden lg:block" />
+              <div className="h-full w-px bg-white/10 mx-2 hidden lg:block" />
 
               <button
                 onClick={() => setShowFilters(!showFilters)}
-                className={`p-3 rounded-md border transition-all ${showFilters ? 'bg-cyan-500 border-cyan-400 text-white shadow-[0_0_20px_rgba(6,182,212,0.4)]' : 'bg-transparent/5 border-white/10 text-slate-400 hover:border-white/20'}`}
+                className={`p-3 rounded-md border transition-all ${showFilters ? 'bg-cyan-500 border-cyan-400 text-white shadow-[0_0_20px_rgba(6,182,212,0.4)]' : 'bg-white/5 border-white/10 text-slate-400 hover:border-white/20'}`}
                 title="Advanced Controls"
               >
                 <Filter className="w-5 h-5" />
@@ -402,7 +402,7 @@ const AgentDashboard: React.FC = () => {
 
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <button className="p-2 hover:bg-transparent/10 rounded-md transition-colors text-slate-400 hover:text-white">
+                          <button className="p-2 hover:bg-white/10 rounded-md transition-colors text-slate-400 hover:text-white">
                             <MoreVertical className="w-5 h-5" />
                           </button>
                         </DropdownMenuTrigger>
@@ -412,7 +412,7 @@ const AgentDashboard: React.FC = () => {
                         >
                           <DropdownMenuItem
                             onClick={() => handleAgentAction(agent.id, 'edit')}
-                            className="hover:bg-transparent/10 cursor-pointer p-3"
+                            className="hover:bg-white/10 cursor-pointer p-3"
                           >
                             <Pencil className="w-4 h-4 mr-3 text-cyan-400" />
                             Signature Edit
@@ -424,7 +424,7 @@ const AgentDashboard: React.FC = () => {
                                 agent.status === 'active' ? 'pause' : 'start'
                               )
                             }
-                            className="hover:bg-transparent/10 cursor-pointer p-3"
+                            className="hover:bg-white/10 cursor-pointer p-3"
                           >
                             {agent.status === 'active' ? (
                               <>
@@ -440,7 +440,7 @@ const AgentDashboard: React.FC = () => {
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => navigate(`/dashboard/agents/${agent.id}`)}
-                            className="hover:bg-transparent/10 cursor-pointer p-3"
+                            className="hover:bg-white/10 cursor-pointer p-3"
                           >
                             <BarChart className="w-4 h-4 mr-3 text-purple-400" />
                             Deep Analytics
@@ -456,7 +456,7 @@ const AgentDashboard: React.FC = () => {
 
                     {/* Metrics Grid */}
                     <div className="grid grid-cols-2 gap-4 mb-8">
-                      <div className="bg-transparent/2 p-3 rounded-md border border-white/10">
+                      <div className="bg-white/[0.03] p-3 rounded-md border border-white/10">
                         <p className="text-[10px] font-black uppercase tracking-widest text-slate-600 mb-1">
                           Success
                         </p>
@@ -464,7 +464,7 @@ const AgentDashboard: React.FC = () => {
                           {agent.successRate}%
                         </p>
                       </div>
-                      <div className="bg-transparent/2 p-3 rounded-md border border-white/10">
+                      <div className="bg-white/[0.03] p-3 rounded-md border border-white/10">
                         <p className="text-[10px] font-black uppercase tracking-widest text-slate-600 mb-1">
                           Total Load
                         </p>
@@ -517,7 +517,7 @@ const AgentDashboard: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-22"
           >
-            <div className="w-24 h-24 bg-transparent/5 rounded-full flex items-center justify-center mx-auto mb-8 border border-white/10 shadow-[0_0_40px_rgba(255,255,255,0.05)]">
+            <div className="w-24 h-24 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-8 border border-white/10 shadow-[0_0_40px_rgba(255,255,255,0.05)]">
               <Cpu className="w-10 h-10 text-slate-600 animate-pulse" />
             </div>
             <h3 className="text-2xl font-bold text-white mb-3">No entities detected in sector</h3>

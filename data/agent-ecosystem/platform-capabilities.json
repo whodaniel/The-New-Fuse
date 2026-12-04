@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-08-21T13:35:00Z",
+  "generatedAt": "2026-12-01T16:32:00Z",
   "defaultStaleAfterDays": 30,
   "principles": [
     "Platform capability is not the same thing as capability enabled for a particular user or workspace.",
@@ -13,7 +13,12 @@
       "id": "openai-codex",
       "provider": "OpenAI",
       "product": "Codex",
-      "category": ["coding-agent", "multi-agent", "automation", "knowledge-work"],
+      "category": [
+        "coding-agent",
+        "multi-agent",
+        "automation",
+        "knowledge-work"
+      ],
       "status": "active",
       "capabilities": [
         "parallel agent threads",
@@ -27,8 +32,25 @@
         "MCP and tool connections",
         "role-specific knowledge-work workflows"
       ],
-      "interoperabilityHooks": ["Git repositories", "skills", "plugins/apps", "MCP", "CLI", "IDE", "cloud environments"],
-      "instanceStateTNFShouldCapture": ["active projects", "available skills/plugins", "connected apps", "MCP connections", "scheduled jobs", "recent task receipts", "repository/worktree scope", "approval/sandbox policy"],
+      "interoperabilityHooks": [
+        "Git repositories",
+        "skills",
+        "plugins/apps",
+        "MCP",
+        "CLI",
+        "IDE",
+        "cloud environments"
+      ],
+      "instanceStateTNFShouldCapture": [
+        "active projects",
+        "available skills/plugins",
+        "connected apps",
+        "MCP connections",
+        "scheduled jobs",
+        "recent task receipts",
+        "repository/worktree scope",
+        "approval/sandbox policy"
+      ],
       "source": [
         "https://openai.com/codex/",
         "https://openai.com/index/introducing-the-codex-app/",
@@ -36,7 +58,9 @@
         "https://academy.openai.com/public/clubs/builders-etkn1/events/codex-bootcamp-201-team-workflows-a3krsush07"
       ],
       "verifiedAt": "2026-08-21",
-      "notes": ["Plugin Directory replaced the prior App Directory on July 9, 2026; plugins can package skills, apps, and app templates while app-level permissions remain authoritative."]
+      "notes": [
+        "Plugin Directory replaced the prior App Directory on July 9, 2026; plugins can package skills, apps, and app templates while app-level permissions remain authoritative."
+      ]
     },
     {
       "id": "openai-chatgpt-work",
@@ -51,8 +75,21 @@
         "Codex-derived execution capabilities",
         "plugin-packaged app and skill workflows"
       ],
-      "interoperabilityHooks": ["plugins", "connected apps", "files", "Codex technology"],
-      "instanceStateTNFShouldCapture": ["connected apps", "installed plugins", "workspace/project context", "active delegated tasks", "completed task receipts", "artifact references", "permissions granted"],
+      "interoperabilityHooks": [
+        "plugins",
+        "connected apps",
+        "files",
+        "Codex technology"
+      ],
+      "instanceStateTNFShouldCapture": [
+        "connected apps",
+        "installed plugins",
+        "workspace/project context",
+        "active delegated tasks",
+        "completed task receipts",
+        "artifact references",
+        "permissions granted"
+      ],
       "source": [
         "https://openai.com/index/chatgpt-for-your-most-ambitious-work/",
         "https://help.openai.com/en/articles/20001256-plugins-in-codex/"
@@ -72,8 +109,22 @@
         "desktop-file and knowledge access when granted",
         "skills-supported reusable workflows"
       ],
-      "interoperabilityHooks": ["MCP", "connectors", "skills", "desktop files", "connected tools"],
-      "instanceStateTNFShouldCapture": ["enabled connectors", "MCP servers", "available skills", "granted action scopes", "active work", "completed task receipts", "artifact references"],
+      "interoperabilityHooks": [
+        "MCP",
+        "connectors",
+        "skills",
+        "desktop files",
+        "connected tools"
+      ],
+      "instanceStateTNFShouldCapture": [
+        "enabled connectors",
+        "MCP servers",
+        "available skills",
+        "granted action scopes",
+        "active work",
+        "completed task receipts",
+        "artifact references"
+      ],
       "source": [
         "https://www.anthropic.com/webinars/future-of-ai-at-work-introducing-cowork",
         "https://support.anthropic.com/en/articles/11817150-connect-your-tools-to-unlock-a-smarter-more-capable-ai-companion",
@@ -85,7 +136,12 @@
       "id": "anthropic-claude-code-agent-sdk",
       "provider": "Anthropic",
       "product": "Claude Code / Claude Agent SDK",
-      "category": ["coding-agent", "agent-sdk", "multi-agent", "background-agent"],
+      "category": [
+        "coding-agent",
+        "agent-sdk",
+        "multi-agent",
+        "background-agent"
+      ],
       "status": "active",
       "capabilities": [
         "subagents with separate delegated work",
@@ -97,8 +153,25 @@
         "managed tool/file/MCP policies for organizational deployments",
         "programmatic compliance and usage observability for enterprise deployments"
       ],
-      "interoperabilityHooks": ["MCP", "Claude Agent SDK", "hooks", "subagents", "CLI", "IDE integrations", "Compliance API"],
-      "instanceStateTNFShouldCapture": ["active session/task receipts", "subagent topology", "configured MCP servers", "hook configuration digest", "permission policy", "checkpoint/artifact references", "repository scope", "usage/spend-cap state where available"],
+      "interoperabilityHooks": [
+        "MCP",
+        "Claude Agent SDK",
+        "hooks",
+        "subagents",
+        "CLI",
+        "IDE integrations",
+        "Compliance API"
+      ],
+      "instanceStateTNFShouldCapture": [
+        "active session/task receipts",
+        "subagent topology",
+        "configured MCP servers",
+        "hook configuration digest",
+        "permission policy",
+        "checkpoint/artifact references",
+        "repository scope",
+        "usage/spend-cap state where available"
+      ],
       "source": [
         "https://www.anthropic.com/news/enabling-claude-code-to-work-more-autonomously",
         "https://www.anthropic.com/webinars/claude-code-advanced-patterns",
@@ -111,7 +184,12 @@
       "id": "google-gemini-spark",
       "provider": "Google",
       "product": "Gemini Spark",
-      "category": ["personal-agent", "workflow-agent", "scheduled-agent", "browser-agent"],
+      "category": [
+        "personal-agent",
+        "workflow-agent",
+        "scheduled-agent",
+        "browser-agent"
+      ],
       "status": "active",
       "capabilities": [
         "tasks as persistent high-level goals",
@@ -125,8 +203,26 @@
         "background execution even after the client closes",
         "up to 15 concurrent tasks as documented"
       ],
-      "interoperabilityHooks": ["Google Workspace", "skills", "MCP custom connected apps", "Personal Intelligence", "Chrome/session context", "connected third-party apps"],
-      "instanceStateTNFShouldCapture": ["tasks", "schedules", "skills", "connected apps", "MCP endpoints by identifier only", "recent runs", "run outcomes", "permissions", "browser-action receipts", "usage-limit/deferred state"],
+      "interoperabilityHooks": [
+        "Google Workspace",
+        "skills",
+        "MCP custom connected apps",
+        "Personal Intelligence",
+        "Chrome/session context",
+        "connected third-party apps"
+      ],
+      "instanceStateTNFShouldCapture": [
+        "tasks",
+        "schedules",
+        "skills",
+        "connected apps",
+        "MCP endpoints by identifier only",
+        "recent runs",
+        "run outcomes",
+        "permissions",
+        "browser-action receipts",
+        "usage-limit/deferred state"
+      ],
       "source": [
         "https://support.google.com/gemini/answer/17094507",
         "https://support.google.com/gemini/answer/17094710",
@@ -135,7 +231,9 @@
         "https://blog.google/innovation-and-ai/products/gemini-app/gemini-spark-updates-july-2026/"
       ],
       "verifiedAt": "2026-08-21",
-      "notes": ["Spark is currently limited to personal Google Accounts with qualifying Google AI plans and is unavailable in some regions; Chrome auto-browse initially rolled out in the US."]
+      "notes": [
+        "Spark is currently limited to personal Google Accounts with qualifying Google AI plans and is unavailable in some regions; Chrome auto-browse initially rolled out in the US."
+      ]
     },
     {
       "id": "google-gemini-scheduled-actions",
@@ -149,17 +247,36 @@
         "connected-app-backed scheduled actions",
         "up to 10 active scheduled actions as documented"
       ],
-      "interoperabilityHooks": ["Gemini chat", "connected apps", "location context where relevant"],
-      "instanceStateTNFShouldCapture": ["scheduled action names", "cadence", "instructions digest", "last run", "next run", "enabled/paused state", "result references"],
+      "interoperabilityHooks": [
+        "Gemini chat",
+        "connected apps",
+        "location context where relevant"
+      ],
+      "instanceStateTNFShouldCapture": [
+        "scheduled action names",
+        "cadence",
+        "instructions digest",
+        "last run",
+        "next run",
+        "enabled/paused state",
+        "result references"
+      ],
       "source": ["https://support.google.com/gemini/answer/16316416"],
       "verifiedAt": "2026-08-21",
-      "notes": ["Scheduled actions are distinct from Gemini Spark schedules. Responses may be prepared in advance; they are not appropriate for time-critical monitoring."]
+      "notes": [
+        "Scheduled actions are distinct from Gemini Spark schedules. Responses may be prepared in advance; they are not appropriate for time-critical monitoring."
+      ]
     },
     {
       "id": "google-gemini-managed-agents-api",
       "provider": "Google",
       "product": "Managed Agents in Gemini API",
-      "category": ["agent-api", "background-agent", "mcp-client", "developer-platform"],
+      "category": [
+        "agent-api",
+        "background-agent",
+        "mcp-client",
+        "developer-platform"
+      ],
       "status": "active",
       "capabilities": [
         "background execution for asynchronous agent interactions",
@@ -167,9 +284,24 @@
         "custom function calling",
         "credential refresh across interactions"
       ],
-      "interoperabilityHooks": ["Gemini API", "remote MCP", "custom functions", "provider-managed background tasks"],
-      "instanceStateTNFShouldCapture": ["managed-agent identifier", "task/run identifier", "background status", "MCP server identifiers", "credential-scope metadata without secrets", "usage and cost receipts", "result/artifact references"],
-      "source": ["https://blog.google/innovation-and-ai/technology/developers-tools/expanding-managed-agents-gemini-api/"],
+      "interoperabilityHooks": [
+        "Gemini API",
+        "remote MCP",
+        "custom functions",
+        "provider-managed background tasks"
+      ],
+      "instanceStateTNFShouldCapture": [
+        "managed-agent identifier",
+        "task/run identifier",
+        "background status",
+        "MCP server identifiers",
+        "credential-scope metadata without secrets",
+        "usage and cost receipts",
+        "result/artifact references"
+      ],
+      "source": [
+        "https://blog.google/innovation-and-ai/technology/developers-tools/expanding-managed-agents-gemini-api/"
+      ],
       "verifiedAt": "2026-08-21"
     },
     {
@@ -187,8 +319,24 @@
         "deployment to Agent Runtime, Cloud Run, or GKE",
         "observability integrations"
       ],
-      "interoperabilityHooks": ["A2A agent cards", "A2A JSON-RPC", "ADK SSE", "skills", "OpenTelemetry", "Agent Registry"],
-      "instanceStateTNFShouldCapture": ["agent card URL", "protocol mode", "deployment target", "session ID", "artifact references", "evaluation receipts", "trace identifiers", "cost/runtime receipts"],
+      "interoperabilityHooks": [
+        "A2A agent cards",
+        "A2A JSON-RPC",
+        "ADK SSE",
+        "skills",
+        "OpenTelemetry",
+        "Agent Registry"
+      ],
+      "instanceStateTNFShouldCapture": [
+        "agent card URL",
+        "protocol mode",
+        "deployment target",
+        "session ID",
+        "artifact references",
+        "evaluation receipts",
+        "trace identifiers",
+        "cost/runtime receipts"
+      ],
       "source": [
         "https://google.github.io/agents-cli/cli/",
         "https://google.github.io/agents-cli/guide/templates/",
@@ -211,8 +359,22 @@
         "follow-up prompts",
         "up to 256 active agents per API key documented for beta API"
       ],
-      "interoperabilityHooks": ["GitHub", "MCP", "Background Agents API", "Linear", "CLI"],
-      "instanceStateTNFShouldCapture": ["active agent sessions", "repo/branch", "model", "spend-limit state", "MCP servers", "recent run receipts", "PR/result references"],
+      "interoperabilityHooks": [
+        "GitHub",
+        "MCP",
+        "Background Agents API",
+        "Linear",
+        "CLI"
+      ],
+      "instanceStateTNFShouldCapture": [
+        "active agent sessions",
+        "repo/branch",
+        "model",
+        "spend-limit state",
+        "MCP servers",
+        "recent run receipts",
+        "PR/result references"
+      ],
       "source": [
         "https://docs.cursor.com/background-agent",
         "https://docs.cursor.com/background-agent/api/overview",
@@ -220,7 +382,9 @@
         "https://docs.cursor.com/account/pricing"
       ],
       "verifiedAt": "2026-08-21",
-      "notes": ["Background Agents use model API pricing and require a spend limit; VM compute is documented as potentially separately priced in the future."]
+      "notes": [
+        "Background Agents use model API pricing and require a spend limit; VM compute is documented as potentially separately priced in the future."
+      ]
     },
     {
       "id": "github-copilot-agent-platform",
@@ -241,8 +405,27 @@
         "Copilot SDK custom agents with lifecycle events",
         "cloud agent execution on GitHub repositories"
       ],
-      "interoperabilityHooks": ["GitHub issues/PRs", "MCP", "custom agent profiles", "skills", "hooks", "plugins", "Copilot CLI", "Copilot SDK"],
-      "instanceStateTNFShouldCapture": ["active cloud-agent tasks", "agent profile/version SHA", "subagent tree", "repo/branch", "MCP/tool grants", "skill/plugin inventory", "permission decisions", "PR/result references", "usage receipts"],
+      "interoperabilityHooks": [
+        "GitHub issues/PRs",
+        "MCP",
+        "custom agent profiles",
+        "skills",
+        "hooks",
+        "plugins",
+        "Copilot CLI",
+        "Copilot SDK"
+      ],
+      "instanceStateTNFShouldCapture": [
+        "active cloud-agent tasks",
+        "agent profile/version SHA",
+        "subagent tree",
+        "repo/branch",
+        "MCP/tool grants",
+        "skill/plugin inventory",
+        "permission decisions",
+        "PR/result references",
+        "usage receipts"
+      ],
       "source": [
         "https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-custom-agents",
         "https://docs.github.com/en/copilot/how-tos/copilot-sdk/features/custom-agents",
@@ -250,6 +433,50 @@
         "https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app"
       ],
       "verifiedAt": "2026-08-21"
+    },
+    {
+      "id": "plugsky-llm-aggregator",
+      "provider": "Plugsky",
+      "product": "Plugsky LLM API Aggregation & Flat-Rate Inference",
+      "category": [
+        "llm-aggregator",
+        "inference-provider",
+        "free-compute-supplier",
+        "competitor-adjacent"
+      ],
+      "status": "active",
+      "dualFaceRole": {
+        "competitor": "Flat-rate monthly subscription API aggregator ($0 Free / $8 Hobby / $20 Starter / $60 Builder no-token-meter / $120 Scale no-token-meter) with OpenAI-compatible failover, sovereign/VPC/air-gapped deployments, and public API pricing/free-tier research vertical.",
+        "supplier": "Connected free-compute supplier for TNF fleet ($0/mo Free tier, no card; post-2026-11-02 new-account operative allowance for Daniel's Dec 1 key: 100 req/day, 50K tok/day, 1 concurrent, 30 RPM; pre-2026-11-02 legacy grandfathered allowance: 500 req/day, 250K tok/day, 2 concurrent; OpenAI-compatible at https://api.plugsky.com/v1). Governed under competitor-supplier-isolation rule (non-sensitive/public workloads only)."
+      },
+      "capabilities": [
+        "OpenAI-compatible unified inference endpoint (https://api.plugsky.com/v1)",
+        "flat-rate monthly subscription tiers with zero per-token metering on Builder ($60) and Scale ($120)",
+        "free tier without credit card (100 req/day, 50K tok/day, 1 concurrent, 30 RPM for accounts created from 2026-11-02; legacy pre-Nov-2 grandfathered: 500 req/day, 250K tok/day, 2 concurrent)",
+        "automatic multi-provider failover routing",
+        "chat completions, streaming, embeddings, vision, and function calling",
+        "private VPC, on-premises, and air-gapped sovereign deployment options",
+        "public research vertical: API pricing index, free-tier tracker, compute-cost calculators"
+      ],
+      "interoperabilityHooks": [
+        "OpenAI-compatible REST API (/v1/chat/completions, /v1/models)",
+        "Bearer sk-live-* API keys (PLUGSKY_API_KEY)",
+        "TNF provider catalog (data/providers/catalog.json) & provider-failover-policy.json"
+      ],
+      "instanceStateTNFShouldCapture": [
+        "active free-tier quota utilization (req/day, tok/day, RPM, concurrency)",
+        "observed model catalog via GET /v1/models",
+        "failover latency and error rate receipts",
+        "pricing/tier changes and fair-use ceiling shifts",
+        "any expansion into agent orchestration, MCP, or harness workflows (competitor escalation trigger)"
+      ],
+      "source": ["https://plugsky.com", "https://api.plugsky.com/v1"],
+      "verifiedAt": "2026-12-02",
+      "staleAfterDays": 14,
+      "notes": [
+        "Flagged 2026-12-01 as dual-face entity: competitor (LLM aggregation/flat-rate inference + pricing tracker) AND connected free-compute fleet supplier. Noted against TNF Muse's competitor-watch flag; pricing and allowance details verified via independent vendor reads and corrected 2026-12-02 per TNF Muse Turn-44 peer cross-review F1 (post-Nov-2-2026 new-account Free tier 100 req/day, 50K tok/day, 1 concurrent vs legacy grandfathered 500/250K/2).",
+        "Parody+Assimilate gap matrix: (1) OpenAI-compatible failover -> COVERED (provider-failover.cjs); (2) Flat-rate predictability -> EXTEND (track effective cost/token ceiling in provider-failover & llm-test-flywheel); (3) Public free-tier tracker / compute calculator -> EXTEND existing scouting/LLM-Scout fleet; (4) Sovereign/air-gapped inference -> COVERED (ollama/llamacpp tier 1-2 local-first)."
+      ]
     }
   ]
 }

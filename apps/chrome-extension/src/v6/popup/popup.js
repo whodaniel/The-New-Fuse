@@ -3,6 +3,15 @@
  */
 
 import {
+  AUTO_SEND_STORAGE_KEY,
+  clearDomainAutoSendPermission,
+  createDefaultAutoSendStore,
+  loadAutoSendPermissions,
+  normalizeAutoSendStore,
+  setDomainAutoSendPermission,
+  setGlobalAutoSendPermission,
+} from '../shared/auto-send-permissions.js';
+import {
   API_URLS,
   DEFAULT_NODES,
   NATIVE_HOST_NAME,
@@ -72,6 +81,7 @@ class FuseConnectPopup {
       sidePanelPair: null,
       pageAgent: null,
       sidePanelAgent: null,
+      autoSendPermissions: createDefaultAutoSendStore(),
     };
 
     /** AI Bookmark Organizer tab state — separate from the legacy `settings` blob above;
@@ -665,6 +675,59 @@ class FuseConnectPopup {
         this.removeManagedSite(site);
       }
     });
+
+    // Unattended Auto-Send permissions
+    document.getElementById('auto-send-global')?.addEventListener('change', async (e) => {
+      const store = await setGlobalAutoSendPermission(!!e.target.checked, 'popup-settings');
+      this.state.autoSendPermissions = store;
+      this.updateAutoSendPermissionsUI();
+      this.showToast(
+        store.globalAutoSend
+          ? 'Unattended auto-send enabled across AI tabs'
+          : 'Global unattended auto-send turned OFF'
+      );
+    });
+
+    document.getElementById('auto-send-allow-domain-btn')?.addEventListener('click', () => {
+      void this.addAutoSendDomainRule(true);
+    });
+
+    document.getElementById('auto-send-deny-domain-btn')?.addEventListener('click', () => {
+      void this.addAutoSendDomainRule(false);
+    });
+
+    document.getElementById('auto-send-domains-list')?.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-autosend-action]');
+      if (!btn) return;
+      const action = btn.dataset.autosendAction;
+      const domain = btn.dataset.domain;
+      if (!domain) return;
+      if (action === 'remove') {
+        this.state.autoSendPermissions = await clearDomainAutoSendPermission(domain);
+        this.updateAutoSendPermissionsUI();
+      } else if (action === 'toggle') {
+        const current = this.state.autoSendPermissions?.domains?.[domain];
+        this.state.autoSendPermissions = await setDomainAutoSendPermission(
+          domain,
+          !(current?.granted === true),
+          'popup-settings'
+        );
+        this.updateAutoSendPermissionsUI();
+      }
+    });
+
+    try {
+      chrome.storage?.onChanged?.addListener((changes, areaName) => {
+        if (areaName === 'local' && changes[AUTO_SEND_STORAGE_KEY]) {
+          this.state.autoSendPermissions = normalizeAutoSendStore(
+            changes[AUTO_SEND_STORAGE_KEY].newValue
+          );
+          this.updateAutoSendPermissionsUI();
+        }
+      });
+    } catch {
+      // ignore if storage listener unavailable
+    }
 
     // Export logs
     document.getElementById('export-logs')?.addEventListener('click', () => {
@@ -2355,8 +2418,13 @@ class FuseConnectPopup {
 
             // Update managed sites list
             this.updateManagedSitesList();
+            this.updateAutoSendPermissionsUI();
           }, 0);
         }
+        void loadAutoSendPermissions().then((store) => {
+          this.state.autoSendPermissions = store;
+          this.updateAutoSendPermissionsUI();
+        });
         resolve();
       });
     });
@@ -2584,6 +2652,55 @@ class FuseConnectPopup {
         btn.disabled = false;
       }
     }
+  }
+
+  updateAutoSendPermissionsUI() {
+    const store = this.state.autoSendPermissions || createDefaultAutoSendStore();
+    const globalToggle = document.getElementById('auto-send-global');
+    if (globalToggle) {
+      globalToggle.checked = !!store.globalAutoSend;
+    }
+
+    const list = document.getElementById('auto-send-domains-list');
+    if (!list) return;
+
+    const entries = Object.values(store.domains || {});
+    if (entries.length === 0) {
+      list.innerHTML = '<div class="empty-sites">No per-site auto-send rules yet</div>';
+      return;
+    }
+
+    list.innerHTML = entries
+      .map((entry) => {
+        const safeDomain = this.escapeHtml(entry.domain);
+        const badgeColor = entry.granted ? '#00ff88' : '#ffb800';
+        const label = entry.granted ? 'Allowed' : 'Draft Only';
+        return `
+          <div class="site-item">
+            <span class="site-url">${safeDomain} <strong style="color:${badgeColor}; font-size:10px;">(${label})</strong></span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button class="btn-secondary" data-autosend-action="toggle" data-domain="${safeDomain}" style="padding:2px 6px; font-size:10px;">Flip</button>
+              <button class="delete-site-btn" data-autosend-action="remove" data-domain="${safeDomain}" title="Remove">✕</button>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  async addAutoSendDomainRule(granted) {
+    const input = document.getElementById('auto-send-domain-input');
+    const raw = input?.value?.trim();
+    if (!raw) return;
+
+    this.state.autoSendPermissions = await setDomainAutoSendPermission(
+      raw,
+      granted,
+      'popup-settings'
+    );
+    if (input) input.value = '';
+    this.updateAutoSendPermissionsUI();
+    this.showToast(granted ? `Auto-send allowed for ${raw}` : `${raw} set to Draft Only`);
   }
 
   updateManagedSitesList() {

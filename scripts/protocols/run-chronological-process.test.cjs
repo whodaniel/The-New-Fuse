@@ -100,7 +100,9 @@ test('run-chronological-process executes a registered command and writes state h
       cwd: process.cwd(),
       env: {
         ...process.env,
+        HOME: tempRoot,
         TNF_REPO_ROOT: tempRoot,
+        TNF_CRON_LOAD_GUARD: '0',
       },
       encoding: 'utf8',
     }

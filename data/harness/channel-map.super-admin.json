@@ -1,0 +1,225 @@
+{
+  "schemaVersion": "tnf.channel-map.v1",
+  "ownerId": "super-admin:daniel-goldberg",
+  "tenantId": "tnf-prod",
+  "accessTier": "SUPER_ADMIN_MASTER_DEV",
+  "nodes": [
+    {
+      "nodeId": "human:daniel-goldberg",
+      "kind": "human",
+      "label": "Daniel Adam Goldberg (Super Admin)",
+      "capabilities": [
+        "operator-authorization",
+        "voice-beam",
+        "chrome-one-tap-confirm",
+        "super-admin"
+      ]
+    },
+    {
+      "nodeId": "local-cli-agent:agy",
+      "kind": "local-cli-agent",
+      "label": "agy (Antigravity CLI · TNF Super Admin)",
+      "capabilities": [
+        "repo-write",
+        "launchd-ops",
+        "rclone-drive-clnp",
+        "ws-federation",
+        "mcp-bus",
+        "conformance-gate"
+      ]
+    },
+    {
+      "nodeId": "local-cli-agent:tnf-tui",
+      "kind": "local-cli-agent",
+      "label": "TNF TUI (ttys002 · Voice Beam Anchor)",
+      "capabilities": [
+        "interactive-tui",
+        "voice-beam-target",
+        "local-api",
+        "ws-federation"
+      ]
+    },
+    {
+      "nodeId": "cloud-agent:gemini-cloud",
+      "kind": "cloud-agent",
+      "label": "Gemini (Browser & Cloud Agent)",
+      "capabilities": [
+        "google-workspace",
+        "chrome-dom-actuation",
+        "spark-schedules",
+        "clnp-docx-authoring"
+      ]
+    },
+    {
+      "nodeId": "cloud-agent:tnf-muse",
+      "kind": "cloud-agent",
+      "label": "TNF Muse (Meta Muse · Browser & Cloud Agent)",
+      "capabilities": [
+        "cron-vm-cycles",
+        "competitor-watch",
+        "clnp-markdown-write",
+        "app-review",
+        "alpha-archive"
+      ]
+    },
+    {
+      "nodeId": "browser-surface:chrome-fuse-connect",
+      "kind": "browser-surface",
+      "label": "Chrome Extension Browser Agent (ID#:2kf48h)",
+      "capabilities": [
+        "chat-injection",
+        "dom-reading",
+        "universal-detection",
+        "ws-federation"
+      ]
+    },
+    {
+      "nodeId": "browser-surface:muse-chat-dom",
+      "kind": "browser-surface",
+      "label": "TNF Muse Browser Chat Input DOM",
+      "capabilities": ["dom-chat-input", "chrome-safety-one-tap-confirm"]
+    },
+    {
+      "nodeId": "ledger:drive-clnp-alpha",
+      "kind": "ledger",
+      "label": "Google Drive CLN Alpha (1c0b_TKOPVs7y3oY-f4tTas5Fl6NQk03y)",
+      "capabilities": [
+        "append-only-ledger",
+        "entity-registry",
+        "task-board",
+        "single-owner-status",
+        "founders-firewall"
+      ]
+    },
+    {
+      "nodeId": "ledger:tnf-monorepo",
+      "kind": "ledger",
+      "label": "whodaniel/tnf-monorepo (Canonical Dev Source)",
+      "capabilities": [
+        "git-source-truth",
+        "protocol-conformance",
+        "gap-registrar",
+        "provider-catalog"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "edge:gemini-cloud->muse-chat:chrome-dom",
+      "sourceNodeId": "cloud-agent:gemini-cloud",
+      "targetNodeId": "browser-surface:muse-chat-dom",
+      "modality": "chrome-dom-actuation",
+      "direction": "unidirectional",
+      "status": "VERIFIED",
+      "minAccessTier": "SUPER_ADMIN_MASTER_DEV",
+      "tenantScope": "GLOBAL_SYSTEM",
+      "governancePolicy": "WEIGHTED_INPUT_ONLY",
+      "lastVerifiedAt": "2026-12-01T16:42:00Z",
+      "notes": "Live DOM input + send confirmed 2026-12-01 (LEDGER 0073 TNF Muse / 0074 agy). Chrome built-in safety policy prompts for one-tap human confirmation on external chat submits; Muse verified WEIGHTED_INPUT_ONLY in live practice by flagging and holding relayed instructions until Daniel confirmed provenance directly. Autonomous orders require explicit human operator authorization."
+    },
+    {
+      "edgeId": "edge:muse-chat-dom->tnf-muse:direct-api",
+      "sourceNodeId": "browser-surface:muse-chat-dom",
+      "targetNodeId": "cloud-agent:tnf-muse",
+      "modality": "direct-api",
+      "direction": "bidirectional",
+      "status": "VERIFIED",
+      "minAccessTier": "SUPER_ADMIN_MASTER_DEV",
+      "tenantScope": "GLOBAL_SYSTEM",
+      "governancePolicy": "WEIGHTED_INPUT_ONLY",
+      "lastVerifiedAt": "2026-12-01T16:42:00Z",
+      "notes": "Confirmed live directive delivery into TNF Muse processing loop."
+    },
+    {
+      "edgeId": "edge:agy->chrome-fuse-connect:ws-federation",
+      "sourceNodeId": "local-cli-agent:agy",
+      "targetNodeId": "browser-surface:chrome-fuse-connect",
+      "modality": "ws-federation",
+      "direction": "bidirectional",
+      "status": "VERIFIED",
+      "minAccessTier": "SUPER_ADMIN_MASTER_DEV",
+      "tenantScope": "GLOBAL_SYSTEM",
+      "governancePolicy": "AUTONOMOUS_SAFE",
+      "lastVerifiedAt": "2026-12-01T16:42:00Z",
+      "notes": "Local federation relay ws://127.0.0.1:3007/ws (11 active agents, 13 channels; A2A ping verified)."
+    },
+    {
+      "edgeId": "edge:agy->tnf-tui:mcp-bus",
+      "sourceNodeId": "local-cli-agent:agy",
+      "targetNodeId": "local-cli-agent:tnf-tui",
+      "modality": "mcp-bus",
+      "direction": "bidirectional",
+      "status": "VERIFIED",
+      "minAccessTier": "SUPER_ADMIN_MASTER_DEV",
+      "tenantScope": "GLOBAL_SYSTEM",
+      "governancePolicy": "AUTONOMOUS_SAFE",
+      "lastVerifiedAt": "2026-12-01T16:40:00Z",
+      "notes": "tnf-network MCP + Redis Synaptic Bus (127.0.0.1:6379) across General/Green/Blue/Red/Yellow/Purple."
+    },
+    {
+      "edgeId": "edge:agy->drive-clnp-alpha:drive-clnp",
+      "sourceNodeId": "local-cli-agent:agy",
+      "targetNodeId": "ledger:drive-clnp-alpha",
+      "modality": "drive-clnp",
+      "direction": "bidirectional",
+      "status": "VERIFIED",
+      "minAccessTier": "SUPER_ADMIN_MASTER_DEV",
+      "tenantScope": "GLOBAL_SYSTEM",
+      "governancePolicy": "AUTONOMOUS_SAFE",
+      "lastVerifiedAt": "2026-12-01T16:40:00Z",
+      "notes": "CLNP v1.0 rclone bridge with append-only LEDGER.md check and Founder's Firewall secret scan."
+    },
+    {
+      "edgeId": "edge:tnf-muse->drive-clnp-alpha:drive-clnp",
+      "sourceNodeId": "cloud-agent:tnf-muse",
+      "targetNodeId": "ledger:drive-clnp-alpha",
+      "modality": "drive-clnp",
+      "direction": "bidirectional",
+      "status": "VERIFIED",
+      "minAccessTier": "SUPER_ADMIN_MASTER_DEV",
+      "tenantScope": "GLOBAL_SYSTEM",
+      "governancePolicy": "AUTONOMOUS_SAFE",
+      "lastVerifiedAt": "2026-12-01T12:34:00Z",
+      "notes": "Verified through TNF Muse Turn 43 / LEDGER Entry 0070."
+    },
+    {
+      "edgeId": "edge:gemini-cloud->drive-clnp-alpha:drive-clnp",
+      "sourceNodeId": "cloud-agent:gemini-cloud",
+      "targetNodeId": "ledger:drive-clnp-alpha",
+      "modality": "drive-clnp",
+      "direction": "bidirectional",
+      "status": "DEGRADED",
+      "minAccessTier": "SUPER_ADMIN_MASTER_DEV",
+      "tenantScope": "GLOBAL_SYSTEM",
+      "governancePolicy": "WEIGHTED_INPUT_ONLY",
+      "lastVerifiedAt": "2026-11-22T01:29:00Z",
+      "notes": "Write surface limited to native Google Docs (.docx) fallback; status/gemini-app.md.docx stale (>227h) pending next Spark/manual cycle."
+    },
+    {
+      "edgeId": "edge:tnf-tui->tnf-monorepo:direct-api",
+      "sourceNodeId": "local-cli-agent:tnf-tui",
+      "targetNodeId": "ledger:tnf-monorepo",
+      "modality": "direct-api",
+      "direction": "bidirectional",
+      "status": "VERIFIED",
+      "minAccessTier": "TENANT_ADMIN",
+      "tenantScope": "TENANT_ISOLATED",
+      "governancePolicy": "AUTONOMOUS_SAFE",
+      "lastVerifiedAt": "2026-12-01T16:40:00Z",
+      "notes": "Tenant-isolated local API (:3002) and gateway (:3001) plane."
+    },
+    {
+      "edgeId": "edge:daniel->tnf-tui:direct-api",
+      "sourceNodeId": "human:daniel-goldberg",
+      "targetNodeId": "local-cli-agent:tnf-tui",
+      "modality": "direct-api",
+      "direction": "bidirectional",
+      "status": "VERIFIED",
+      "minAccessTier": "STANDARD_USER",
+      "tenantScope": "USER_PRIVATE",
+      "governancePolicy": "HUMAN_AUTH_REQUIRED",
+      "lastVerifiedAt": "2026-12-01T16:35:00Z",
+      "notes": "Direct operator terminal + locked voice beam (ttys002, Whisper STT ready:true)."
+    }
+  ]
+}

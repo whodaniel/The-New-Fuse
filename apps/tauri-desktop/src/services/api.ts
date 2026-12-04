@@ -111,14 +111,41 @@ class ApiService {
     }
   }
 
+  private inflightRefresh: Promise<string | null> | null = null;
+
+  private async refreshAuthToken(): Promise<string | null> {
+    if (!this.tokenRefresher) return null;
+    if (this.inflightRefresh) return this.inflightRefresh;
+    this.inflightRefresh = Promise.resolve(this.tokenRefresher())
+      .catch(() => null)
+      .finally(() => {
+        this.inflightRefresh = null;
+      });
+    return this.inflightRefresh;
+  }
+
   private async request<T>(
     endpoint: string,
     options: RequestInit = {},
     isRetry = false
   ): Promise<ApiResponse<T>> {
+    let status: number | undefined;
+    const timeoutController = new AbortController();
+    const callerSignal = options.signal;
+    const onCallerAbort = () => timeoutController.abort();
+    if (callerSignal) {
+      if (callerSignal.aborted) {
+        timeoutController.abort();
+      } else {
+        callerSignal.addEventListener('abort', onCallerAbort, { once: true });
+      }
+    }
+    const timeoutId = setTimeout(() => timeoutController.abort(), 10000);
+
     try {
       const targetUrl = `${this.baseUrl}${endpoint}`;
-      const attachToken = Boolean(this.token) && this.shouldAttachToken(targetUrl);
+      const canAttachToken = this.shouldAttachToken(targetUrl);
+      const attachToken = Boolean(this.token) && canAttachToken;
       const headers: HeadersInit = {
         'Content-Type': 'application/json',
         ...(attachToken ? { Authorization: `Bearer ${this.token}` } : {}),
@@ -128,9 +155,11 @@ class ApiService {
       const response = await fetch(targetUrl, {
         ...options,
         headers,
+        signal: timeoutController.signal,
       });
 
       if (!response.ok) {
+        status = response.status;
         if (response.status === 429) {
           const retryAfter = response.headers.get('Retry-After');
           const hint = retryAfter ? ` (retry after ${retryAfter}s)` : '';
@@ -138,31 +167,48 @@ class ApiService {
         }
         if (
           response.status === 401 &&
-          attachToken &&
+          canAttachToken &&
           !isRetry &&
           endpoint !== '/api/auth/supabase' &&
           this.tokenRefresher
         ) {
-          // Platform token (15 min) can legitimately outlive itself mid-session
-          // while the underlying Supabase session is still valid — re-exchange
-          // once before giving up, rather than surfacing a spurious "signed out".
-          const refreshed = await this.tokenRefresher().catch(() => null);
+          // Platform token (15 min) can legitimately outlive itself mid-session,
+          // OR an initial mount request can race ahead of `syncApiToken()`.
+          // Exchange once before surfacing 401 to callers.
+          const refreshed = await this.refreshAuthToken();
           if (refreshed) {
             this.setToken(refreshed);
             return this.request<T>(endpoint, options, true);
           }
         }
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        throw new Error(`HTTP ${response.status}: ${response.statusText || 'Error'}`);
       }
 
       const data = await response.json();
-      return { success: true, data };
+      return { success: true, data, status: response.status };
     } catch (error) {
+      const isTimeoutAbort =
+        error instanceof Error && error.name === 'AbortError' && !options.signal?.aborted;
+      if (isTimeoutAbort) {
+        console.error(`API Timeout [${endpoint}]: request exceeded 10000ms`);
+        return {
+          success: false,
+          error: 'Request timed out — local API did not respond in time.',
+        };
+      }
       console.error(`API Error [${endpoint}]:`, error);
+      const authError = status === 401 || status === 403;
       return {
         success: false,
-        error: friendlyApiError(error),
+        status,
+        authError,
+        error: authError
+          ? `HTTP ${status}: ${status === 403 ? 'Forbidden' : 'Unauthorized'} — REST API reachable, authentication required`
+          : friendlyApiError(error),
       };
+    } finally {
+      clearTimeout(timeoutId);
+      callerSignal?.removeEventListener('abort', onCallerAbort);
     }
   }
 

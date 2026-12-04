@@ -432,7 +432,7 @@ export default function AgentOnboarding(): React.ReactElement {
                     {category.examples.map((example) => (
                       <Badge
                         key={example}
-                        className="bg-transparent/5 text-gray-300 border-white/10 text-xs"
+                        className="bg-white/5 text-gray-300 border-white/10 text-xs"
                       >
                         {example}
                       </Badge>
@@ -508,7 +508,7 @@ export default function AgentOnboarding(): React.ReactElement {
                       className={`cursor-pointer transition-all ${
                         state.profile.capabilities.includes(cap)
                           ? 'bg-blue-500/30 text-blue-300 border-blue-500/50'
-                          : 'bg-transparent/5 text-gray-400 border-white/10 hover:bg-transparent/10'
+                          : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10'
                       }`}
                       onClick={() => toggleCapability(cap)}
                     >
@@ -650,7 +650,7 @@ export default function AgentOnboarding(): React.ReactElement {
                       ? 'bg-green-500 text-white'
                       : index === state.currentStep
                         ? 'bg-blue-500 text-white'
-                        : 'bg-transparent/10 text-gray-400'
+                        : 'bg-white/10 text-gray-400'
                   }`}
                 >
                   {index < state.currentStep ? (
@@ -666,7 +666,7 @@ export default function AgentOnboarding(): React.ReactElement {
               {index < ONBOARDING_STEPS.length - 2 && (
                 <div
                   className={`flex-1 h-0.5 mx-2 ${
-                    index < state.currentStep ? 'bg-green-500' : 'bg-transparent/10'
+                    index < state.currentStep ? 'bg-green-500' : 'bg-white/10'
                   }`}
                 />
               )}

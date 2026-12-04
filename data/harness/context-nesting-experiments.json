@@ -1,0 +1,75 @@
+{
+  "schema": "tnf.context-nesting-experiments/1.0",
+  "updatedAt": "2026-12-02T06:50:00.000Z",
+  "purpose": "Continuous trial-and-error refinement registry for graduated, force-injected live context nesting across TNF agent harnesses.",
+  "zoomDepths": {
+    "D0": {
+      "name": "Live Resource Pulse",
+      "injection": "force-injected-every-turn-zero-and-post-compaction",
+      "maxTokens": 700,
+      "role": "Always-current cloud/local/MCP/peer reachability + active directive + operational caps"
+    },
+    "D1": {
+      "name": "Routing Index",
+      "injection": "task-scoped-stage-b",
+      "maxTokens": 2500,
+      "role": "Domain pointers from FRONTLOAD_MANIFEST, PROTOCOL_MAP, and SKILL_MANIFEST"
+    },
+    "D2": {
+      "name": "Working Spec",
+      "injection": "on-demand-1-hop",
+      "maxTokens": 8000,
+      "role": "Specific SKILL.md, operational runbook, or protocol schema for the claimed task"
+    },
+    "D3": {
+      "name": "Raw Ground Truth",
+      "injection": "queried-never-preloaded",
+      "maxTokens": null,
+      "role": "Live file reads, concordance queries, HTTP/DOM probes, and Drive documents"
+    }
+  },
+  "selectionPolicy": {
+    "activeBaselineVariant": "v2-tiered-matrix",
+    "explorationRateEpsilon": 0.15,
+    "minTrialsPerVariant": 5,
+    "promotionMinLift": 0.03,
+    "rollbackMaxDrop": -0.05
+  },
+  "scoringWeights": {
+    "firstHopResourceHitRate": 0.35,
+    "taskSuccessRate": 0.3,
+    "tokenEfficiency": 0.2,
+    "readPrecision": 0.15,
+    "compactionDriftPenalty": 0.25
+  },
+  "variants": [
+    {
+      "id": "v1-compact-bullets",
+      "status": "candidate",
+      "maxTokens": 600,
+      "hypothesis": "Ultra-dense bulleted Depth-0 lines minimize injected tokens and compaction pressure on smaller-context CLI hosts.",
+      "targetHosts": ["codex", "hermes", "opencode"]
+    },
+    {
+      "id": "v2-tiered-matrix",
+      "status": "active",
+      "maxTokens": 700,
+      "hypothesis": "A 4-plane Markdown table pairing live status with exact 1-hop Depth-1/2 handles maximizes first-hop resource hits across frontier reasoning models.",
+      "targetHosts": ["agy", "claude-code", "gemini", "tnf-muse"]
+    },
+    {
+      "id": "v3-intent-router",
+      "status": "candidate",
+      "maxTokens": 700,
+      "hypothesis": "Intent-first routing rules (task intent -> live cloud/local resource -> 1-hop handle) reduce wasted Depth-3 discovery reads during autonomous tasks.",
+      "targetHosts": [
+        "agy",
+        "claude-code",
+        "codex",
+        "gemini",
+        "hermes",
+        "tnf-muse"
+      ]
+    }
+  ]
+}

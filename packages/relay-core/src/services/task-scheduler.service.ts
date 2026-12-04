@@ -1,4 +1,8 @@
 // packages/relay-core/src/services/task-scheduler.service.ts
+import {
+  buildInternalLedgerHeaders,
+  resolveInternalIngestSecret,
+} from '../utils/internal-ledger-auth.js';
 
 // Assume CONFIG and log are passed or imported
 function log(level: string, category: string, message: string, data: any = {}) {
@@ -180,7 +184,10 @@ export class TaskSchedulerService {
 
   private async fetchLedgerTasks(): Promise<any[]> {
     const base = this.config.LEDGER_API_BASE.replace(/\/$/, '');
+    const headers = buildInternalLedgerHeaders({}, base);
+    const hasInternalSecret = Boolean(resolveInternalIngestSecret(base));
     const urls = [
+      ...(hasInternalSecret ? [`${base}/api/unified-ledger/internal/records?kind=task`] : []),
       `${base}/api/unified-ledger/records?kind=task`,
       `${base}/unified-ledger/records?kind=task`,
     ];
@@ -188,7 +195,7 @@ export class TaskSchedulerService {
     let lastError: string | null = null;
     for (const url of urls) {
       try {
-        const response = await fetch(url, { method: 'GET' });
+        const response = await fetch(url, { method: 'GET', headers });
         if (!response.ok) {
           lastError = `HTTP ${response.status} (${url})`;
           if (response.status === 401 || response.status === 404) {

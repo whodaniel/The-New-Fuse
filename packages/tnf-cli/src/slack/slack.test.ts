@@ -18,7 +18,7 @@
  * requires real Slack tokens and a Socket Mode app, which lives in the
  * operator's own Slack workspace.
  */
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SlackService } from './SlackService.js';
 
 describe('SlackService: env + lifecycle contract', () => {
@@ -83,9 +83,9 @@ describe('SlackService: env + lifecycle contract', () => {
       await svc.start();
     } catch (err: any) {
       const msg = String(err?.message ?? err);
-      expect(
-        msg.includes('TNF_SLACK_SIGNING_SECRET') || msg.includes('TNF_SLACK_APP_TOKEN')
-      ).toBe(true);
+      expect(msg.includes('TNF_SLACK_SIGNING_SECRET') || msg.includes('TNF_SLACK_APP_TOKEN')).toBe(
+        true
+      );
     }
   });
 

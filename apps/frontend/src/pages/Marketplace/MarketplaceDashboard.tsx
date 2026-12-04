@@ -1,6 +1,5 @@
 // @ts-nocheck
 import { Badge, GlassCard, PremiumButton, PremiumInput } from '@/components/ui';
-import { useAuthorization } from '@/hooks/useAuthorization';
 import {
   marketplaceService,
   type MarketplaceCatalogItem,
@@ -11,7 +10,9 @@ import { motion } from 'framer-motion';
 import {
   Boxes,
   Brain,
+  Copy,
   Cpu,
+  ExternalLink,
   Eye,
   Fingerprint,
   HardDrive,
@@ -22,8 +23,11 @@ import {
   ShieldCheck,
   Terminal,
   Wand2,
+  X,
 } from 'lucide-react';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 
 const TABS: { id: 'all' | MarketplaceKind; label: string; icon: any }[] = [
   { id: 'all', label: 'All Primitives', icon: LayoutGrid },
@@ -44,9 +48,68 @@ function kindIcon(kind: MarketplaceKind) {
 }
 
 export default function MarketplaceDashboard() {
-  const { isAdmin } = useAuthorization();
+  const navigate = useNavigate();
   const [tab, setTab] = useState<'all' | MarketplaceKind>('all');
   const [search, setSearch] = useState('');
+  const [showProposeModal, setShowProposeModal] = useState(false);
+  const [proposeSubmitting, setProposeSubmitting] = useState(false);
+  const [proposeName, setProposeName] = useState('');
+  const [proposeKind, setProposeKind] = useState<MarketplaceKind>('agent_template');
+  const [proposeCategory, setProposeCategory] = useState('orchestration');
+  const [proposeLaunchUrl, setProposeLaunchUrl] = useState('');
+  const [proposeDescription, setProposeDescription] = useState('');
+  const [selectedCloneItem, setSelectedCloneItem] = useState<MarketplaceCatalogItem | null>(null);
+
+  const handleProposeSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!proposeName.trim() || !proposeDescription.trim()) {
+      toast.error('Name and description are required');
+      return;
+    }
+
+    setProposeSubmitting(true);
+    try {
+      await marketplaceService.submitCatalogItem({
+        name: proposeName.trim(),
+        description: proposeDescription.trim(),
+        kind: proposeKind,
+        category: proposeCategory.trim() || 'general',
+        launchUrl: proposeLaunchUrl.trim() || undefined,
+      });
+      toast.success('Primitive submitted to marketplace catalog');
+      setProposeName('');
+      setProposeLaunchUrl('');
+      setProposeDescription('');
+      setShowProposeModal(false);
+      await refetch();
+    } catch (error) {
+      console.error('Failed to submit primitive:', error);
+      toast.error('Could not submit primitive — verify marketplace API is reachable');
+    } finally {
+      setProposeSubmitting(false);
+    }
+  };
+
+  const handleLaunchItem = (item: MarketplaceCatalogItem) => {
+    setSelectedCloneItem(null);
+    if (item.launchUrl && /^https?:\/\//i.test(item.launchUrl)) {
+      window.open(item.launchUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    if (item.launchUrl && item.launchUrl.startsWith('/')) {
+      navigate(item.launchUrl);
+      return;
+    }
+    if (item.kind === 'workflow') {
+      navigate(`/workflows/builder?template=${encodeURIComponent(item.slug)}`);
+      return;
+    }
+    if (item.kind === 'mcp_server') {
+      navigate('/mcp-hub');
+      return;
+    }
+    navigate(`/agents/new?template=${encodeURIComponent(item.slug)}`);
+  };
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ['marketplace-catalog', tab, search],
@@ -100,7 +163,10 @@ export default function MarketplaceDashboard() {
             >
               Refresh Index
             </PremiumButton>
-            <PremiumButton className="bg-amber-500 hover:bg-amber-600 text-black font-black h-12 px-8 shadow-lg shadow-amber-500/10">
+            <PremiumButton
+              className="bg-amber-500 hover:bg-amber-600 text-black font-black h-12 px-8 shadow-lg shadow-amber-500/10"
+              onClick={() => setShowProposeModal(true)}
+            >
               <Plus className="mr-2 h-5 w-5" />
               Propose Primitive
             </PremiumButton>
@@ -253,6 +319,7 @@ export default function MarketplaceDashboard() {
                   <PremiumButton
                     variant="outline"
                     size="sm"
+                    onClick={() => setSelectedCloneItem(item)}
                     className="border-slate-800 h-8 px-4 text-[10px] font-black uppercase bg-slate-900/50 hover:bg-slate-800"
                   >
                     Clone Primitive
@@ -287,6 +354,212 @@ export default function MarketplaceDashboard() {
           © 2026 THE NEW FUSE • NEXUS-CATALOG-V1
         </p>
       </footer>
+
+      {showProposeModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="propose-primitive-title"
+        >
+          <div className="w-full max-w-lg rounded-2xl border border-white/15 bg-slate-900 p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2
+                  id="propose-primitive-title"
+                  className="text-xl font-black text-white uppercase tracking-tight"
+                >
+                  Propose Marketplace Primitive
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Submit an agent, workflow, prompt, skill, or MCP server to the catalog.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close proposal dialog"
+                onClick={() => setShowProposeModal(false)}
+                className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-white/10"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleProposeSubmit} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="primitive-name"
+                  className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1"
+                >
+                  Primitive Name
+                </label>
+                <input
+                  id="primitive-name"
+                  type="text"
+                  required
+                  value={proposeName}
+                  onChange={(e) => setProposeName(e.target.value)}
+                  placeholder="e.g. Research Synthesizer Node"
+                  className="w-full rounded-lg border border-white/15 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="primitive-kind"
+                    className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1"
+                  >
+                    Kind
+                  </label>
+                  <select
+                    id="primitive-kind"
+                    value={proposeKind}
+                    onChange={(e) => setProposeKind(e.target.value as MarketplaceKind)}
+                    className="w-full rounded-lg border border-white/15 bg-slate-950 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  >
+                    <option value="agent_template">Agent Template</option>
+                    <option value="workflow">Workflow</option>
+                    <option value="skill">Skill</option>
+                    <option value="mcp_server">MCP Server</option>
+                    <option value="prompt">Prompt</option>
+                    <option value="experience">Experience</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    htmlFor="primitive-category"
+                    className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1"
+                  >
+                    Category
+                  </label>
+                  <input
+                    id="primitive-category"
+                    type="text"
+                    value={proposeCategory}
+                    onChange={(e) => setProposeCategory(e.target.value)}
+                    placeholder="orchestration"
+                    className="w-full rounded-lg border border-white/15 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                </div>
+              </div>
+              <div>
+                <label
+                  htmlFor="primitive-launch-url"
+                  className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1"
+                >
+                  Launch URL (optional)
+                </label>
+                <input
+                  id="primitive-launch-url"
+                  type="text"
+                  value={proposeLaunchUrl}
+                  onChange={(e) => setProposeLaunchUrl(e.target.value)}
+                  placeholder="/workflows/builder or https://..."
+                  className="w-full rounded-lg border border-white/15 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="primitive-desc"
+                  className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1"
+                >
+                  Description
+                </label>
+                <textarea
+                  id="primitive-desc"
+                  required
+                  rows={3}
+                  value={proposeDescription}
+                  onChange={(e) => setProposeDescription(e.target.value)}
+                  placeholder="Describe what this primitive does and its inputs/outputs..."
+                  className="w-full rounded-lg border border-white/15 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <PremiumButton
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setShowProposeModal(false)}
+                >
+                  Cancel
+                </PremiumButton>
+                <PremiumButton
+                  type="submit"
+                  className="bg-amber-500 hover:bg-amber-600 text-black font-bold"
+                  disabled={proposeSubmitting}
+                >
+                  {proposeSubmitting ? 'Submitting...' : 'Submit Primitive'}
+                </PremiumButton>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {selectedCloneItem && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="clone-primitive-title"
+        >
+          <div className="w-full max-w-lg rounded-2xl border border-white/15 bg-slate-900 p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">
+                  {selectedCloneItem.kind} • {selectedCloneItem.category}
+                </span>
+                <h2
+                  id="clone-primitive-title"
+                  className="text-xl font-black text-white uppercase tracking-tight mt-0.5"
+                >
+                  {selectedCloneItem.name}
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label="Close clone dialog"
+                onClick={() => setSelectedCloneItem(null)}
+                className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-white/10"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              {selectedCloneItem.description}
+            </p>
+            <div className="rounded-lg border border-white/10 bg-slate-950 p-3 flex items-center justify-between gap-2">
+              <code className="text-xs font-mono text-amber-300 overflow-x-auto">
+                tnf marketplace install {selectedCloneItem.slug}
+              </code>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(
+                    `tnf marketplace install ${selectedCloneItem.slug}`
+                  );
+                  toast.success('Install command copied');
+                }}
+                className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-white/10 hover:bg-white/20 text-xs text-white font-medium"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                Copy CLI
+              </button>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <PremiumButton variant="ghost" onClick={() => setSelectedCloneItem(null)}>
+                Close
+              </PremiumButton>
+              <PremiumButton
+                className="bg-amber-500 hover:bg-amber-600 text-black font-bold"
+                onClick={() => handleLaunchItem(selectedCloneItem)}
+              >
+                <ExternalLink className="w-4 h-4 mr-2" />
+                Use in Workspace
+              </PremiumButton>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

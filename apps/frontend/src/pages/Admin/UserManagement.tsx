@@ -41,18 +41,18 @@ const UserTable = ({
             <td className="px-3 py-2 whitespace-nowrap">
               <div className="flex items-center">
                 <div className="flex-shrink-0 h-10 w-10">
-                  <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
+                  <div className="h-10 w-10 rounded-full bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-300 font-bold">
                     {user.name.charAt(0)}
                   </div>
                 </div>
                 <div className="ml-4">
-                  <div className="text-sm font-medium text-gray-900">{user.name}</div>
+                  <div className="text-sm font-medium text-foreground">{user.name}</div>
                   <div className="text-sm text-muted-foreground">{user.email}</div>
                 </div>
               </div>
             </td>
             <td className="px-3 py-2 whitespace-nowrap">
-              <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800 capitalize">
+              <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-slate-500/15 border border-slate-500/30 text-slate-300 capitalize">
                 {user.role}
               </span>
             </td>
@@ -60,8 +60,8 @@ const UserTable = ({
               <span
                 className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full capitalize ${
                   user.status === 'active'
-                    ? 'bg-green-100 text-green-800'
-                    : 'bg-red-100 text-red-800'
+                    ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
+                    : 'bg-red-500/15 border border-red-500/30 text-red-300'
                 }`}
               >
                 {user.status}
@@ -72,12 +72,17 @@ const UserTable = ({
             </td>
             <td className="px-3 py-2 whitespace-nowrap text-right text-sm font-medium">
               <button
+                type="button"
                 onClick={() => onEdit(user)}
-                className="text-indigo-600 hover:text-indigo-900 mr-4"
+                className="text-indigo-400 hover:text-indigo-300 mr-4"
               >
                 Edit
               </button>
-              <button onClick={() => onDelete(user.id)} className="text-red-600 hover:text-red-900">
+              <button
+                type="button"
+                onClick={() => onDelete(user.id)}
+                className="text-red-400 hover:text-red-300"
+              >
                 Delete
               </button>
             </td>

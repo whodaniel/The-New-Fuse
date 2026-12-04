@@ -1,16 +1,16 @@
 import AISourceSelector from '@/components/ai/AISourceSelector';
-import { ALL_PAGES_CATALOG } from '@/config/routeCatalog';
+import MarkdownRenderer from '@/components/MarkdownRenderer';
 import { useAISource } from '@/hooks/useAISource';
 import { useAuthorization } from '@/hooks/useAuthorization';
 import { useWorkspace } from '@/hooks/useWorkspace';
 import { useAuth } from '@/providers/AuthProvider';
 import { agentService } from '@/services/AgentService';
 import {
+  DEFAULT_AI_ASSIST_PREFS,
   focusModeLabel,
   readAIAssistPreferences,
   systemPromptForFocus,
   writeAIAssistPreferences,
-  type AIAssistFocusMode,
   type AIAssistPreferences,
 } from '@/services/aiAssistPreferences';
 import { aiSourceService } from '@/services/aiSource.service';
@@ -18,26 +18,33 @@ import { formatBrowserTaskForChat, runBrowserTask } from '@/services/browserAgen
 import { submitReplaceFeedback } from '@/services/replaceFeedback';
 import { resourcesService } from '@/services/resources.service';
 import { bootstrapUserSessionFactors, readUserSessionFactors } from '@/services/userSessionFactors';
-import { AI_ASSIST_OPEN_EVENT } from '@/utils/aiAssistEvents';
+import { AI_ASSIST_OPEN_EVENT, type OpenAIAssistDetail } from '@/utils/aiAssistEvents';
 import { capturePageContentSnapshot } from '@/utils/pageContextSnapshot';
 import { filterByTenancyContext } from '@/utils/tenancy';
 import {
   Bot,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Copy,
   FilePenLine,
   Globe,
   Lock,
   MessageSquare,
+  RefreshCw,
+  RotateCcw,
+  Send,
   Settings2,
   ShieldCheck,
+  Sliders,
   Sparkles,
   Wand2,
   X,
 } from 'lucide-react';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '../ui/button';
-import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import {
   Select,
@@ -48,48 +55,38 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select';
+import { AIAssistFeedbackPanel } from './AIAssistFeedbackPanel';
+import {
+  buildChatPayload,
+  clearPersistedMessages,
+  createMessageId,
+  extractText,
+  findPageInfo,
+  getStarterPromptsForPage,
+  readPersistedMessages,
+  writePersistedMessages,
+  type AIAssistMessage,
+} from './aiAssistHelpers';
+import { AIAssistSettingsPanel } from './AIAssistSettingsPanel';
 
 interface FeatureAIAssistDockProps {
-  variant?: 'dock' | 'inline';
+  /**
+   * `dock` — FAB (default). `inline` — sidebar button.
+   * `host` — no trigger; listens for `openAIAssist()` only (canvas layouts).
+   */
+  variant?: 'dock' | 'inline' | 'host';
   contextOverride?: { name: string; description?: string };
 }
 
-interface ChatMessage {
-  role: 'user' | 'assistant';
-  content: string;
+type ActiveView = 'chat' | 'settings' | 'feedback';
+
+interface StatusBanner {
+  tone: 'success' | 'error';
+  text: string;
 }
 
-const findPageInfo = (path: string) => {
-  const exactMatch = ALL_PAGES_CATALOG.find((page) => page.path === path);
-  if (exactMatch) return exactMatch;
-
-  const dynamicMatch = ALL_PAGES_CATALOG.find((page) => {
-    if (!page.path.includes(':')) return false;
-    const pattern = page.path.replace(/:[^/]+/g, '[^/]+');
-    const regex = new RegExp(`^${pattern}$`);
-    return regex.test(path);
-  });
-
-  return dynamicMatch;
-};
-
-const extractText = (payload: any): string | null => {
-  if (!payload) return null;
-  const text =
-    payload?.message ||
-    payload?.response ||
-    payload?.reply ||
-    payload?.text ||
-    payload?.output?.text ||
-    payload?.data?.message ||
-    payload?.data?.text ||
-    payload?.data?.response;
-
-  if (typeof text === 'string' && text.trim().length > 0) {
-    return text.trim();
-  }
-  return null;
-};
+const CLEAR_VALUE = '__auto__';
+const NONE_TEMPLATE_VALUE = '__none__';
 
 export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
   variant = 'dock',
@@ -100,9 +97,10 @@ export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
   const { user, isAuthenticated } = useAuth();
   const { workspace } = useWorkspace();
   const { isSuperAdmin, isAnyAgencyAdmin } = useAuthorization();
+
   const [open, setOpen] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
-  const [showFeedback, setShowFeedback] = useState(false);
+  const [activeView, setActiveView] = useState<ActiveView>('chat');
+  const [showSetup, setShowSetup] = useState(false);
   const [agents, setAgents] = useState<{ id: string; name: string; description?: string }[]>([]);
   const [templates, setTemplates] = useState<{ id: string; name: string; description?: string }[]>(
     []
@@ -112,14 +110,20 @@ export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
   const [prompt, setPrompt] = useState('');
   const [feedbackText, setFeedbackText] = useState('');
   const [replacementText, setReplacementText] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<AIAssistMessage[]>(() => readPersistedMessages());
   const [loading, setLoading] = useState(false);
   const [prefs, setPrefs] = useState<AIAssistPreferences>(() => readAIAssistPreferences());
   const [browserAgentMode, setBrowserAgentMode] = useState(false);
   const [pageSnapshotChars, setPageSnapshotChars] = useState(0);
   const [pageRedactions, setPageRedactions] = useState(0);
+  const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
+  const [statusBanner, setStatusBanner] = useState<StatusBanner | null>(null);
+
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const pressedOutsideRef = useRef(false);
+  const wasOpenRef = useRef(false);
 
   const { selectedSource } = useAISource();
   const [relayModels, setRelayModels] = useState<string[]>([]);
@@ -136,6 +140,52 @@ export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
     );
   }, [contextOverride, location.pathname]);
 
+  const starterPrompts = useMemo(
+    () => getStarterPromptsForPage(pageInfo?.name, location.pathname),
+    [pageInfo?.name, location.pathname]
+  );
+
+  const selectedAgentRecord = useMemo(
+    () => agents.find((a) => a.id === selectedAgent) || null,
+    [agents, selectedAgent]
+  );
+
+  const selectedTemplateRecord = useMemo(
+    () => templates.find((t) => t.id === selectedTemplate) || null,
+    [templates, selectedTemplate]
+  );
+
+  const activeModeLabel = useMemo(() => {
+    if (browserAgentMode) return 'Browser Agent';
+    if (selectedAgent) return selectedAgentRecord?.name || 'Agent Engine';
+    if (selectedSource?.kind === 'fuse-connect') {
+      return `Fuse Connect #${selectedSource.fuseChannelId || 'general'}`;
+    }
+    if (isLocalRelay) return selectedModel ? `Relay · ${selectedModel}` : 'Local Relay';
+    if (selectedSource?.isUserKey) return `BYOK · ${selectedSource.label}`;
+    return selectedSource?.label || 'TNF Cloud';
+  }, [
+    browserAgentMode,
+    selectedAgent,
+    selectedAgentRecord,
+    selectedSource,
+    isLocalRelay,
+    selectedModel,
+  ]);
+
+  const resizeComposer = useCallback((el: HTMLTextAreaElement | null) => {
+    if (!el) return;
+    el.style.height = 'auto';
+    if (el.scrollHeight > 0) {
+      el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+    }
+  }, []);
+
+  // Persist conversation across route changes
+  useEffect(() => {
+    writePersistedMessages(messages);
+  }, [messages]);
+
   // Bootstrap personal factors as soon as auth is ready
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -143,13 +193,21 @@ export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
     }
   }, [isAuthenticated, user]);
 
-  const buildPageContext = () => {
-    const factors = prefs.includeUserFactors ? readUserSessionFactors() : null;
-    const snapshot = prefs.includePageContent ? capturePageContentSnapshot() : null;
-    if (snapshot) {
-      setPageSnapshotChars(snapshot.charCount);
-      setPageRedactions(snapshot.redactionCount);
+  const refreshSnapshotCounts = useCallback(() => {
+    if (!prefs.includePageContent) {
+      setPageSnapshotChars(0);
+      setPageRedactions(0);
+      return null;
     }
+    const snap = capturePageContentSnapshot();
+    setPageSnapshotChars(snap.charCount);
+    setPageRedactions(snap.redactionCount);
+    return snap;
+  }, [prefs.includePageContent]);
+
+  const buildPageContext = useCallback(() => {
+    const factors = prefs.includeUserFactors ? readUserSessionFactors() : null;
+    const snapshot = refreshSnapshotCounts();
 
     return {
       page: pageInfo?.name,
@@ -181,32 +239,122 @@ export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
           }
         : undefined,
     };
-  };
+  }, [
+    location.pathname,
+    pageInfo?.description,
+    pageInfo?.name,
+    prefs.focusMode,
+    prefs.includeUserFactors,
+    refreshSnapshotCounts,
+    user?.agencyId,
+    user?.id,
+    user?.tenantId,
+    workspace?.id,
+    workspace?.name,
+  ]);
 
+  // Keep open state synced to native <dialog>
   useEffect(() => {
-    setMessages([]);
-    setPrompt('');
-    setSelectedAgent('');
-    setShowFeedback(false);
-  }, [location.pathname]);
+    const dialog = dialogRef.current;
+    if (!dialog) return;
 
+    if (open) {
+      if (!dialog.open) {
+        if (typeof dialog.showModal === 'function') {
+          dialog.showModal();
+        } else {
+          dialog.setAttribute('open', '');
+        }
+      }
+    } else if (dialog.open || dialog.hasAttribute('open')) {
+      if (typeof dialog.close === 'function') {
+        dialog.close();
+      } else {
+        dialog.removeAttribute('open');
+      }
+    }
+  }, [open]);
+
+  // Listen for native <dialog> close (Esc / close() / form method="dialog")
   useEffect(() => {
-    const handleOpen = () => setOpen(true);
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const handleNativeClose = () => setOpen(false);
+    dialog.addEventListener('close', handleNativeClose);
+    return () => dialog.removeEventListener('close', handleNativeClose);
+  }, []);
+
+  // Fallback Escape handler when native showModal() is unavailable (e.g. jsdom)
+  useEffect(() => {
+    if (!open) return;
+    const dialog = dialogRef.current;
+    if (dialog && typeof dialog.showModal === 'function') return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open]);
+
+  // Listen to global Ask AI triggers
+  useEffect(() => {
+    const handleOpen = (event: Event) => {
+      const custom = event as CustomEvent<OpenAIAssistDetail | undefined>;
+      if (custom.detail?.prompt) {
+        setPrompt(custom.detail.prompt);
+      }
+      if (custom.detail?.openSetup) {
+        setShowSetup(true);
+      }
+      setActiveView('chat');
+      setOpen(true);
+    };
     window.addEventListener(AI_ASSIST_OPEN_EVENT, handleOpen);
     return () => window.removeEventListener(AI_ASSIST_OPEN_EVENT, handleOpen);
   }, []);
 
+  // Focus composer & snapshot page ONLY when opening (never hijack focus during active reading/settings)
+  useEffect(() => {
+    if (open && !wasOpenRef.current) {
+      setStatusBanner(null);
+      refreshSnapshotCounts();
+      const focusTimer = window.setTimeout(() => {
+        if (activeView === 'chat') {
+          textareaRef.current?.focus();
+          resizeComposer(textareaRef.current);
+        }
+      }, 0);
+      wasOpenRef.current = true;
+      return () => window.clearTimeout(focusTimer);
+    }
+    if (!open) {
+      wasOpenRef.current = false;
+    }
+  }, [open, activeView, refreshSnapshotCounts, resizeComposer]);
+
+  // Update snapshot summary when route changes while dialog stays open
   useEffect(() => {
     if (open) {
-      inputRef.current?.focus();
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-      if (prefs.includePageContent) {
-        const snap = capturePageContentSnapshot();
-        setPageSnapshotChars(snap.charCount);
-        setPageRedactions(snap.redactionCount);
-      }
+      refreshSnapshotCounts();
     }
-  }, [open, messages, prefs.includePageContent]);
+  }, [open, location.pathname, refreshSnapshotCounts]);
+
+  // Smooth-scroll chat stream when new messages arrive
+  useEffect(() => {
+    if (open && activeView === 'chat') {
+      messagesEndRef.current?.scrollIntoView?.({ behavior: 'smooth' });
+    }
+  }, [open, activeView, messages.length, loading]);
+
+  // Resize composer textarea on programmatic prompt updates
+  useEffect(() => {
+    resizeComposer(textareaRef.current);
+  }, [prompt, resizeComposer]);
 
   useEffect(() => {
     if (!open || !isLocalRelay) {
@@ -225,15 +373,6 @@ export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
       cancelled = true;
     };
   }, [open, isLocalRelay, selectedSource?.relayBaseUrl, selectedSource?.model]);
-
-  const handleModelChange = async (model: string) => {
-    setSelectedModel(model);
-    await aiSourceService.setRelayModel(model, selectedSource?.relayBaseUrl);
-  };
-
-  const patchPrefs = (patch: Partial<AIAssistPreferences>) => {
-    setPrefs(writeAIAssistPreferences(patch));
-  };
 
   useEffect(() => {
     const fetchAgents = async () => {
@@ -277,13 +416,62 @@ export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
     if (open) void fetchAgents();
   }, [open, user, workspace?.id, isSuperAdmin, isAnyAgencyAdmin]);
 
-  const handleAsk = async () => {
-    if (!prompt.trim()) return;
+  const handleModelChange = async (model: string) => {
+    setSelectedModel(model);
+    await aiSourceService.setRelayModel(model, selectedSource?.relayBaseUrl);
+  };
 
-    const userMessage = prompt.trim();
-    setPrompt('');
+  const patchPrefs = (patch: Partial<AIAssistPreferences>) => {
+    setPrefs(writeAIAssistPreferences(patch));
+  };
+
+  const handleResetPrefs = () => {
+    setPrefs(writeAIAssistPreferences(DEFAULT_AI_ASSIST_PREFS));
+    setBrowserAgentMode(false);
+    setStatusBanner({ tone: 'success', text: 'AI Assist settings restored to defaults.' });
+  };
+
+  const handleClearConversation = () => {
+    setMessages([]);
+    clearPersistedMessages();
+    setStatusBanner(null);
+    textareaRef.current?.focus();
+  };
+
+  const handleCopyMessage = async (msg: AIAssistMessage) => {
+    try {
+      await navigator.clipboard.writeText(msg.content);
+      setCopiedMessageId(msg.id);
+      window.setTimeout(() => {
+        setCopiedMessageId((prev) => (prev === msg.id ? null : prev));
+      }, 1800);
+    } catch {
+      toast.error('Unable to copy to clipboard.');
+    }
+  };
+
+  const handleAsk = async (overridePrompt?: string) => {
+    const rawPrompt = overridePrompt ?? prompt;
+    if (!rawPrompt.trim() || loading) return;
+
+    const userMessage = rawPrompt.trim();
+    if (overridePrompt === undefined) {
+      setPrompt('');
+    }
+    setStatusBanner(null);
+    setActiveView('chat');
     setLoading(true);
-    setMessages((prev) => [...prev, { role: 'user', content: userMessage }]);
+
+    const priorMessages = messages;
+    const outgoingUserMsg: AIAssistMessage = {
+      id: createMessageId(),
+      role: 'user',
+      content: userMessage,
+      createdAt: new Date().toISOString(),
+      pageName: pageInfo?.name,
+      pagePath: location.pathname,
+    };
+    setMessages((prev) => [...prev, outgoingUserMsg]);
 
     const pageContext = buildPageContext();
     const systemPrompt =
@@ -294,7 +482,16 @@ export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
         const task = await runBrowserTask(userMessage);
         setMessages((prev) => [
           ...prev,
-          { role: 'assistant', content: formatBrowserTaskForChat(task) },
+          {
+            id: createMessageId(),
+            role: 'assistant',
+            content: formatBrowserTaskForChat(task),
+            createdAt: new Date().toISOString(),
+            pageName: pageInfo?.name,
+            pagePath: location.pathname,
+            sourceLabel: 'Browser Agent',
+            screenshotDataUrl: task.screenshotDataUrl,
+          },
         ]);
         return;
       }
@@ -308,44 +505,78 @@ export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
         setMessages((prev) => [
           ...prev,
           {
+            id: createMessageId(),
             role: 'assistant',
             content: executionText || 'Agent task started. Check agent logs for detailed output.',
+            createdAt: new Date().toISOString(),
+            pageName: pageInfo?.name,
+            pagePath: location.pathname,
+            sourceLabel: selectedAgentRecord?.name || 'Agent Engine',
           },
         ]);
-      } else {
-        const contentBits = [
-          `You are assisting inside "${pageInfo?.name}" (${location.pathname}).`,
-          pageInfo?.description || '',
-          prefs.includePageContent && pageContext.pageContent?.text
-            ? `\nVisible page content:\n${pageContext.pageContent.text}`
-            : '\n(Page DOM content was not included — enable it in AI Assist settings.)',
-          prefs.includeUserFactors && pageContext.userFactors
-            ? `\nUser factors: ${JSON.stringify(pageContext.userFactors)}`
-            : '',
-          `\nFocus mode: ${prefs.focusMode}`,
-          `\nUser request: ${userMessage}`,
-        ]
-          .filter(Boolean)
-          .join(' ');
-
-        const result = await aiSourceService.chat({
-          message: contentBits,
-          systemPrompt,
-          context: pageContext,
-          model: isLocalRelay ? selectedModel || undefined : undefined,
-          temperature: prefs.temperature,
-          maxTokens: prefs.maxTokens,
-        });
-        setMessages((prev) => [...prev, { role: 'assistant', content: result.text }]);
+        return;
       }
-    } catch (error: any) {
-      console.error('AI request failed', error);
-      toast.error(error?.message || 'AI request failed.');
+
+      const contentBits = [
+        `You are assisting inside "${pageInfo?.name}" (${location.pathname}).`,
+        pageInfo?.description || '',
+        prefs.includePageContent && pageContext.pageContent?.text
+          ? `\nVisible page content:\n${pageContext.pageContent.text}`
+          : '\n(Page DOM content was not included — enable it in AI Assist settings.)',
+        prefs.includeUserFactors && pageContext.userFactors
+          ? `\nUser factors: ${JSON.stringify(pageContext.userFactors)}`
+          : '',
+        `\nFocus mode: ${prefs.focusMode}`,
+        `\nUser request: ${userMessage}`,
+      ]
+        .filter(Boolean)
+        .join(' ');
+
+      const { messages: chatMessages, singleTurnMessage } = buildChatPayload({
+        priorMessages,
+        promptContentBits: contentBits,
+        rawUserMessage: userMessage,
+        systemPrompt,
+      });
+
+      const result = await aiSourceService.chat({
+        message: singleTurnMessage,
+        messages: chatMessages,
+        systemPrompt,
+        context: pageContext,
+        model: isLocalRelay ? selectedModel || undefined : undefined,
+        temperature: prefs.temperature,
+        maxTokens: prefs.maxTokens,
+      });
+
       setMessages((prev) => [
         ...prev,
         {
+          id: createMessageId(),
           role: 'assistant',
-          content: 'Sorry, I could not complete that request. Please try again.',
+          content: result.text,
+          createdAt: new Date().toISOString(),
+          pageName: pageInfo?.name,
+          pagePath: location.pathname,
+          sourceLabel: result.source?.label || activeModeLabel,
+        },
+      ]);
+    } catch (error: any) {
+      console.error('AI request failed', error);
+      const errorMessage = error?.message || 'AI request failed.';
+      toast.error(errorMessage);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: createMessageId(),
+          role: 'assistant',
+          content: `Sorry, I could not complete that request (${errorMessage}). Please try again.`,
+          createdAt: new Date().toISOString(),
+          pageName: pageInfo?.name,
+          pagePath: location.pathname,
+          sourceLabel: activeModeLabel,
+          isError: true,
+          retryPrompt: userMessage,
         },
       ]);
     } finally {
@@ -356,9 +587,11 @@ export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
   const handleReplaceFeedback = async () => {
     if (!feedbackText.trim()) {
       toast.error('Describe what should be replaced.');
+      setStatusBanner({ tone: 'error', text: 'Describe what should be replaced first.' });
       return;
     }
     setLoading(true);
+    setStatusBanner(null);
     try {
       const snap = capturePageContentSnapshot({ maxChars: 2000 });
       const result = await submitReplaceFeedback({
@@ -370,19 +603,32 @@ export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
         userEmail: user?.email,
         snapshotExcerpt: snap.text,
       });
-      toast.success(
-        result.queuedLocally
-          ? 'Feedback queued locally for scrutiny pickup.'
-          : 'Replace feedback submitted for review.'
-      );
+      const confirmation = result.queuedLocally
+        ? 'Feedback queued locally for scrutiny pickup.'
+        : 'Replace feedback submitted for review.';
+      toast.success(confirmation);
+      setStatusBanner({ tone: 'success', text: confirmation });
       setFeedbackText('');
       setReplacementText('');
-      setShowFeedback(false);
+      setActiveView('chat');
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to submit feedback');
+      const message = err?.message || 'Failed to submit feedback';
+      toast.error(message);
+      setStatusBanner({ tone: 'error', text: message });
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleUseTemplatePrompt = () => {
+    if (!selectedTemplateRecord) return;
+    const starter = selectedTemplateRecord.description
+      ? `Using the "${selectedTemplateRecord.name}" template (${selectedTemplateRecord.description}), help me with ${pageInfo?.name}: `
+      : `Using the "${selectedTemplateRecord.name}" template, help me with ${pageInfo?.name}: `;
+    setPrompt((prev) => (prev.trim() ? `${prev.trim()}\n${starter}` : starter));
+    setShowSetup(false);
+    setActiveView('chat');
+    textareaRef.current?.focus();
   };
 
   const handleUseTemplate = () => {
@@ -392,6 +638,7 @@ export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
       context: location.pathname,
       workspaceId: workspace?.id || '',
     });
+    setOpen(false);
     navigate(`/agents/new?${query.toString()}`);
   };
 
@@ -400,15 +647,34 @@ export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
       context: location.pathname,
       workspaceId: workspace?.id || '',
     });
+    setOpen(false);
     navigate(`/agents/new?${query.toString()}`);
   };
 
   const handleOpenAgents = () => {
+    setOpen(false);
     navigate('/agents');
   };
 
+  const handleOpenComputerUse = () => {
+    setOpen(false);
+    navigate('/computer-use');
+  };
+
+  const isBackdropEvent = (event: React.PointerEvent<HTMLDialogElement>) => {
+    const dialog = dialogRef.current;
+    if (!dialog || event.target !== dialog) return false;
+    const rect = dialog.getBoundingClientRect();
+    return (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    );
+  };
+
   const triggerButton =
-    variant === 'inline' ? (
+    variant === 'host' ? null : variant === 'inline' ? (
       <Button
         type="button"
         variant="outline"
@@ -418,94 +684,154 @@ export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
         aria-label={`Ask AI about ${pageInfo?.name}`}
       >
         <MessageSquare className="h-4 w-4 text-blue-400" />
-        Ask AI
+        <span>Ask AI</span>
+        {messages.length > 0 && (
+          <span className="ml-auto rounded-full bg-blue-500/20 px-1.5 py-0.5 text-[10px] font-medium text-blue-300">
+            {messages.length}
+          </span>
+        )}
       </Button>
     ) : (
       <Button
+        id="ai-assistant"
         type="button"
         size="lg"
-        className="h-14 w-14 rounded-full shadow-lg shadow-blue-500/20 bg-blue-600 hover:bg-blue-500 text-white p-0"
+        className="relative h-14 w-14 rounded-full bg-gradient-to-br from-blue-600 to-sky-500 p-0 text-white shadow-lg shadow-blue-500/25 transition-transform hover:scale-105 hover:from-blue-500 hover:to-sky-400"
         onClick={() => setOpen(true)}
         aria-label={`Ask AI about ${pageInfo?.name}`}
+        title={`Ask AI about ${pageInfo?.name}`}
       >
         <Sparkles className="h-6 w-6" />
+        {(messages.length > 0 || browserAgentMode) && (
+          <span
+            aria-hidden="true"
+            className={`absolute right-1 top-1 h-2.5 w-2.5 rounded-full ring-2 ring-slate-950 ${
+              browserAgentMode ? 'bg-amber-400' : 'bg-emerald-400'
+            }`}
+          />
+        )}
       </Button>
     );
 
   return (
     <>
-      {!open && triggerButton}
+      {triggerButton}
 
-      {open && (
-        <div
-          className={
-            variant === 'inline'
-              ? 'fixed inset-0 z-50 flex items-end justify-center sm:items-center p-4'
-              : 'fixed inset-0 z-50 flex items-end justify-end p-4 sm:p-6'
+      <dialog
+        ref={dialogRef}
+        aria-labelledby="ai-assist-title"
+        {...({ closedby: 'any' } as Record<string, string>)}
+        onPointerDown={(e) => {
+          pressedOutsideRef.current = isBackdropEvent(e);
+        }}
+        onPointerUp={(e) => {
+          if (pressedOutsideRef.current && isBackdropEvent(e)) {
+            setOpen(false);
           }
-        >
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
-            onClick={() => setOpen(false)}
-            aria-hidden="true"
-          />
-
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="ai-assist-title"
-            className="relative z-10 flex w-full max-w-md flex-col overflow-hidden rounded-xl border border-white/10 bg-slate-950 shadow-2xl"
-            style={{ maxHeight: 'min(720px, calc(100vh - 2rem))' }}
-          >
-            <header className="flex items-start justify-between gap-3 border-b border-white/10 px-4 py-3">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
+          pressedOutsideRef.current = false;
+        }}
+        className={`ai-assist-dialog fixed z-50 flex-col overflow-hidden rounded-2xl border border-white/15 bg-slate-950/95 p-0 text-slate-100 shadow-2xl shadow-black/70 ${
+          variant === 'inline'
+            ? 'm-auto w-[min(540px,calc(100vw-1.5rem))] h-[min(760px,calc(100dvh-2rem))]'
+            : 'm-auto sm:m-0 sm:left-auto sm:top-auto sm:right-6 sm:bottom-6 w-[min(520px,calc(100vw-1.5rem))] h-[min(760px,calc(100dvh-2rem))]'
+        }`}
+      >
+        {open && (
+          <>
+            <header className="flex items-start justify-between gap-3 border-b border-white/10 bg-slate-950/90 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
                   <h2
                     id="ai-assist-title"
                     className="flex items-center gap-2 text-sm font-semibold text-white"
                   >
-                    <Sparkles className="h-4 w-4 shrink-0 text-blue-400" />
+                    <Sparkles className="h-4 w-4 shrink-0 text-sky-400" />
                     AI Assist
                   </h2>
-                  <span className="inline-flex items-center gap-1 rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-medium text-slate-300 border border-white/10">
-                    <Lock className="h-2.5 w-2.5 text-blue-400" />
-                    {browserAgentMode
-                      ? 'Browser Agent'
-                      : selectedAgent
-                        ? 'Agent Engine'
-                        : isLocalRelay
-                          ? 'Local Relay'
-                          : selectedSource?.isUserKey
-                            ? 'BYOK Provider'
-                            : 'TNF Cloud'}
+                  <span className="inline-flex max-w-[230px] items-center gap-1 truncate rounded-full border border-white/10 bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-slate-200">
+                    <Lock className="h-2.5 w-2.5 shrink-0 text-sky-400" />
+                    <span className="truncate">{activeModeLabel}</span>
                   </span>
                 </div>
-                <p className="mt-1 truncate text-xs text-slate-400">
-                  Context: {pageInfo?.name}
-                  {prefs.includePageContent
-                    ? ` · ${pageSnapshotChars || '…'} chars`
-                    : ' · catalog only'}
+                <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-400">
+                  <span className="truncate max-w-[180px] text-slate-300 font-medium">
+                    {pageInfo?.name}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  {prefs.includePageContent ? (
+                    <span className="inline-flex items-center gap-1">
+                      <span>
+                        {pageSnapshotChars > 0 ? `${pageSnapshotChars} chars` : 'Page context'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={refreshSnapshotCounts}
+                        className="inline-flex items-center rounded p-0.5 text-slate-400 hover:bg-white/10 hover:text-white"
+                        aria-label="Refresh page snapshot"
+                        title="Refresh page snapshot"
+                      >
+                        <RefreshCw className="h-2.5 w-2.5" />
+                      </button>
+                    </span>
+                  ) : (
+                    <span>Catalog only</span>
+                  )}
                   {prefs.includePageContent && pageRedactions > 0 ? (
-                    <span className="ml-1 inline-flex items-center gap-0.5 text-emerald-400">
-                      <ShieldCheck className="h-3 w-3 inline" />
+                    <span className="inline-flex items-center gap-0.5 text-emerald-400">
+                      <ShieldCheck className="h-3 w-3" />
                       {pageRedactions} redacted
                     </span>
                   ) : null}
-                  {' · '}
-                  {focusModeLabel(prefs.focusMode)}
-                </p>
+                  <span aria-hidden="true">·</span>
+                  <span>{focusModeLabel(prefs.focusMode)}</span>
+                </div>
               </div>
+
               <div className="flex shrink-0 items-center gap-1">
+                {messages.length > 0 && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 w-8 p-0 text-slate-400 hover:bg-white/10 hover:text-white"
+                    onClick={handleClearConversation}
+                    aria-label="Clear conversation"
+                    title="New chat (clear conversation)"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                  </Button>
+                )}
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-8 w-8 p-0 text-slate-400 hover:text-white"
+                  className={`h-8 w-8 p-0 hover:bg-white/10 ${
+                    showSetup || selectedAgent || selectedTemplate
+                      ? 'text-sky-400 bg-sky-500/10'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
                   onClick={() => {
-                    setShowFeedback((v) => !v);
-                    setShowSettings(false);
+                    setActiveView('chat');
+                    setShowSetup((v) => !v);
                   }}
+                  aria-label="Toggle AI source and agent setup"
+                  aria-expanded={showSetup}
+                  title="AI source, models & agents"
+                >
+                  <Sliders className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className={`h-8 w-8 p-0 hover:bg-white/10 ${
+                    activeView === 'feedback'
+                      ? 'text-sky-400 bg-sky-500/10'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                  onClick={() => setActiveView((v) => (v === 'feedback' ? 'chat' : 'feedback'))}
                   aria-label="Replace feedback"
+                  aria-pressed={activeView === 'feedback'}
                   title="Replace feedback"
                 >
                   <FilePenLine className="h-4 w-4" />
@@ -514,12 +840,15 @@ export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-8 w-8 p-0 text-slate-400 hover:text-white"
-                  onClick={() => {
-                    setShowSettings((v) => !v);
-                    setShowFeedback(false);
-                  }}
+                  className={`h-8 w-8 p-0 hover:bg-white/10 ${
+                    activeView === 'settings'
+                      ? 'text-sky-400 bg-sky-500/10'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                  onClick={() => setActiveView((v) => (v === 'settings' ? 'chat' : 'settings'))}
                   aria-label="AI Assist settings"
+                  aria-pressed={activeView === 'settings'}
+                  title="AI Assist settings"
                 >
                   <Settings2 className="h-4 w-4" />
                 </Button>
@@ -527,300 +856,483 @@ export const FeatureAIAssistDock: React.FC<FeatureAIAssistDockProps> = ({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-8 w-8 p-0 text-slate-400 hover:text-white"
+                  className="h-8 w-8 p-0 text-slate-400 hover:bg-white/10 hover:text-white"
                   onClick={() => setOpen(false)}
                   aria-label="Close AI Assist"
+                  title="Close (Esc)"
                 >
                   <X className="h-4 w-4" />
                 </Button>
               </div>
             </header>
 
+            {statusBanner && (
+              <div
+                role={statusBanner.tone === 'error' ? 'alert' : 'status'}
+                className={`flex items-center justify-between gap-2 border-b px-4 py-2 text-xs ${
+                  statusBanner.tone === 'error'
+                    ? 'border-red-500/20 bg-red-950/50 text-red-200'
+                    : 'border-emerald-500/20 bg-emerald-950/50 text-emerald-200'
+                }`}
+              >
+                <span>{statusBanner.text}</span>
+                <button
+                  type="button"
+                  onClick={() => setStatusBanner(null)}
+                  className="rounded p-0.5 opacity-70 hover:opacity-100"
+                  aria-label="Dismiss notice"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              {showSettings && (
-                <div className="space-y-3 border-b border-white/10 px-4 py-3 text-xs">
-                  <p className="font-medium text-slate-200">Settings</p>
-                  <label className="flex items-center justify-between gap-2 text-slate-300">
-                    <span className="flex items-center gap-1.5">
-                      <Globe className="h-3.5 w-3.5" />
-                      Browser agent mode
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={browserAgentMode}
-                      onChange={(e) => setBrowserAgentMode(e.target.checked)}
-                    />
-                  </label>
-                  <p className="text-[10px] text-slate-500">
-                    Boots agent-browser, opens URLs in your message, snapshots the page. API must
-                    run on the operator machine.
-                  </p>
-                  <label className="flex items-center justify-between gap-2 text-slate-300">
-                    <span>Include visible page content</span>
-                    <input
-                      type="checkbox"
-                      checked={prefs.includePageContent}
-                      onChange={(e) => patchPrefs({ includePageContent: e.target.checked })}
-                    />
-                  </label>
-                  <label className="flex items-center justify-between gap-2 text-slate-300">
-                    <span>Include user profile factors</span>
-                    <input
-                      type="checkbox"
-                      checked={prefs.includeUserFactors}
-                      onChange={(e) => patchPrefs({ includeUserFactors: e.target.checked })}
-                    />
-                  </label>
-                  <div className="space-y-1">
-                    <Label className="text-[10px] text-muted-foreground">Focus mode</Label>
-                    <Select
-                      value={prefs.focusMode}
-                      onValueChange={(v) => patchPrefs({ focusMode: v as AIAssistFocusMode })}
-                    >
-                      <SelectTrigger className="h-8 text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="platform-dev">Platform / codebase</SelectItem>
-                        <SelectItem value="personal">Personal</SelectItem>
-                        <SelectItem value="personal-professional">
-                          Personal · Professional
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="space-y-1">
-                      <Label className="text-[10px] text-muted-foreground">
-                        Temperature ({prefs.temperature.toFixed(2)})
-                      </Label>
-                      <input
-                        type="range"
-                        min={0}
-                        max={1.2}
-                        step={0.05}
-                        value={prefs.temperature}
-                        onChange={(e) => patchPrefs({ temperature: Number(e.target.value) })}
-                        className="w-full"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-[10px] text-muted-foreground">Max tokens</Label>
-                      <Input
-                        type="number"
-                        className="h-8 text-xs"
-                        min={256}
-                        max={8192}
-                        value={prefs.maxTokens}
-                        onChange={(e) => patchPrefs({ maxTokens: Number(e.target.value) || 2048 })}
-                      />
-                    </div>
-                  </div>
-                </div>
+              {activeView === 'settings' && (
+                <AIAssistSettingsPanel
+                  prefs={prefs}
+                  browserAgentMode={browserAgentMode}
+                  onToggleBrowserAgent={setBrowserAgentMode}
+                  onPatchPrefs={patchPrefs}
+                  onResetPrefs={handleResetPrefs}
+                  onBackToChat={() => setActiveView('chat')}
+                />
               )}
 
-              {showFeedback && (
-                <div className="space-y-2 border-b border-white/10 px-4 py-3 text-xs">
-                  <p className="font-medium text-slate-200">Replace feedback</p>
-                  <p className="text-slate-500">
-                    Tied to <span className="text-slate-300">{location.pathname}</span> and queued
-                    for scrutiny review.
-                  </p>
-                  <Input
-                    placeholder="What should change on this page?"
-                    value={feedbackText}
-                    onChange={(e) => setFeedbackText(e.target.value)}
-                    className="text-xs"
-                  />
-                  <Input
-                    placeholder="Optional proposed replacement copy / behavior"
-                    value={replacementText}
-                    onChange={(e) => setReplacementText(e.target.value)}
-                    className="text-xs"
-                  />
-                  <Button
-                    size="sm"
-                    className="w-full text-xs"
-                    disabled={loading || !feedbackText.trim()}
-                    onClick={() => void handleReplaceFeedback()}
-                  >
-                    Submit for scrutiny
-                  </Button>
-                </div>
+              {activeView === 'feedback' && (
+                <AIAssistFeedbackPanel
+                  pathname={location.pathname}
+                  pageName={pageInfo?.name}
+                  feedbackText={feedbackText}
+                  replacementText={replacementText}
+                  loading={loading}
+                  onFeedbackTextChange={setFeedbackText}
+                  onReplacementTextChange={setReplacementText}
+                  onSubmit={() => void handleReplaceFeedback()}
+                  onBackToChat={() => setActiveView('chat')}
+                />
               )}
 
-              <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
-                {messages.length === 0 && (
-                  <div className="rounded-lg border border-dashed border-white/10 bg-slate-900/50 p-3 text-xs text-slate-400">
-                    Ask anything about <span className="text-slate-200">{pageInfo?.name}</span>.
-                    {prefs.includePageContent
-                      ? ' Visible dashboard/page text is included in the prompt.'
-                      : ' Only route catalog metadata is included — turn on page content in settings.'}
-                  </div>
-                )}
-                {messages.map((msg, index) => (
-                  <div
-                    key={`${msg.role}-${index}`}
-                    className={`rounded-lg px-3 py-2 text-xs whitespace-pre-wrap ${
-                      msg.role === 'user'
-                        ? 'ml-6 bg-blue-600/80 text-white'
-                        : 'mr-6 border border-white/10 bg-slate-900/80 text-slate-200'
-                    }`}
-                  >
-                    {msg.content}
-                  </div>
-                ))}
-                {loading && (
-                  <div className="mr-6 rounded-lg border border-white/10 bg-slate-900/80 px-3 py-2 text-xs text-slate-400">
-                    Thinking…
-                  </div>
-                )}
-                <div ref={messagesEndRef} />
-              </div>
+              {activeView === 'chat' && (
+                <>
+                  <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3">
+                    {messages.length === 0 && (
+                      <div className="space-y-3">
+                        <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3.5 text-xs text-slate-300 space-y-1.5">
+                          <p className="font-medium text-slate-100">
+                            Ask anything about{' '}
+                            <span className="text-sky-300">{pageInfo?.name}</span>
+                          </p>
+                          <p className="text-slate-400 leading-relaxed">
+                            {pageInfo?.description}{' '}
+                            {prefs.includePageContent
+                              ? 'Visible page content is attached automatically with secret redaction.'
+                              : 'Only route catalog metadata is attached (enable page content in Settings for deeper context).'}
+                          </p>
+                        </div>
 
-              <div className="space-y-3 border-t border-white/10 px-4 py-3">
-                {!selectedAgent ? <AISourceSelector compact label="AI Source" /> : null}
+                        <div className="space-y-1.5">
+                          <p className="text-[11px] font-medium text-slate-400">
+                            Suggested prompts
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {starterPrompts.map((starter) => (
+                              <button
+                                key={starter}
+                                type="button"
+                                onClick={() => void handleAsk(starter)}
+                                disabled={loading}
+                                className="rounded-lg border border-white/10 bg-slate-900/80 px-2.5 py-1.5 text-left text-xs text-slate-200 transition-colors hover:border-sky-400/40 hover:bg-slate-800/90 hover:text-white disabled:opacity-50"
+                              >
+                                {starter}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
 
-                {!selectedAgent && isLocalRelay && relayModels.length > 0 ? (
-                  <div className="space-y-1">
-                    <Label className="text-[10px] text-muted-foreground">Model</Label>
-                    <Select value={selectedModel} onValueChange={handleModelChange}>
-                      <SelectTrigger className="h-8 text-xs">
-                        <SelectValue placeholder="Model" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          <SelectLabel>Local models</SelectLabel>
-                          {relayModels.map((model) => (
-                            <SelectItem key={model} value={model}>
-                              {model}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                ) : null}
+                    {messages.map((msg) => {
+                      const isOtherPage = msg.pagePath && msg.pagePath !== location.pathname;
+                      return (
+                        <div
+                          key={msg.id}
+                          className={`group flex flex-col gap-1 ${
+                            msg.role === 'user' ? 'items-end' : 'items-start'
+                          }`}
+                        >
+                          <div
+                            className={`max-w-[92%] rounded-xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
+                              msg.role === 'user'
+                                ? 'bg-blue-600/85 text-white whitespace-pre-wrap'
+                                : msg.isError
+                                  ? 'w-full border border-red-500/30 bg-red-950/35 text-red-100'
+                                  : 'w-full border border-white/10 bg-slate-900/85 text-slate-200'
+                            }`}
+                          >
+                            {msg.role === 'user' ? (
+                              msg.content
+                            ) : (
+                              <>
+                                <MarkdownRenderer
+                                  content={msg.content}
+                                  className="text-[13px] leading-relaxed text-slate-200 [&_p]:text-[13px] [&_p]:leading-relaxed [&_p]:text-slate-200 [&_h1]:text-base [&_h1]:mb-2 [&_h2]:text-sm [&_h2]:mb-1.5 [&_h3]:text-xs [&_h3]:mb-1 [&_ul]:space-y-1 [&_ol]:space-y-1 [&_a]:text-sky-400 [&_pre]:my-2 [&_pre]:rounded-lg [&_pre]:text-xs [&_pre]:overflow-x-auto [&_table]:text-xs [&_th]:border-white/15 [&_td]:border-white/15"
+                                />
+                                {msg.screenshotDataUrl && (
+                                  <div className="mt-2.5 space-y-1.5 border-t border-white/10 pt-2">
+                                    <img
+                                      src={msg.screenshotDataUrl}
+                                      alt="Browser agent capture"
+                                      className="max-h-40 w-full rounded-md border border-white/10 object-cover"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={handleOpenComputerUse}
+                                      className="text-[11px] font-medium text-sky-400 hover:underline"
+                                    >
+                                      Open /computer-use for live takeover →
+                                    </button>
+                                  </div>
+                                )}
+                              </>
+                            )}
+                          </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="space-y-1">
-                    <Label className="text-[10px] text-muted-foreground">Premade</Label>
-                    <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
-                      <SelectTrigger className="h-8 text-xs">
-                        <SelectValue placeholder="Template" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          <SelectLabel>Templates</SelectLabel>
-                          {templates.map((template) => (
-                            <SelectItem key={template.id} value={template.id}>
-                              {template.name}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-[10px] text-muted-foreground">Agent</Label>
-                    <Select value={selectedAgent} onValueChange={setSelectedAgent}>
-                      <SelectTrigger className="h-8 text-xs">
-                        <SelectValue placeholder="Optional" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          <SelectLabel>Agents</SelectLabel>
-                          {agents.map((agent) => (
-                            <SelectItem key={agent.id} value={agent.id}>
-                              {agent.name}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
+                          <div className="flex items-center gap-2 px-1 text-[10px] text-slate-500">
+                            {isOtherPage && msg.pageName && (
+                              <span className="rounded bg-white/5 px-1.5 py-0.5 text-slate-400">
+                                from {msg.pageName}
+                              </span>
+                            )}
+                            {msg.role === 'assistant' && msg.sourceLabel && (
+                              <span>{msg.sourceLabel}</span>
+                            )}
+                            {msg.role === 'assistant' && !msg.isError && (
+                              <button
+                                type="button"
+                                onClick={() => void handleCopyMessage(msg)}
+                                className="inline-flex items-center gap-1 rounded px-1 py-0.5 text-slate-400 hover:bg-white/10 hover:text-slate-200"
+                                aria-label="Copy response"
+                              >
+                                {copiedMessageId === msg.id ? (
+                                  <>
+                                    <Check className="h-3 w-3 text-emerald-400" />
+                                    <span className="text-emerald-400">Copied</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="h-3 w-3" />
+                                    <span>Copy</span>
+                                  </>
+                                )}
+                              </button>
+                            )}
+                            {msg.isError && msg.retryPrompt && (
+                              <button
+                                type="button"
+                                onClick={() => void handleAsk(msg.retryPrompt)}
+                                disabled={loading}
+                                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium text-sky-400 hover:bg-sky-500/10"
+                              >
+                                <RotateCcw className="h-3 w-3" />
+                                Retry
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
 
-                {(selectedTemplate || selectedAgent) && (
-                  <div className="flex gap-2">
-                    {selectedTemplate && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="flex-1 text-xs"
-                        onClick={handleUseTemplate}
+                    {loading && (
+                      <div className="mr-6 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900/80 px-3.5 py-2 text-xs text-slate-300">
+                        <span className="h-2 w-2 rounded-full bg-sky-400 animate-pulse" />
+                        Thinking…
+                      </div>
+                    )}
+                    <div ref={messagesEndRef} />
+                  </div>
+
+                  {showSetup && (
+                    <div className="max-h-[280px] overflow-y-auto overscroll-contain border-t border-white/10 bg-slate-900/60 px-4 py-3 space-y-3">
+                      {!selectedAgent ? (
+                        <AISourceSelector compact label="AI Source" />
+                      ) : (
+                        <div className="flex items-center justify-between gap-2 rounded-lg border border-sky-500/30 bg-sky-950/30 px-2.5 py-2 text-xs">
+                          <span className="truncate text-sky-200">
+                            Routing via agent:{' '}
+                            <strong>{selectedAgentRecord?.name || selectedAgent}</strong>
+                          </span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 px-2 text-[11px] text-sky-300 hover:text-white"
+                            onClick={() => setSelectedAgent('')}
+                          >
+                            Use AI Source
+                          </Button>
+                        </div>
+                      )}
+
+                      {!selectedAgent && selectedSource?.kind === 'fuse-connect' ? (
+                        <p className="text-[11px] text-cyan-300/90">
+                          Connected via Fuse Connect (#{selectedSource.fuseChannelId || 'general'})
+                          — prompts route to active relay/browser agents.
+                        </p>
+                      ) : null}
+
+                      {!selectedAgent && isLocalRelay && relayModels.length > 0 ? (
+                        <div className="space-y-1">
+                          <Label
+                            htmlFor="ai-assist-relay-model"
+                            className="text-[10px] text-slate-400"
+                          >
+                            Local relay model
+                          </Label>
+                          <Select value={selectedModel} onValueChange={handleModelChange}>
+                            <SelectTrigger id="ai-assist-relay-model" className="h-8 text-xs">
+                              <SelectValue placeholder="Select model" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectGroup>
+                                <SelectLabel>Local models</SelectLabel>
+                                {relayModels.map((model) => (
+                                  <SelectItem key={model} value={model}>
+                                    {model}
+                                  </SelectItem>
+                                ))}
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      ) : null}
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="space-y-1">
+                          <Label
+                            htmlFor="ai-assist-template"
+                            className="text-[10px] text-slate-400"
+                          >
+                            Premade template
+                          </Label>
+                          <Select
+                            value={selectedTemplate}
+                            onValueChange={(v) =>
+                              setSelectedTemplate(v === NONE_TEMPLATE_VALUE ? '' : v)
+                            }
+                          >
+                            <SelectTrigger id="ai-assist-template" className="h-8 text-xs">
+                              <SelectValue placeholder="None" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectGroup>
+                                <SelectLabel>Templates</SelectLabel>
+                                <SelectItem value={NONE_TEMPLATE_VALUE}>None</SelectItem>
+                                {templates.map((template) => (
+                                  <SelectItem key={template.id} value={template.id}>
+                                    {template.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-1">
+                          <Label htmlFor="ai-assist-agent" className="text-[10px] text-slate-400">
+                            Agent override
+                          </Label>
+                          <Select
+                            value={selectedAgent}
+                            onValueChange={(v) => setSelectedAgent(v === CLEAR_VALUE ? '' : v)}
+                          >
+                            <SelectTrigger id="ai-assist-agent" className="h-8 text-xs">
+                              <SelectValue placeholder="Auto (AI Source)" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectGroup>
+                                <SelectLabel>Agents</SelectLabel>
+                                <SelectItem value={CLEAR_VALUE}>Auto (use AI Source)</SelectItem>
+                                {agents.map((agent) => (
+                                  <SelectItem key={agent.id} value={agent.id}>
+                                    {agent.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
+                      {selectedTemplateRecord && (
+                        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-slate-950/70 p-2 text-[11px]">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-medium text-slate-200 truncate">
+                              {selectedTemplateRecord.name}
+                            </p>
+                            {selectedTemplateRecord.description && (
+                              <p className="text-slate-400 truncate">
+                                {selectedTemplateRecord.description}
+                              </p>
+                            )}
+                          </div>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            className="h-7 px-2 text-[11px]"
+                            onClick={handleUseTemplatePrompt}
+                          >
+                            Use in prompt
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="h-7 px-2 text-[11px]"
+                            onClick={handleUseTemplate}
+                          >
+                            <Wand2 className="mr-1 h-3 w-3" />
+                            Customize
+                          </Button>
+                        </div>
+                      )}
+
+                      <div className="flex gap-2 pt-1">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="flex-1 h-8 text-xs border-white/10 bg-slate-950/60"
+                          onClick={handleCreateAgent}
+                        >
+                          <Bot className="mr-1.5 h-3.5 w-3.5 text-sky-400" />
+                          Create Agent
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="flex-1 h-8 text-xs border-white/10 bg-slate-950/60"
+                          onClick={handleOpenAgents}
+                        >
+                          Browse Agents
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="border-t border-white/10 bg-slate-950/95 px-4 py-3 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowSetup((v) => !v)}
+                        aria-expanded={showSetup}
+                        className="inline-flex min-w-0 items-center gap-1.5 rounded-md border border-white/10 bg-slate-900/90 px-2 py-1 text-[11px] text-slate-300 transition-colors hover:border-white/20 hover:text-white"
                       >
-                        <Wand2 className="mr-1 h-3 w-3" />
-                        Customize
+                        <Sliders className="h-3 w-3 shrink-0 text-sky-400" />
+                        <span className="truncate max-w-[230px]">{activeModeLabel}</span>
+                        {showSetup ? (
+                          <ChevronDown className="h-3 w-3 shrink-0 text-slate-400" />
+                        ) : (
+                          <ChevronUp className="h-3 w-3 shrink-0 text-slate-400" />
+                        )}
+                      </button>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {selectedAgent && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedAgent('')}
+                            className="inline-flex items-center gap-1 rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-1 text-[11px] text-sky-300 hover:bg-sky-500/20"
+                            aria-label="Clear selected agent"
+                            title="Return to AI Source"
+                          >
+                            <span>Clear agent</span>
+                            <X className="h-3 w-3" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setBrowserAgentMode((v) => !v)}
+                          aria-pressed={browserAgentMode}
+                          className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] transition-colors ${
+                            browserAgentMode
+                              ? 'border-blue-400/50 bg-blue-500/20 text-blue-200'
+                              : 'border-white/10 bg-slate-900/70 text-slate-400 hover:text-slate-200'
+                          }`}
+                          title="Toggle browser automation agent"
+                        >
+                          <Globe className="h-3 w-3" />
+                          <span>Browser</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {browserAgentMode && (
+                      <div className="flex items-center justify-between gap-2 rounded-lg border border-blue-500/25 bg-blue-950/40 px-2.5 py-1.5 text-[11px] text-blue-200">
+                        <span className="flex items-center gap-1.5 min-w-0">
+                          <Globe className="h-3.5 w-3.5 text-blue-400 shrink-0" />
+                          <span className="truncate">
+                            Browser agent active — tasks execute in a local/operator browser.
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setBrowserAgentMode(false)}
+                          className="shrink-0 font-medium text-blue-300 hover:text-white"
+                        >
+                          Turn off
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="flex items-end gap-2">
+                      <label htmlFor="ai-assist-prompt" className="sr-only">
+                        Prompt for {pageInfo?.name}
+                      </label>
+                      <textarea
+                        ref={textareaRef}
+                        id="ai-assist-prompt"
+                        rows={1}
+                        placeholder={`Ask about ${pageInfo?.name}…`}
+                        value={prompt}
+                        onChange={(e) => {
+                          setPrompt(e.target.value);
+                          resizeComposer(e.currentTarget);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                            e.preventDefault();
+                            void handleAsk();
+                          }
+                        }}
+                        disabled={loading}
+                        className="min-h-[42px] max-h-[160px] flex-1 resize-none rounded-xl border border-white/15 bg-slate-900/90 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 disabled:cursor-not-allowed disabled:opacity-50"
+                      />
+                      <Button
+                        type="button"
+                        onClick={() => void handleAsk()}
+                        disabled={loading || !prompt.trim()}
+                        size="sm"
+                        className="h-[42px] shrink-0 rounded-xl px-3.5 bg-blue-600 text-white hover:bg-blue-500"
+                        aria-label="Send message"
+                      >
+                        <Send className="h-4 w-4" />
+                        <span className="ml-1.5">{loading ? '…' : 'Ask'}</span>
                       </Button>
-                    )}
-                    {selectedAgent && (
-                      <p className="flex-1 self-center text-[11px] text-muted-foreground truncate">
-                        Using: {agents.find((a) => a.id === selectedAgent)?.name}
-                      </p>
-                    )}
+                    </div>
+
+                    <p className="text-[10px] text-slate-500 flex items-center justify-between">
+                      <span>Enter to send · Shift+Enter for new line</span>
+                      <span>Esc to close</span>
+                    </p>
                   </div>
-                )}
-
-                {browserAgentMode && (
-                  <div className="flex items-center gap-1.5 rounded-md bg-blue-950/40 border border-blue-500/20 px-2.5 py-1 text-[11px] text-blue-300">
-                    <Globe className="h-3.5 w-3.5 text-blue-400 shrink-0" />
-                    <span>
-                      Browser agent active: tasks execute in a local/operator browser instance.
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex gap-2">
-                  <Input
-                    ref={inputRef}
-                    id="ai-assist-prompt"
-                    placeholder={`Ask about ${pageInfo?.name}…`}
-                    value={prompt}
-                    onChange={(e) => setPrompt(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        void handleAsk();
-                      }
-                    }}
-                    disabled={loading}
-                    className="text-sm"
-                  />
-                  <Button
-                    onClick={() => void handleAsk()}
-                    disabled={loading || !prompt.trim()}
-                    size="sm"
-                    className="shrink-0"
-                  >
-                    {loading ? '…' : 'Ask'}
-                  </Button>
-                </div>
-
-                <div className="flex gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="flex-1 text-xs"
-                    onClick={handleCreateAgent}
-                  >
-                    <Bot className="mr-1 h-3 w-3" />
-                    Create Agent
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="flex-1 text-xs"
-                    onClick={handleOpenAgents}
-                  >
-                    Browse Agents
-                  </Button>
-                </div>
-              </div>
+                </>
+              )}
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </dialog>
     </>
   );
 };

@@ -207,7 +207,7 @@ export default function GeneralSettings() {
             </div>
           </div>
           <div className="space-y-6">
-            <div className="flex items-center justify-between p-4 rounded-md bg-transparent/5 border border-white/10">
+            <div className="flex items-center justify-between p-4 rounded-md bg-white/5 border border-white/10">
               <div>
                 <label htmlFor="email-notifications" className="text-sm font-medium text-white">
                   Email Notifications
@@ -221,7 +221,7 @@ export default function GeneralSettings() {
               />
             </div>
 
-            <div className="flex items-center justify-between p-4 rounded-md bg-transparent/5 border border-white/10">
+            <div className="flex items-center justify-between p-4 rounded-md bg-white/5 border border-white/10">
               <div>
                 <label htmlFor="push-notifications" className="text-sm font-medium text-white">
                   Push Notifications
@@ -235,7 +235,7 @@ export default function GeneralSettings() {
               />
             </div>
 
-            <div className="flex items-center justify-between p-4 rounded-md bg-transparent/5 border border-white/10">
+            <div className="flex items-center justify-between p-4 rounded-md bg-white/5 border border-white/10">
               <div>
                 <label htmlFor="desktop-notifications" className="text-sm font-medium text-white">
                   Desktop Notifications
@@ -263,7 +263,7 @@ export default function GeneralSettings() {
             </div>
           </div>
           <div className="space-y-6">
-            <div className="flex items-center justify-between p-4 rounded-md bg-transparent/5 border border-white/10">
+            <div className="flex items-center justify-between p-4 rounded-md bg-white/5 border border-white/10">
               <div>
                 <label htmlFor="analytics-privacy" className="text-sm font-medium text-white">
                   Analytics
@@ -279,7 +279,7 @@ export default function GeneralSettings() {
               />
             </div>
 
-            <div className="flex items-center justify-between p-4 rounded-md bg-transparent/5 border border-white/10">
+            <div className="flex items-center justify-between p-4 rounded-md bg-white/5 border border-white/10">
               <div>
                 <label htmlFor="crash-reports" className="text-sm font-medium text-white">
                   Crash Reports
@@ -295,7 +295,7 @@ export default function GeneralSettings() {
               />
             </div>
 
-            <div className="flex items-center justify-between p-4 rounded-md bg-transparent/5 border border-white/10">
+            <div className="flex items-center justify-between p-4 rounded-md bg-white/5 border border-white/10">
               <div>
                 <label htmlFor="usage-data" className="text-sm font-medium text-white">
                   Usage Data
@@ -325,7 +325,7 @@ export default function GeneralSettings() {
             </div>
           </div>
           <div className="space-y-6">
-            <div className="flex items-center justify-between p-4 rounded-md bg-transparent/5 border border-white/10">
+            <div className="flex items-center justify-between p-4 rounded-md bg-white/5 border border-white/10">
               <div>
                 <label htmlFor="auto-save" className="text-sm font-medium text-white">
                   Auto Save

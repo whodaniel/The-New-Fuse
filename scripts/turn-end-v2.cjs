@@ -62,8 +62,14 @@ function upgrade(handoff) {
   const taskId=String(process.env.TNF_TASK_ID||'').trim(); if(taskId) handoff.task_id=taskId;
   return handoff;
 }
-function markdown(h){ return [
-'# SESSION_HANDOFF_LATEST','',`Protocol ACK: \`${h.protocol_ack}\``,`Spec: \`${h.spec}\``,`Created At: \`${h.created_at}\``,`Handoff ID: \`${h.handoff_id}\``,'','## Repository','',`- Actual: \`${h.repository}\``,`- Canonical TNF source: \`${h.repository_context.canonical_source}\``,`- Origin: \`${h.repository_context.origin||'unknown'}\``,`- Branch: \`${h.branch}\``,`- Head SHA: \`${h.head_sha}\``,'','## Classification','',`- Work domain: \`${h.classification.work_domain}\``,`- Artifact destination: \`${h.classification.artifact_destination}\``,`- Data residency: \`${h.classification.data_residency}\``,`- Sensitivity: \`${h.classification.sensitivity}\``,'','## Capabilities','',`- Required: ${h.capabilities.required.join(', ')||'(not recorded)'}`,`- Staffed by: ${h.capabilities.staffed_by.join(', ')||'(not recorded)'}`,'','## Work Summary','',...(h.work_summary||[]).map(x=>`- ${x}`),'','## Next Actions','',...(h.next_actions||[]).map(x=>`- ${x}`),''].join('\n'); }
+function markdown(h){
+  const att = h.attestation || null;
+  const attSection = att
+    ? ['','## Cryptographic Attestation','',`- Spec: \`${att.spec}\``,`- Body SHA-256: \`${att.body_sha256}\``,`- Prev Handoff: \`${att.prev_handoff_id||'none'}\` (\`${att.prev_handoff_sha256||'genesis'}\`)`,`- Turn Zero Receipt SHA-256: \`${att.turn_zero_receipt_sha256||'absent'}\``,`- Substrate Seal SHA-256: \`${att.substrate_seal_sha256||'absent'}\``]
+    : [];
+  return [
+'# SESSION_HANDOFF_LATEST','',`Protocol ACK: \`${h.protocol_ack}\``,`Spec: \`${h.spec}\``,`Created At: \`${h.created_at}\``,`Handoff ID: \`${h.handoff_id}\``,'','## Repository','',`- Actual: \`${h.repository}\``,`- Canonical TNF source: \`${h.repository_context.canonical_source}\``,`- Origin: \`${h.repository_context.origin||'unknown'}\``,`- Branch: \`${h.branch}\``,`- Head SHA: \`${h.head_sha}\``,'','## Classification','',`- Work domain: \`${h.classification.work_domain}\``,`- Artifact destination: \`${h.classification.artifact_destination}\``,`- Data residency: \`${h.classification.data_residency}\``,`- Sensitivity: \`${h.classification.sensitivity}\``,'','## Capabilities','',`- Required: ${h.capabilities.required.join(', ')||'(not recorded)'}`,`- Staffed by: ${h.capabilities.staffed_by.join(', ')||'(not recorded)'}`,...attSection,'','## Work Summary','',...(h.work_summary||[]).map(x=>`- ${x}`),'','## Next Actions','',...(h.next_actions||[]).map(x=>`- ${x}`),''].join('\n');
+}
 /** Repeatable `--flag value` collector. */
 function collectFlag(args, flag){
   const out=[];
@@ -240,12 +246,22 @@ function main(){
 
   h.reflection=buildReflection(args);
 
+  const prev = previousHandoff();
   // Gap analysis of this Turn End run, recorded whether or not it is acted on.
   const { selfAudit } = require(path.join(ROOT,'scripts/protocols/turn-end-reflection.cjs'));
   h.reflection.self_audit=selfAudit({
     handoff:h,
-    previous:previousHandoff(),
+    previous:prev,
     dirtyPaths:dirtyPathCount(),
+  });
+
+  // Cryptographic tamper-evident session attestation binding body, prior handoff chain,
+  // Turn Zero V2 Stage A rail hashes, and runtime substrate seal.
+  const { buildSessionAttestation } = require(path.join(ROOT, 'scripts/protocols/session-attestation.cjs'));
+  h.attestation = buildSessionAttestation({
+    repoRoot: ROOT,
+    handoff: h,
+    previousHandoff: prev,
   });
 
   const failed=h.reflection.self_audit.checks.filter(c=>!c.ok);
@@ -266,7 +282,7 @@ function main(){
       const lines = ledger.split('\n');
       const insertIdx = lines.findIndex(l => l.startsWith('# Agent Status Ledger')) + 2;
       if (insertIdx >= 2) {
-        const timestamp = new Date().toISOString() + 'Z';
+        const timestamp = new Date().toISOString();
         const summaryText = (h.work_summary && h.work_summary[0]) ? h.work_summary[0] : 'Turn End Automated Handoff';
         const entry = `- **Updated: ${timestamp}** — ${summaryText}\n`;
         lines.splice(insertIdx, 0, entry);
@@ -281,7 +297,7 @@ function main(){
   }
  fs.writeFileSync(JSON_PATH,`${JSON.stringify(h,null,2)}\n`); fs.writeFileSync(MD_PATH,markdown(h));
   if(!noStage) spawnSync('git',['add','docs/protocols/reports/SESSION_HANDOFF_LATEST.json','docs/protocols/reports/SESSION_HANDOFF_LATEST.md'],{cwd:ROOT,stdio:'inherit'});
-  console.log(`Turn End V2 complete: ${h.handoff_id}`);
+  console.log(`Turn End V2 complete: ${h.handoff_id} (attestation=${h.attestation.body_sha256.slice(0,12)})`);
   // External agents receive prompt-mode criticism in this tool result. Other
   // destinations are handled by the same service as native TNF agent turns.
   const critic = reviewHandoff(JSON_PATH);

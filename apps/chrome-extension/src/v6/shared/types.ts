@@ -710,3 +710,44 @@ export interface BookmarkOrganizerSettings {
   /** Relay channel to broadcast on when no explicit/capable agent is available. */
   targetChannel: string | null;
 }
+
+// ============================================
+// UNATTENDED AUTO-SEND PERMISSIONS
+// ============================================
+
+export type AutoSendDecision = 'granted' | 'denied' | 'unset';
+
+export type AutoSendGrantSource = 'in-page-dialog' | 'panel-settings' | 'popup-settings';
+
+export interface AutoSendDomainGrant {
+  domain: string;
+  granted: boolean;
+  grantedAt?: number;
+  updatedAt: number;
+  source: AutoSendGrantSource;
+}
+
+export interface AutoSendChannelGrant {
+  channelId: string;
+  granted: boolean;
+  updatedAt: number;
+}
+
+export interface AutoSendPermissionStore {
+  version: 1;
+  /** Off by default; explicit opt-in allows unattended relay submit across supported AI tabs. */
+  globalAutoSend: boolean;
+  /** Per-domain explicit auto-send permissions keyed by normalized domain. */
+  domains: Record<string, AutoSendDomainGrant>;
+  /** Optional per-channel overrides. */
+  channels: Record<string, AutoSendChannelGrant>;
+  acknowledgedAt?: number;
+  updatedAt: number;
+}
+
+export interface AutoSendEvaluation {
+  allowed: boolean;
+  status: AutoSendDecision;
+  scope: 'domain' | 'channel' | 'global' | 'unset';
+  domainKey: string;
+}

@@ -3,9 +3,9 @@ import { TnfLogo } from './brand/TnfLogo';
 
 export const SiteFooter = () => {
   return (
-    <footer className="border-t border-white/10 py-10 sm:py-12 lg:py-16 px-4 sm:px-3 bg-gray-900/50 backdrop-blur-xl">
+    <footer className="border-t border-white/10 py-10 sm:py-12 lg:py-16 px-4 sm:px-6 lg:px-8 bg-gray-900/50 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
           {/* Brand */}
           <div className="col-span-2 md:col-span-4 lg:col-span-1">
             <div className="mb-6">

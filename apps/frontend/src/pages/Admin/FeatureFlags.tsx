@@ -66,7 +66,7 @@ const FeatureFlags = () => {
 
       <Card className="overflow-hidden">
         <table className="min-w-full divide-y divide-border/50">
-          <thead className="bg-transparent">
+          <thead className="bg-slate-100/80 dark:bg-white/5">
             <tr>
               <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 Feature
@@ -82,11 +82,11 @@ const FeatureFlags = () => {
               </th>
             </tr>
           </thead>
-          <tbody className="bg-transparent divide-y divide-border/50">
+          <tbody className="divide-y divide-border/50">
             {flags.map((flag) => (
               <tr key={flag.id}>
                 <td className="px-3 py-2">
-                  <div className="text-sm font-medium text-gray-900">{flag.name}</div>
+                  <div className="text-sm font-medium text-foreground">{flag.name}</div>
                   <div className="text-sm text-muted-foreground">{flag.description}</div>
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm font-mono text-muted-foreground">
@@ -97,15 +97,18 @@ const FeatureFlags = () => {
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-right text-sm font-medium">
                   <div className="flex justify-end">
-                    {/* Using standard HTML switch for simplicity if shadcn Switch is tricky to setup without imports */}
                     <button
+                      type="button"
+                      role="switch"
+                      aria-checked={flag.enabled}
+                      aria-label={`Toggle ${flag.name}`}
                       onClick={() => handleToggle(flag.id, flag.enabled)}
-                      className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 ${flag.enabled ? 'bg-blue-600' : 'bg-gray-200'}`}
+                      className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 ${flag.enabled ? 'bg-blue-600' : 'bg-slate-500/50'}`}
                     >
-                      <span className="sr-only">Use setting</span>
+                      <span className="sr-only">Toggle {flag.name}</span>
                       <span
                         aria-hidden="true"
-                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-transparent shadow-none ring-0 transition duration-200 ease-in-out ${flag.enabled ? 'translate-x-5' : 'translate-x-0'}`}
+                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${flag.enabled ? 'translate-x-5' : 'translate-x-0'}`}
                       />
                     </button>
                   </div>

@@ -127,7 +127,7 @@ function buildInterrelationships(scheduleRows) {
 
 function buildMarkdown(calendar) {
   const lines = [];
-  lines.push('# TNF Swarm Master Schedule and Master Schedule');
+  lines.push('# TNF Swarm Master Schedule');
   lines.push('');
   lines.push(`Generated: ${calendar.generatedAt}`);
   lines.push('');
@@ -144,12 +144,12 @@ function buildMarkdown(calendar) {
   lines.push('## Schedule Table');
   lines.push('');
   lines.push(
-    '| Schedule ID | Scope | Category | Owner | Cadence | TZ | Enabled | Runtime | Lock | Subroutine |'
+    '| Schedule ID | Scope | Category | Owner | Cadence | TZ | Enabled | Runtime | Lock | Subroutine | Last Audited | Challenge Rationale |'
   );
-  lines.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+  lines.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const row of calendar.scheduleRows) {
     lines.push(
-      `| ${row.scheduleId} | ${row.scope} | ${row.category} | ${row.owner?.agentId || 'unknown'} | ${row.schedule.cadence || 'n/a'} | ${row.schedule.timezone || 'UTC'} | ${row.schedule.enabled ? 'yes' : 'no'} | ${row.runtime?.status || 'unknown'} | ${row.locked ? 'locked' : 'open'} | ${row.runNow?.script || 'n/a'} |`
+      `| ${row.scheduleId} | ${row.scope} | ${row.category} | ${row.owner?.agentId || 'unknown'} | ${row.schedule.cadence || 'n/a'} | ${row.schedule.timezone || 'UTC'} | ${row.schedule.enabled ? 'yes' : 'no'} | ${row.runtime?.status || 'unknown'} | ${row.locked ? 'locked' : 'open'} | ${row.runNow?.script || 'n/a'} | ${row.governance?.lastAudited || 'n/a'} | ${row.governance?.challengeRationale || 'N/A - Baseline'} |`
     );
   }
   lines.push('');
@@ -254,6 +254,20 @@ function main() {
       },
       docs: catalogEntry.docs || {},
       notes: override.notes || null,
+      governance: {
+        lastAudited:
+          override.last_audited ||
+          job.last_audited ||
+          catalogEntry.last_audited ||
+          (typeof runtime.lastRunAt === 'string' && runtime.lastRunAt.length >= 10
+            ? runtime.lastRunAt.slice(0, 10)
+            : new Date().toISOString().slice(0, 10)),
+        challengeRationale:
+          override.challenge_rationale ||
+          job.challenge_rationale ||
+          catalogEntry.challenge_rationale ||
+          (job.locked ? 'Locked core orchestration schedule' : 'N/A - Baseline'),
+      },
     };
   });
 

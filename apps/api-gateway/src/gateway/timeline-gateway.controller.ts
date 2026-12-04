@@ -1,4 +1,16 @@
-import { All, Body, Controller, Get, Headers, HttpStatus, Query, Req, Res } from '@nestjs/common';
+import {
+  All,
+  Body,
+  Controller,
+  Get,
+  Headers,
+  HttpStatus,
+  Query,
+  Req,
+  Res,
+  Version,
+  VERSION_NEUTRAL,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Request, Response } from 'express';
 import { ProxyService } from '../proxy/proxy.service';
@@ -59,6 +71,7 @@ export class TimelineGatewayController {
   }
 
   @Get('macro')
+  @Version(['1', VERSION_NEUTRAL])
   @ApiOperation({ summary: 'Compatibility endpoint for timeline macro view' })
   async getTimelineMacroView(
     @Query() query: Record<string, string>,
@@ -87,6 +100,7 @@ export class TimelineGatewayController {
   }
 
   @All('*path')
+  @Version(['1', VERSION_NEUTRAL])
   @ApiOperation({ summary: 'Proxy timeline requests to the API service' })
   async proxyTimelineRequest(
     @Req() req: Request,

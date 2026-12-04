@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { ArrowRightLeft, Code as CodeIcon, Extension, ExternalLink } from 'lucide-react';
+import { ArrowRightLeft, Code as CodeIcon, ExternalLink, Puzzle } from 'lucide-react';
 import React, { useState } from 'react';
 import { Button } from '../../ui/design-system';
 
@@ -17,7 +17,7 @@ const EnhancedChromeExtensionDemo: React.FC = () => {
         <div className="p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Extension size={32} />
+              <Puzzle size={32} />
               <div>
                 <p className="text-2xl font-bold">Enhanced Chrome Extension</p>
                 <p className="opacity-90">Advanced UI Components & Features</p>
@@ -25,7 +25,7 @@ const EnhancedChromeExtensionDemo: React.FC = () => {
             </div>
             <Button
               variant="outline"
-              className="text-white border-white/100 hover:bg-transparent/10 flex items-center gap-2"
+              className="text-white border-white hover:bg-white/10 flex items-center gap-2"
               onClick={() => setShowPopup(!showPopup)}
             >
               <ExternalLink size={16} /> Launch Extension
@@ -66,7 +66,7 @@ const EnhancedChromeExtensionDemo: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="border border-gray-200 rounded-md p-4 bg-transparent shadow-none">
                     <div className="flex items-center gap-2 mb-2">
-                      <Extension size={20} className="text-blue-500" />
+                      <Puzzle size={20} className="text-blue-500" />
                       <p className="font-medium">Core Features</p>
                     </div>
                     <p className="text-sm text-muted-foreground">
@@ -136,7 +136,11 @@ const EnhancedChromeExtensionDemo: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <p className="text-sm font-medium mb-2">Theme</p>
-                    <Button variant="outline" className="w-full text-sm">
+                    <Button
+                      variant="outline"
+                      onClick={() => setIsDarkMode((prev) => !prev)}
+                      className="w-full text-sm"
+                    >
                       {isDarkMode ? 'Dark' : 'Light'} Mode
                     </Button>
                   </div>

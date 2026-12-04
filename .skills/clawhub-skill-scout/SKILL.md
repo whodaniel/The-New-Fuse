@@ -29,8 +29,8 @@ chosen metric, and return install-ready recommendations.
 
 This skill references:
 
-- `/Users/<owner>/.codex/skills/skill-builder/SKILL.md`
-- `/Users/<owner>/.codex/skills/openai-docs/SKILL.md` (workflow style reference)
+- `/path/to/.codex/skills/skill-builder/SKILL.md`
+- `/path/to/.codex/skills/openai-docs/SKILL.md` (workflow style reference)
 
 ## Workflow Diagram
 
@@ -56,20 +56,22 @@ Optional follow-up: compare alternatives
    - `python3 scripts/list_skills.py --sort downloads --non-suspicious true --limit 10`
 3. Build install/open shortlist:
    - `python3 scripts/install_shortlist.py --sort downloads --non-suspicious true --limit 5`
-   - CloudRuntime CLI execution (project env):  
-     `cloud_runtime run -p <project-id> -e <environment> -s <service> python3 scripts/install_shortlist.py --sort downloads --non-suspicious true --limit 5`
-   - Open pages directly:
-     `python3 scripts/install_shortlist.py --open --limit 3`
-   - Print install commands from your CLI template:
-     `python3 scripts/install_shortlist.py --install-template 'openclaw skills add {owner_slug}' --limit 3`
-   - Built-in ClawHub installer preset (recommended):
-     `python3 scripts/install_shortlist.py --installer clawhub-pnpm --limit 3`
-   - CloudRuntime + ClawHub preset:
-     `cloud_runtime run -p <project-id> -e <environment> -s <service> python3 scripts/install_shortlist.py --installer clawhub-pnpm --workdir /app --limit 3`
-   - Execute install commands:
-     `python3 scripts/install_shortlist.py --install-template 'openclaw skills add {owner_slug}' --apply --limit 3`
-   - Add resilience for registry rate limits:
-     `python3 scripts/install_shortlist.py --installer clawhub-pnpm --apply --retries 2 --retry-delay 12 --limit 3`
+
+- Railway CLI execution (project env): ⚠️ **DEPRECATED — Railway no longer used.
+  Adapt for GCP Cloud Run.**
+  `railway run -p <project-id> -e <environment> -s <service> python3 scripts/install_shortlist.py --sort downloads --non-suspicious true --limit 5`
+  - Open pages directly: `python3 scripts/install_shortlist.py --open --limit 3`
+  - Print install commands from your CLI template:
+    `python3 scripts/install_shortlist.py --install-template 'openclaw skills add {owner_slug}' --limit 3`
+  - Built-in ClawHub installer preset (recommended):
+    `python3 scripts/install_shortlist.py --installer clawhub-pnpm --limit 3`
+- Railway + ClawHub preset: ⚠️ **DEPRECATED — Railway no longer used**
+  `railway run -p <project-id> -e <environment> -s <service> python3 scripts/install_shortlist.py --installer clawhub-pnpm --workdir /app --limit 3`
+  - Execute install commands:
+    `python3 scripts/install_shortlist.py --install-template 'openclaw skills add {owner_slug}' --apply --limit 3`
+  - Add resilience for registry rate limits:
+    `python3 scripts/install_shortlist.py --installer clawhub-pnpm --apply --retries 2 --retry-delay 12 --limit 3`
+
 4. Surface top candidates with:
    - Name, slug, downloads, stars, installs, latest version, summary.
 5. Provide install command pattern:
@@ -93,7 +95,8 @@ Run:
 python3 scripts/check_clawhub_api.py
 python3 scripts/list_skills.py --sort downloads --non-suspicious true --limit 5
 python3 scripts/install_shortlist.py --limit 3
-cloud_runtime run -p <project-id> -e <environment> -s <service> python3 scripts/install_shortlist.py --limit 3
+# ⚠️ DEPRECATED — Railway no longer used; run in-cluster via Cloud Run instead:
+#   railway run -p <project-id> -e <environment> -s <service> python3 scripts/install_shortlist.py --limit 3
 python3 scripts/install_shortlist.py --installer clawhub-pnpm --limit 2
 ```
 

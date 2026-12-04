@@ -40,6 +40,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { verifySessionAttestation } = require('./session-attestation.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DEFAULT_HANDOFF = 'docs/protocols/reports/SESSION_HANDOFF_LATEST.json';
@@ -140,25 +141,33 @@ function resolveHandoffPath(handoffPath, explicit) {
   return explicit ? path.resolve(process.cwd(), handoffPath) : path.join(ROOT, handoffPath);
 }
 
-function validateHandoff({ handoffPath = DEFAULT_HANDOFF, explicitPath = false } = {}) {
+function validateHandoff({ handoffPath = DEFAULT_HANDOFF, explicitPath = false, verifyChain = false, key = '' } = {}) {
   const absHandoff = resolveHandoffPath(handoffPath, explicitPath);
   const absSchema = path.join(ROOT, SCHEMA);
   const findings = [];
 
   if (!fs.existsSync(absHandoff)) {
-    return { ok: false, unreadable: true, findings: [{ severity: 'error', pointer: handoffPath, message: 'handoff file does not exist' }], signals: [] };
+    return { ok: false, unreadable: true, findings: [{ severity: 'error', pointer: handoffPath, message: 'handoff file does not exist' }], signals: [], attestation: null };
   }
   const schemaRead = readJson(absSchema);
   if (!schemaRead.ok) {
-    return { ok: false, unreadable: true, findings: [{ severity: 'error', pointer: SCHEMA, message: `schema unreadable: ${schemaRead.error}` }], signals: [] };
+    return { ok: false, unreadable: true, findings: [{ severity: 'error', pointer: SCHEMA, message: `schema unreadable: ${schemaRead.error}` }], signals: [], attestation: null };
   }
   const handoffRead = readJson(absHandoff);
   if (!handoffRead.ok) {
-    return { ok: false, unreadable: true, findings: [{ severity: 'error', pointer: handoffPath, message: `handoff is not parseable JSON: ${handoffRead.error}` }], signals: [] };
+    return { ok: false, unreadable: true, findings: [{ severity: 'error', pointer: handoffPath, message: `handoff is not parseable JSON: ${handoffRead.error}` }], signals: [], attestation: null };
   }
 
   validateNode(handoffRead.value, schemaRead.value, '', findings);
   const signals = fabricationSignals(handoffRead.value);
+
+  const attestation = verifySessionAttestation(handoffRead.value, {
+    key,
+    repoRoot: ROOT,
+    verifyChain,
+  });
+  for (const f of attestation.findings) findings.push(f);
+  for (const s of attestation.signals) signals.push(s);
 
   return {
     ok: findings.length === 0,
@@ -167,6 +176,13 @@ function validateHandoff({ handoffPath = DEFAULT_HANDOFF, explicitPath = false }
     spec: handoffRead.value.spec || null,
     findings,
     signals,
+    attestation: {
+      present: attestation.present,
+      ok: attestation.ok,
+      bodySha256: attestation.computedBodySha256,
+      prevHandoffId: handoffRead.value?.attestation?.prev_handoff_id || null,
+      prevHandoffSha256: handoffRead.value?.attestation?.prev_handoff_sha256 || null,
+    },
   };
 }
 
@@ -174,11 +190,12 @@ function main() {
   const argv = process.argv.slice(2);
   const strict = argv.includes('--strict');
   const asJson = argv.includes('--json');
+  const verifyChain = argv.includes('--verify-chain');
   const fileIdx = argv.indexOf('--file');
   const explicitPath = fileIdx !== -1;
   const handoffPath = explicitPath ? argv[fileIdx + 1] : DEFAULT_HANDOFF;
 
-  const result = validateHandoff({ handoffPath, explicitPath });
+  const result = validateHandoff({ handoffPath, explicitPath, verifyChain });
 
   if (asJson) {
     console.log(JSON.stringify(result, null, 2));
@@ -187,6 +204,14 @@ function main() {
     console.log(`- file: ${resolveHandoffPath(handoffPath, explicitPath)}`);
     console.log(`- handoff_id: ${result.handoffId || 'unknown'}`);
     console.log(`- spec: ${result.spec || 'unknown'}`);
+    if (result.attestation) {
+      const attLabel = !result.attestation.present
+        ? 'NONE (legacy)'
+        : result.attestation.ok
+          ? `VERIFIED (${result.attestation.bodySha256.slice(0, 12)})`
+          : 'TAMPERED';
+      console.log(`- attestation: ${attLabel}`);
+    }
     if (result.ok) {
       console.log('- schema: PASS');
     } else {

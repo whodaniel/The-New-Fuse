@@ -8,22 +8,28 @@ const SupportOptionCard = ({
   title,
   description,
   buttonText,
+  to,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   title: string;
   description: string;
   buttonText: string;
+  to: string;
 }) => (
-  <GlassCard className="p-4">
+  <GlassCard className="p-6 flex flex-col justify-between">
     <div>
       <div className="w-12 h-12 rounded-md bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center mb-4">
         <Icon className="h-6 w-6 text-white" />
       </div>
-      <h3 className="text-lg font-semibold mb-2 text-gray-900">{title}</h3>
-      <p className="text-muted-foreground text-sm mb-4">{description}</p>
-      <PremiumButton variant="outline" size="sm">
-        {buttonText}
-      </PremiumButton>
+      <h3 className="text-lg font-semibold mb-2 text-white">{title}</h3>
+      <p className="text-gray-300 text-sm mb-4">{description}</p>
+    </div>
+    <div>
+      <Link to={to}>
+        <PremiumButton variant="outline" size="sm">
+          {buttonText}
+        </PremiumButton>
+      </Link>
     </div>
   </GlassCard>
 );
@@ -34,7 +40,7 @@ export const Support = () => {
       <main className="grow">
         <section className="py-20 lg:py-22 bg-gradient-to-br from-indigo-600 via-purple-700 to-blue-800 text-white text-center">
           <div className="container mx-auto px-4">
-            <Badge className="mb-6 bg-transparent/10 text-white border-white/20">
+            <Badge className="mb-6 bg-white/10 text-white border-white/20">
               <Headset className="w-4 h-4 mr-2" />
               24/7 Support
             </Badge>
@@ -45,7 +51,7 @@ export const Support = () => {
             <Link to="/auth/register">
               <PremiumButton
                 size="lg"
-                className="bg-transparent text-blue-600 hover:bg-blue-50 px-8 py-2 text-lg font-semibold"
+                className="bg-white text-blue-700 hover:bg-blue-50 px-8 py-2 text-lg font-semibold shadow-lg"
               >
                 <Rocket className="mr-2 h-5 w-5" />
                 Get Started
@@ -58,8 +64,8 @@ export const Support = () => {
         <section className="py-20 bg-transparent">
           <div className="container mx-auto px-4">
             <div className="text-center mb-16">
-              <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">Support Options</h2>
-              <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+              <h2 className="text-4xl lg:text-5xl font-bold text-white mb-6">Support Options</h2>
+              <p className="text-xl text-gray-300 max-w-3xl mx-auto">
                 Choose the support method that works best for you
               </p>
             </div>
@@ -70,18 +76,21 @@ export const Support = () => {
                 title="Live Chat"
                 description="Get instant help from our support team"
                 buttonText="Start Chat"
+                to="/chat"
               />
               <SupportOptionCard
                 icon={Book}
                 title="Documentation"
                 description="Browse our comprehensive documentation"
                 buttonText="View Docs"
+                to="/components"
               />
               <SupportOptionCard
                 icon={Clock}
                 title="24/7 Support"
                 description="Enterprise support available anytime"
                 buttonText="Contact Support"
+                to="/contact"
               />
             </div>
           </div>
@@ -89,10 +98,8 @@ export const Support = () => {
 
         <section className="py-20 bg-transparent text-center">
           <div className="container mx-auto px-4">
-            <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
-              Need Immediate Help?
-            </h2>
-            <p className="text-xl text-muted-foreground mb-10 max-w-3xl mx-auto">
+            <h2 className="text-4xl lg:text-5xl font-bold text-white mb-6">Need Immediate Help?</h2>
+            <p className="text-xl text-gray-300 mb-10 max-w-3xl mx-auto">
               Our support team is available 24/7 to assist you.
             </p>
             <Link to="/auth/register">

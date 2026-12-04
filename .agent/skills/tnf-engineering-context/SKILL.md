@@ -32,7 +32,7 @@ empirically verify it, and leave a continuation receipt.**
 2. Before mutation, resolve classification and use write-ready mode:
 
    ```bash
-   TNF_WORK_DOMAIN=corporate \
+   TNF_WORK_DOMAIN=core \
    TNF_ARTIFACT_DESTINATION=oss_runtime \
    TNF_DATA_RESIDENCY=product_state \
    TNF_DATA_SENSITIVITY=public \

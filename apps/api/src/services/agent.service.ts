@@ -16,6 +16,19 @@ import {
   CreateAgentDto,
   UpdateAgentDto,
 } from '@the-new-fuse/types';
+import {
+  createLegacyAgent,
+  isLegacyAgentSchemaError,
+  queryLegacyAgentById,
+  queryLegacyAgentsActive,
+  queryLegacyAgentsAll,
+  queryLegacyAgentsPaginated,
+  queryLegacyAgentsSystemAll,
+  queryLegacyStatusCounts,
+  searchLegacyAgents,
+  softDeleteLegacyAgent,
+  updateLegacyAgent,
+} from './legacy-agent-schema.helper';
 
 @Injectable()
 export class AgentService {
@@ -45,14 +58,39 @@ export class AgentService {
         userId: userId,
       };
 
-      const agent = await this.agentRepository.create(agentData);
-      if (metadataInput) {
-        await this.agentRepository.upsertMetadata(agent.id, { metadata: metadataInput });
+      let agent: any;
+      try {
+        agent = await this.agentRepository.create(agentData);
+        if (metadataInput) {
+          await this.agentRepository.upsertMetadata(agent.id, { metadata: metadataInput });
+        }
+      } catch (dbError: unknown) {
+        if (!isLegacyAgentSchemaError(dbError)) {
+          throw dbError;
+        }
+        agent = await createLegacyAgent(this.db.client, {
+          ...agentData,
+          metadata: metadataInput,
+        });
       }
-      return this.mapAgentToResponse({ ...agent, metadata: metadataInput });
+      return this.mapAgentToResponse({ ...agent, metadata: metadataInput ?? agent?.metadata });
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       throw new BadRequestException(`Failed to create agent: ${errorMessage}`);
+    }
+  }
+
+  private async withLegacyFallback<T>(
+    primary: () => Promise<T>,
+    fallback: () => Promise<T>
+  ): Promise<T> {
+    try {
+      return await primary();
+    } catch (dbError: unknown) {
+      if (!isLegacyAgentSchemaError(dbError)) {
+        throw dbError;
+      }
+      return fallback();
     }
   }
 
@@ -63,10 +101,11 @@ export class AgentService {
     limit: number = 50
   ): Promise<{ data: AgentResponseDto[]; total: number; page: number; limit: number }> {
     try {
-      let agents: any[];
-
       if (userId) {
-        const result = await this.agentRepository.findWithPagination(userId, page, limit);
+        const result = await this.withLegacyFallback(
+          () => this.agentRepository.findWithPagination(userId, page, limit),
+          () => queryLegacyAgentsPaginated(this.db.client, userId, page, limit)
+        );
         const enriched = await this.attachMetadata(result.data);
         return {
           data: enriched.map((agent: any) => this.mapAgentToResponse(agent)),
@@ -86,7 +125,10 @@ export class AgentService {
 
   async findAgentById(id: string, userId: string): Promise<AgentResponseDto> {
     try {
-      const agent = await this.agentRepository.findByIdWithMetadata(id, userId);
+      const agent = await this.withLegacyFallback(
+        () => this.agentRepository.findByIdWithMetadata(id, userId),
+        () => queryLegacyAgentById(this.db.client, id, userId)
+      );
       if (!agent) {
         throw new NotFoundException(`Agent with ID ${id} not found`);
       }
@@ -110,7 +152,17 @@ export class AgentService {
     userId: string
   ): Promise<AgentResponseDto> {
     try {
-      const existingAgent = await this.agentRepository.findByIdWithMetadata(id, userId);
+      let legacyMode = false;
+      let existingAgent: any;
+      try {
+        existingAgent = await this.agentRepository.findByIdWithMetadata(id, userId);
+      } catch (dbError: unknown) {
+        if (!isLegacyAgentSchemaError(dbError)) {
+          throw dbError;
+        }
+        legacyMode = true;
+        existingAgent = await queryLegacyAgentById(this.db.client, id, userId);
+      }
       if (!existingAgent) {
         throw new NotFoundException(`Agent with ID ${id} not found`);
       }
@@ -128,7 +180,20 @@ export class AgentService {
       if (updateAgentDto.capabilities !== undefined)
         updateData.capabilities = updateAgentDto.capabilities;
 
-      const agent = await this.agentRepository.update(id, userId, updateData);
+      let agent: any;
+      if (legacyMode) {
+        agent = await updateLegacyAgent(this.db.client, id, userId, updateData);
+      } else {
+        try {
+          agent = await this.agentRepository.update(id, userId, updateData);
+        } catch (dbError: unknown) {
+          if (!isLegacyAgentSchemaError(dbError)) {
+            throw dbError;
+          }
+          legacyMode = true;
+          agent = await updateLegacyAgent(this.db.client, id, userId, updateData);
+        }
+      }
       if (!agent) {
         throw new NotFoundException(`Agent with ID ${id} not found`);
       }
@@ -137,10 +202,16 @@ export class AgentService {
       const mergedMetadata = metadataInput
         ? { ...(existingMetadata || {}), ...metadataInput }
         : existingMetadata;
-      if (metadataInput) {
-        await this.agentRepository.upsertMetadata(id, {
-          metadata: mergedMetadata,
-        });
+      if (metadataInput && !legacyMode) {
+        try {
+          await this.agentRepository.upsertMetadata(id, {
+            metadata: mergedMetadata,
+          });
+        } catch (metaErr: unknown) {
+          if (!isLegacyAgentSchemaError(metaErr)) {
+            throw metaErr;
+          }
+        }
       }
       return this.mapAgentToResponse({ ...agent, metadata: mergedMetadata });
     } catch (error: unknown) {
@@ -154,12 +225,33 @@ export class AgentService {
 
   async deleteAgent(id: string, userId: string): Promise<void> {
     try {
-      const existingAgent = await this.agentRepository.findById(id, userId);
+      let legacyMode = false;
+      let existingAgent: any;
+      try {
+        existingAgent = await this.agentRepository.findById(id, userId);
+      } catch (dbError: unknown) {
+        if (!isLegacyAgentSchemaError(dbError)) {
+          throw dbError;
+        }
+        legacyMode = true;
+        existingAgent = await queryLegacyAgentById(this.db.client, id, userId);
+      }
       if (!existingAgent) {
         throw new NotFoundException(`Agent with ID ${id} not found`);
       }
 
-      await this.agentRepository.softDelete(id, userId);
+      if (legacyMode) {
+        await softDeleteLegacyAgent(this.db.client, id, userId);
+        return;
+      }
+      try {
+        await this.agentRepository.softDelete(id, userId);
+      } catch (dbError: unknown) {
+        if (!isLegacyAgentSchemaError(dbError)) {
+          throw dbError;
+        }
+        await softDeleteLegacyAgent(this.db.client, id, userId);
+      }
     } catch (error: unknown) {
       if (error instanceof NotFoundException) {
         throw error;
@@ -176,8 +268,10 @@ export class AgentService {
     _limit: number = 50
   ): Promise<{ data: AgentResponseDto[]; total: number }> {
     try {
-      // Use search to filter by type since there's no direct findByType
-      const agents = await this.agentRepository.findAll(userId, 100);
+      const agents = await this.withLegacyFallback(
+        () => this.agentRepository.findAll(userId, 100),
+        () => queryLegacyAgentsAll(this.db.client, userId, 100)
+      );
       const enriched = await this.attachMetadata(agents);
       const filteredAgents = enriched.filter((a: any) => a.type === type);
 
@@ -193,8 +287,10 @@ export class AgentService {
 
   async findAgentsByStatus(status: AgentStatus, userId: string): Promise<AgentResponseDto[]> {
     try {
-      // Filter by status from all agents
-      const agents = await this.agentRepository.findAll(userId, 100);
+      const agents = await this.withLegacyFallback(
+        () => this.agentRepository.findAll(userId, 100),
+        () => queryLegacyAgentsAll(this.db.client, userId, 100)
+      );
       const enriched = await this.attachMetadata(agents);
       const filteredAgents = enriched.filter((a: any) => a.status === status);
 
@@ -211,7 +307,10 @@ export class AgentService {
     limit: number = 50
   ): Promise<{ data: AgentResponseDto[]; total: number }> {
     try {
-      const result = await this.agentRepository.findWithPagination(userId, page, limit);
+      const result = await this.withLegacyFallback(
+        () => this.agentRepository.findWithPagination(userId, page, limit),
+        () => queryLegacyAgentsPaginated(this.db.client, userId, page, limit)
+      );
       const enriched = await this.attachMetadata(result.data);
 
       return {
@@ -230,12 +329,34 @@ export class AgentService {
     userId: string
   ): Promise<AgentResponseDto> {
     try {
-      const existingAgent = await this.agentRepository.findById(id, userId);
+      let legacyMode = false;
+      let existingAgent: any;
+      try {
+        existingAgent = await this.agentRepository.findById(id, userId);
+      } catch (dbError: unknown) {
+        if (!isLegacyAgentSchemaError(dbError)) {
+          throw dbError;
+        }
+        legacyMode = true;
+        existingAgent = await queryLegacyAgentById(this.db.client, id, userId);
+      }
       if (!existingAgent) {
         throw new NotFoundException(`Agent with ID ${id} not found`);
       }
 
-      const agent = await this.agentRepository.updateStatus(id, status as any);
+      let agent: any;
+      if (legacyMode) {
+        agent = await updateLegacyAgent(this.db.client, id, userId, { status: status as string });
+      } else {
+        try {
+          agent = await this.agentRepository.updateStatus(id, status as any);
+        } catch (dbError: unknown) {
+          if (!isLegacyAgentSchemaError(dbError)) {
+            throw dbError;
+          }
+          agent = await updateLegacyAgent(this.db.client, id, userId, { status: status as string });
+        }
+      }
       if (!agent) {
         throw new NotFoundException(`Agent with ID ${id} not found`);
       }
@@ -250,14 +371,20 @@ export class AgentService {
   }
 
   async getActiveAgents(userId: string): Promise<AgentResponseDto[]> {
-    const agents = await this.agentRepository.findActive(userId);
+    const agents = await this.withLegacyFallback(
+      () => this.agentRepository.findActive(userId),
+      () => queryLegacyAgentsActive(this.db.client, userId)
+    );
     const enriched = await this.attachMetadata(agents);
     return enriched.map((agent: any) => this.mapAgentToResponse(agent));
   }
 
   async getAgentStats(id: string, userId: string): Promise<any> {
     try {
-      const agent = await this.agentRepository.findById(id, userId);
+      const agent = await this.withLegacyFallback(
+        () => this.agentRepository.findById(id, userId),
+        () => queryLegacyAgentById(this.db.client, id, userId)
+      );
       if (!agent) {
         throw new NotFoundException(`Agent with ID ${id} not found`);
       }
@@ -283,7 +410,10 @@ export class AgentService {
 
   async getAgentTypeCounts(_userId: string): Promise<Record<string, number>> {
     try {
-      const statusCounts = await this.agentRepository.countByStatus();
+      const statusCounts = await this.withLegacyFallback(
+        () => this.agentRepository.countByStatus(),
+        () => queryLegacyStatusCounts(this.db.client)
+      );
       return statusCounts.reduce((acc: Record<string, number>, item: any) => {
         acc[item.status] = item.count;
         return acc;
@@ -307,7 +437,10 @@ export class AgentService {
     tier: number;
   }> {
     try {
-      const allAgents: any[] = await (this.agentRepository as any).findAll();
+      const allAgents = await this.withLegacyFallback(
+        () => (this.agentRepository as any).findAll(),
+        () => queryLegacyAgentsSystemAll(this.db.client)
+      );
       const filtered = category
         ? allAgents.filter((a: any) => {
             const profile = (a.profile || {}) as any;
@@ -350,7 +483,10 @@ export class AgentService {
     total: number;
   }> {
     try {
-      const allAgents: any[] = await (this.agentRepository as any).findAll();
+      const allAgents = await this.withLegacyFallback(
+        () => (this.agentRepository as any).findAll(),
+        () => queryLegacyAgentsSystemAll(this.db.client)
+      );
       const categoryCounts = new Map<string, number>();
 
       for (const agent of allAgents) {
@@ -389,7 +525,10 @@ export class AgentService {
     offset: number = 0
   ): Promise<{ data: AgentResponseDto[]; total: number }> {
     try {
-      const allAgents: any[] = await (this.agentRepository as any).findByUserId(userId);
+      const allAgents = await this.withLegacyFallback(
+        () => (this.agentRepository as any).findByUserId(userId),
+        () => queryLegacyAgentsAll(this.db.client, userId, 200)
+      );
       const filtered = allAgents.filter((agent: any) => {
         const profile = (agent.profile || {}) as any;
         if (filters.category && profile.category !== filters.category) return false;
@@ -467,7 +606,10 @@ export class AgentService {
     _limit: number = 50
   ): Promise<{ data: AgentResponseDto[]; total: number }> {
     try {
-      const agents = await this.agentRepository.search(query, userId);
+      const agents = await this.withLegacyFallback(
+        () => this.agentRepository.search(query, userId),
+        () => searchLegacyAgents(this.db.client, userId, query, _limit)
+      );
       const enriched = await this.attachMetadata(agents);
 
       return {
@@ -555,7 +697,10 @@ export class AgentService {
     if (!agents.length) return agents;
     const agentIds = agents.map((agent) => agent.id).filter(Boolean);
     if (!agentIds.length) return agents;
-    const metadataRows = await this.agentRepository.findMetadataByAgentIds(agentIds);
+    const metadataRows = await this.withLegacyFallback(
+      () => this.agentRepository.findMetadataByAgentIds(agentIds),
+      async () => []
+    );
     const metadataById = new Map(metadataRows.map((row: any) => [row.agentId, row.metadata]));
 
     return agents.map((agent) => {

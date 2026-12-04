@@ -14,8 +14,7 @@ const STYLES = {
   newThreadButton:
     'w-full relative flex h-[40px] items-center border-none hover:bg-[var(--theme-sidebar-thread-selected)] hover:light:bg-theme-sidebar-subitem-hover rounded-md',
   buttonContent: 'flex w-full gap-x-2 items-center pl-4',
-  iconContainer:
-    'bg-transparent/20 p-2 rounded-md h-[24px] w-[24px] flex items-center justify-center',
+  iconContainer: 'bg-white/20 p-2 rounded-md h-[24px] w-[24px] flex items-center justify-center',
   icon: 'shrink-0 text-white light:text-theme-text-primary',
   buttonText: 'text-left text-white light:text-theme-text-primary text-sm',
   deleteButton:

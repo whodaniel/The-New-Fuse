@@ -89,7 +89,7 @@ export default function AgentTemplatesBrowser() {
       case 'automation':
         return 'bg-green-500/10 text-green-400 border-green-500/20';
       default:
-        return 'bg-transparent/5 text-gray-400 border-white/10';
+        return 'bg-white/5 text-gray-400 border-white/10';
     }
   };
 
@@ -150,7 +150,7 @@ export default function AgentTemplatesBrowser() {
       )}
 
       <div className="flex items-start justify-between mb-4">
-        <div className="w-10 h-10 rounded-md bg-transparent/5 flex items-center justify-center border border-white/10">
+        <div className="w-10 h-10 rounded-md bg-white/5 flex items-center justify-center border border-white/10">
           {getTypeIcon(template.templateType)}
         </div>
         <div className="flex items-center space-x-1 text-orange-500 bg-orange-500/10 px-2 py-1 rounded-full border border-orange-500/20">
@@ -171,13 +171,13 @@ export default function AgentTemplatesBrowser() {
             <Badge
               key={tag}
               variant="outline"
-              className="text-xs bg-transparent/5 border-white/10 hover:bg-transparent/10"
+              className="text-xs bg-white/5 border-white/10 hover:bg-white/10"
             >
               {tag}
             </Badge>
           ))}
           {template.tags.length > 3 && (
-            <Badge variant="outline" className="text-xs bg-transparent/5 border-white/10">
+            <Badge variant="outline" className="text-xs bg-white/5 border-white/10">
               +{template.tags.length - 3}
             </Badge>
           )}
@@ -195,7 +195,7 @@ export default function AgentTemplatesBrowser() {
           </div>
         </div>
 
-        <div className="space-y-1 bg-transparent/5 p-2 rounded-md border border-white/10">
+        <div className="space-y-1 bg-white/5 p-2 rounded-md border border-white/10">
           <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
             Key Capabilities
           </p>
@@ -296,7 +296,7 @@ export default function AgentTemplatesBrowser() {
 
               <div className="p-4 pb-0">
                 <div className="flex items-start gap-4 mb-6">
-                  <div className="w-16 h-16 rounded-md bg-transparent/5 flex items-center justify-center border border-white/10 flex-shrink-0">
+                  <div className="w-16 h-16 rounded-md bg-white/5 flex items-center justify-center border border-white/10 flex-shrink-0">
                     {getTypeIcon(selectedTemplate.templateType)}
                   </div>
                   <div>
@@ -324,7 +324,7 @@ export default function AgentTemplatesBrowser() {
 
               <div className="px-8 pb-8 space-y-8">
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-transparent/5 p-4 rounded-md border border-white/10">
+                  <div className="bg-white/5 p-4 rounded-md border border-white/10">
                     <div className="text-xs text-muted-foreground font-bold uppercase mb-1">
                       Model
                     </div>
@@ -332,7 +332,7 @@ export default function AgentTemplatesBrowser() {
                       <Cpu className="w-4 h-4 text-blue-400" /> {selectedTemplate.model}
                     </div>
                   </div>
-                  <div className="bg-transparent/5 p-4 rounded-md border border-white/10">
+                  <div className="bg-white/5 p-4 rounded-md border border-white/10">
                     <div className="text-xs text-muted-foreground font-bold uppercase mb-1">
                       Users
                     </div>
@@ -351,7 +351,7 @@ export default function AgentTemplatesBrowser() {
                     {selectedTemplate.capabilities.map((cap: string, i: number) => (
                       <div
                         key={i}
-                        className="flex items-center gap-2 text-sm text-gray-300 bg-transparent/5 p-3 rounded-md border border-white/10"
+                        className="flex items-center gap-2 text-sm text-gray-300 bg-white/5 p-3 rounded-md border border-white/10"
                       >
                         <div className="w-1.5 h-1.5 rounded-full bg-orange-500"></div>
                         {cap}

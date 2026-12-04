@@ -1,0 +1,20 @@
+{
+  "name": "tnf-sharedstate-worker",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --experimental-strip-types --test src/*.test.ts",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20240228.0",
+    "typescript": "^6.0.2",
+    "wrangler": "^4.63.0"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1.37.0"
+  }
+}

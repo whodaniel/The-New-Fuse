@@ -469,7 +469,7 @@ const AgentDetail: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            <TabsList className="bg-transparent/5 backdrop-blur-md border border-white/10 p-1 rounded-md">
+            <TabsList className="bg-white/5 backdrop-blur-md border border-white/10 p-1 rounded-md">
               <TabsTrigger
                 value="overview"
                 className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-blue-500 data-[state=active]:text-white rounded-md px-4 py-2 text-gray-400 transition-all"

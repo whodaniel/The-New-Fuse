@@ -11,7 +11,7 @@ export const BrandIdentity = () => {
       <main className="pt-32 pb-20 px-4 sm:px-3 lg:px-8 max-w-7xl mx-auto">
         {/* HERO */}
         <div className="text-center mb-20">
-          <Badge className="mb-6 bg-transparent/10 text-white border-white/20">
+          <Badge className="mb-6 bg-white/10 text-white border-white/20">
             <Sparkles className="w-4 h-4 mr-2" />
             Official Brand Guidelines
           </Badge>
@@ -41,7 +41,7 @@ export const BrandIdentity = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Concept 1 */}
-            <Card className="bg-transparent/5 border-white/10 backdrop-blur-xl hover:border-blue-500/50 transition-all duration-300">
+            <Card className="bg-white/5 border-white/10 backdrop-blur-xl hover:border-blue-500/50 transition-all duration-300">
               <CardContent className="p-0">
                 <div className="aspect-square bg-black relative overflow-hidden rounded-t-lg group">
                   <img
@@ -52,7 +52,7 @@ export const BrandIdentity = () => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-4 opacity-0 group-hover:opacity-100 transition-opacity">
                     <Button
                       size="sm"
-                      className="w-full bg-transparent text-black hover:bg-gray-200"
+                      className="w-full bg-white text-slate-950 hover:bg-slate-200 font-medium"
                     >
                       <Download className="w-4 h-4 mr-2" /> Download
                     </Button>
@@ -69,7 +69,7 @@ export const BrandIdentity = () => {
             </Card>
 
             {/* Concept 2 */}
-            <Card className="bg-transparent/5 border-white/10 backdrop-blur-xl hover:border-purple-500/50 transition-all duration-300">
+            <Card className="bg-white/5 border-white/10 backdrop-blur-xl hover:border-purple-500/50 transition-all duration-300">
               <CardContent className="p-0">
                 <div className="aspect-square bg-black relative overflow-hidden rounded-t-lg group">
                   <img
@@ -80,7 +80,7 @@ export const BrandIdentity = () => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-4 opacity-0 group-hover:opacity-100 transition-opacity">
                     <Button
                       size="sm"
-                      className="w-full bg-transparent text-black hover:bg-gray-200"
+                      className="w-full bg-white text-slate-950 hover:bg-slate-200 font-medium"
                     >
                       <Download className="w-4 h-4 mr-2" /> Download
                     </Button>
@@ -97,7 +97,7 @@ export const BrandIdentity = () => {
             </Card>
 
             {/* Concept 3 */}
-            <Card className="bg-transparent/5 border-white/10 backdrop-blur-xl hover:border-green-500/50 transition-all duration-300">
+            <Card className="bg-white/5 border-white/10 backdrop-blur-xl hover:border-green-500/50 transition-all duration-300">
               <CardContent className="p-0">
                 <div className="aspect-square bg-black relative overflow-hidden rounded-t-lg group">
                   <img
@@ -108,7 +108,7 @@ export const BrandIdentity = () => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-4 opacity-0 group-hover:opacity-100 transition-opacity">
                     <Button
                       size="sm"
-                      className="w-full bg-transparent text-black hover:bg-gray-200"
+                      className="w-full bg-white text-slate-950 hover:bg-slate-200 font-medium"
                     >
                       <Download className="w-4 h-4 mr-2" /> Download
                     </Button>
@@ -188,7 +188,7 @@ export const BrandIdentity = () => {
             </div>
           </div>
 
-          <div className="mt-12 p-4 rounded-3xl bg-transparent/5 border border-white/10 backdrop-blur-xl">
+          <div className="mt-12 p-4 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-xl">
             <h3 className="text-xl font-bold mb-6">Gradient Systems</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -208,7 +208,7 @@ export const BrandIdentity = () => {
             </div>
           </div>
 
-          <div className="mt-12 p-4 rounded-3xl bg-transparent/5 border border-white/10 backdrop-blur-xl">
+          <div className="mt-12 p-4 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-xl">
             <h3 className="text-xl font-bold mb-6 text-white">
               Workflow System Colors (Subtle Palette)
             </h3>
@@ -263,7 +263,7 @@ export const BrandIdentity = () => {
                 <h3 className="text-xl font-bold text-gray-400 mb-4 uppercase tracking-wider">
                   Headings
                 </h3>
-                <div className="p-4 rounded-3xl bg-transparent/5 border border-white/10 backdrop-blur-xl">
+                <div className="p-4 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-xl">
                   <p className="text-6xl md:text-8xl font-black mb-4 font-heading">Outfit</p>
                   <p className="text-gray-400 mb-8">Geometric, Bold, Futuristic</p>
                   <div className="space-y-4">
@@ -277,7 +277,7 @@ export const BrandIdentity = () => {
                 <h3 className="text-xl font-bold text-gray-400 mb-4 uppercase tracking-wider">
                   Body Copy
                 </h3>
-                <div className="p-4 rounded-3xl bg-transparent/5 border border-white/10 backdrop-blur-xl">
+                <div className="p-4 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-xl">
                   <p className="text-6xl md:text-8xl font-bold mb-4 font-sans text-blue-400">
                     Plus Jakarta
                   </p>
@@ -310,7 +310,7 @@ export const BrandIdentity = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Card className="bg-transparent/5 border-white/10 backdrop-blur-xl">
+            <Card className="bg-white/5 border-white/10 backdrop-blur-xl">
               <CardContent className="p-4">
                 <h3 className="text-xl font-bold mb-6 text-green-400">✅ Do This</h3>
                 <ul className="space-y-4">
@@ -343,7 +343,7 @@ export const BrandIdentity = () => {
               </CardContent>
             </Card>
 
-            <Card className="bg-transparent/5 border-white/10 backdrop-blur-xl opacity-60">
+            <Card className="bg-white/5 border-white/10 backdrop-blur-xl opacity-60">
               <CardContent className="p-4">
                 <h3 className="text-xl font-bold mb-6 text-red-400">❌ Avoid This</h3>
                 <ul className="space-y-4">

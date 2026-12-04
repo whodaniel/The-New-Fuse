@@ -1,4 +1,4 @@
-import { Injectable, Logger, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
@@ -14,7 +14,7 @@ import {
   ResetPasswordDto,
   SupabaseAuthDto,
   TokenDto,
-  ValidateTokenDto,
+  TransientRegisterDto,
 } from '../dtos/auth.dto';
 
 type AuthResponse = TokenDto & {
@@ -30,6 +30,16 @@ type AuthResponse = TokenDto & {
     roles: string[];
     emailVerified: boolean;
     isActive: boolean;
+    accountClass?: string;
+  };
+};
+
+type TransientAuthResponse = AuthResponse & {
+  accountClass: 'transient';
+  credentials: {
+    email: string;
+    password: string;
+    username: string;
   };
 };
 
@@ -40,6 +50,9 @@ type JwtPayload = {
   roles: string[];
   permissions: string[];
   tenantId?: string;
+  /** Present on verified tokens (jsonwebtoken decode). */
+  exp?: number;
+  iat?: number;
 };
 
 type AuthRequestMeta = {
@@ -266,6 +279,69 @@ export class AuthService {
   }
 
   /**
+   * Passive transient account registration for CLI / agent hosts.
+   * Skips invite + Turnstile (no interactive browser) and returns one-time
+   * credentials so the caller can persist a local session binding.
+   */
+  async registerTransient(
+    dto: TransientRegisterDto = {},
+    _meta: AuthRequestMeta = {}
+  ): Promise<TransientAuthResponse> {
+    const stamp = Date.now().toString(36);
+    const entropy = crypto.randomBytes(4).toString('hex');
+    const labelRaw = (dto.agentLabel || dto.name || 'cursor-agent')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 24);
+    const label = labelRaw || 'cursor_agent';
+    const email = `transient+${label}-${stamp}-${entropy}@agents.thenewfuse.local`;
+    const username = `t_${label}_${stamp}_${entropy}`.slice(0, 48);
+    const password = `Tnf!${crypto.randomBytes(18).toString('base64url')}`;
+    const displayName = dto.name || dto.agentLabel || 'TNF Transient Agent';
+    const hashedPassword = await hash(password, 10);
+
+    const user = await this.db.users.create({
+      email,
+      username,
+      name: displayName,
+      hashedPassword,
+      role: 'USER',
+      roles: ['USER'],
+      isActive: true,
+      emailVerified: true,
+      preferences: {
+        accountClass: 'transient',
+        createdBy: 'passive-register',
+        createdAt: new Date().toISOString(),
+      },
+      metadata: {
+        accountClass: 'transient',
+        source: 'api.auth.transient',
+      },
+    } as any);
+
+    const tokens = await this.generateTokens({
+      ...user,
+      permissions: ['agents:create', 'agents:write', 'agents:read'],
+    } as any);
+
+    return {
+      ...tokens,
+      accountClass: 'transient',
+      credentials: {
+        email,
+        password,
+        username,
+      },
+      user: {
+        ...tokens.user,
+        accountClass: 'transient',
+      },
+    };
+  }
+
+  /**
    * Build the Google OAuth 2.0 authorization URL the browser should be redirected to.
    * `state` is an opaque CSRF token the caller generates and verifies on callback.
    */
@@ -486,7 +562,10 @@ export class AuthService {
     // Stateless JWT logout handled client-side for now.
   }
 
-  async forgotPassword(dto: ForgotPasswordDto, meta: AuthRequestMeta = {}): Promise<{ success: boolean; message: string }> {
+  async forgotPassword(
+    dto: ForgotPasswordDto,
+    meta: AuthRequestMeta = {}
+  ): Promise<{ success: boolean; message: string }> {
     const user = await this.db.users.findByEmail(dto.email);
     // Always return success to prevent email enumeration
     if (!user) {
@@ -514,9 +593,9 @@ export class AuthService {
 
     // Find user by reset token (simplified - in production use a dedicated table)
     // This is a placeholder implementation
-    const users = await this.db.client.execute(
+    const users = (await this.db.client.execute(
       sql`SELECT * FROM users WHERE reset_token = ${dto.token} AND reset_token_expires_at > now() LIMIT 1`
-    ) as any[];
+    )) as any[];
 
     if (!users[0]) {
       throw new BadRequestException('Invalid or expired reset token');
@@ -535,7 +614,9 @@ export class AuthService {
     return { success: true, message: 'Password has been reset successfully' };
   }
 
-  async validateTokenWithPayload(token: string): Promise<{ user: User; payload: JwtPayload } | null> {
+  async validateTokenWithPayload(
+    token: string
+  ): Promise<{ user: User; payload: JwtPayload } | null> {
     try {
       const payload = await this.jwtService.verifyAsync(token, {
         secret: this.configService.get('JWT_SECRET'),
@@ -732,6 +813,10 @@ export class AuthService {
       'profile:update',
       'workspace:read',
       'agents:read',
+      // Regular / transient agent accounts must be able to register their own
+      // agent records without admin elevation (passive onboarding path).
+      'agents:create',
+      'agents:write',
       'chat:read',
       'chat:write',
     ]);

@@ -706,6 +706,49 @@
           </div>
 
           <div class="settings-section">
+            <h3 class="section-title">Unattended Auto-Send</h3>
+            <div
+              class="setting-description"
+              style="margin-bottom: 10px; font-size: 11px; color: var(--text-secondary)"
+            >
+              Enabling unattended auto-send allows Fuse Connect to automatically inject and submit
+              relayed messages to connected AI web tabs without manual confirmation.
+            </div>
+            <div class="setting-item">
+              <label for="auto-send-global">Allow auto-submit on all AI tabs</label>
+              <label class="toggle">
+                <input type="checkbox" id="auto-send-global" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="sites-list" id="auto-send-domains-list" style="margin-top: 8px">
+              <div class="empty-sites">No per-site auto-send rules yet</div>
+            </div>
+            <div class="add-site-row" style="display: flex; gap: 6px; margin-top: 10px">
+              <input
+                type="text"
+                id="auto-send-domain-input"
+                placeholder="claude.ai"
+                style="
+                  flex: 1;
+                  padding: 8px;
+                  border-radius: 4px;
+                  border: 1px solid var(--border-subtle);
+                  background: var(--bg-input);
+                  color: var(--text-primary);
+                  font-size: 12px;
+                "
+              />
+              <button class="btn-secondary" id="auto-send-allow-domain-btn" style="padding: 0 10px">
+                Allow
+              </button>
+              <button class="btn-secondary" id="auto-send-deny-domain-btn" style="padding: 0 10px">
+                Draft Only
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-section">
             <h3 class="section-title">Interface</h3>
             <div class="setting-item">
               <label>Show Panel on All Pages</label>

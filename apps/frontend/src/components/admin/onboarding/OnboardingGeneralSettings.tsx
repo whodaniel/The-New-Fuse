@@ -199,7 +199,7 @@ export const OnboardingGeneralSettings: React.FC<OnboardingGeneralSettingsProps>
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* General Settings */}
-            <div className="bg-transparent shadow-none-none rounded-md">
+            <div className="bg-transparent shadow-sm rounded-md">
               <div className="px-4 py-5 sm:px-3 border-b border-gray-200">
                 <h3 className="text-lg leading-6 font-medium text-gray-900">General Settings</h3>
               </div>
@@ -234,7 +234,7 @@ export const OnboardingGeneralSettings: React.FC<OnboardingGeneralSettingsProps>
             </div>
 
             {/* Appearance */}
-            <div className="bg-transparent shadow-none-none rounded-md">
+            <div className="bg-transparent shadow-sm rounded-md">
               <div className="px-4 py-5 sm:px-3 border-b border-gray-200">
                 <h3 className="text-lg leading-6 font-medium text-gray-900">Appearance</h3>
               </div>
@@ -251,7 +251,7 @@ export const OnboardingGeneralSettings: React.FC<OnboardingGeneralSettingsProps>
                       value={settings.logoUrl}
                       onChange={handleChange}
                       placeholder="URL to your logo"
-                      className="mt-1 block w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md shadow-none-none-none placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="mt-1 block w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md shadow-sm-none placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     />
                   </div>
 
@@ -271,7 +271,7 @@ export const OnboardingGeneralSettings: React.FC<OnboardingGeneralSettingsProps>
                           value={settings.primaryColor}
                           onChange={handleChange}
                           placeholder="#3182CE"
-                          className="block w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md shadow-none-none-none placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                          className="block w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md shadow-sm-none placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                         />
                         <div
                           className="w-9 h-9 rounded-md border border-gray-200"
@@ -295,7 +295,7 @@ export const OnboardingGeneralSettings: React.FC<OnboardingGeneralSettingsProps>
                           value={settings.secondaryColor}
                           onChange={handleChange}
                           placeholder="#4FD1C5"
-                          className="block w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md shadow-none-none-none placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                          className="block w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md shadow-sm-none placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                         />
                         <div
                           className="w-9 h-9 rounded-md border border-gray-200"
@@ -319,7 +319,7 @@ export const OnboardingGeneralSettings: React.FC<OnboardingGeneralSettingsProps>
                       value={settings.backgroundImage}
                       onChange={handleChange}
                       placeholder="URL to background image"
-                      className="mt-1 block w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md shadow-none-none-none placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="mt-1 block w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md shadow-sm-none placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     />
                   </div>
                 </div>
@@ -328,7 +328,7 @@ export const OnboardingGeneralSettings: React.FC<OnboardingGeneralSettingsProps>
           </div>
 
           {/* Content */}
-          <div className="bg-transparent shadow-none-none rounded-md">
+          <div className="bg-transparent shadow-sm rounded-md">
             <div className="px-4 py-5 sm:px-3 border-b border-gray-200">
               <h3 className="text-lg leading-6 font-medium text-gray-900">Content</h3>
             </div>
@@ -348,7 +348,7 @@ export const OnboardingGeneralSettings: React.FC<OnboardingGeneralSettingsProps>
                     value={settings.welcomeTitle}
                     onChange={handleChange}
                     placeholder="Welcome to The New Fuse"
-                    className="mt-1 block w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md shadow-none-none-none placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    className="mt-1 block w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md shadow-sm-none placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                   />
                 </div>
 
@@ -366,7 +366,7 @@ export const OnboardingGeneralSettings: React.FC<OnboardingGeneralSettingsProps>
                     onChange={handleChange}
                     placeholder="Enter welcome message"
                     rows={3}
-                    className="mt-1 block w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md shadow-none-none-none placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                    className="mt-1 block w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md shadow-sm-none placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                   />
                 </div>
               </div>
@@ -375,7 +375,7 @@ export const OnboardingGeneralSettings: React.FC<OnboardingGeneralSettingsProps>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Behavior */}
-            <div className="bg-transparent shadow-none-none rounded-md">
+            <div className="bg-transparent shadow-sm rounded-md">
               <div className="px-4 py-5 sm:px-3 border-b border-gray-200">
                 <h3 className="text-lg leading-6 font-medium text-gray-900">Behavior</h3>
               </div>
@@ -396,7 +396,7 @@ export const OnboardingGeneralSettings: React.FC<OnboardingGeneralSettingsProps>
                       max="120"
                       value={settings.timeoutMinutes}
                       onChange={(e) => handleNumberChange('timeoutMinutes', e.target.value)}
-                      className="mt-1 block w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md shadow-none-none-none placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      className="mt-1 block w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md shadow-sm-none placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                     />
                   </div>
 
@@ -421,7 +421,7 @@ export const OnboardingGeneralSettings: React.FC<OnboardingGeneralSettingsProps>
                       value={settings.redirectAfterCompletion}
                       onChange={handleChange}
                       placeholder="/dashboard"
-                      className="mt-1 block w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md shadow-none-none-none placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border--blue-500 sm:text-sm"
+                      className="mt-1 block w-full px-3 py-2 bg-transparent border border-gray-300 rounded-md shadow-sm-none placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border--blue-500 sm:text-sm"
                     />
                   </div>
                 </div>
@@ -429,7 +429,7 @@ export const OnboardingGeneralSettings: React.FC<OnboardingGeneralSettingsProps>
             </div>
 
             {/* Analytics */}
-            <div className="bg-transparent shadow-none-none rounded-md">
+            <div className="bg-transparent shadow-sm rounded-md">
               <div className="px-4 py-5 sm:px-3 border-b border-gray-200">
                 <h3 className="text-lg leading-6 font-medium text-gray-900">Analytics</h3>
               </div>
@@ -459,7 +459,7 @@ export const OnboardingGeneralSettings: React.FC<OnboardingGeneralSettingsProps>
               type="button"
               onClick={handleSave}
               disabled={!_hasUnsavedChanges}
-              className="inline-flex justify-center py-2 px-4 border border-transparent shadow-none-none-none text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm-none text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Save Changes
             </button>

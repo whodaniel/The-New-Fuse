@@ -73,7 +73,7 @@ export function LifeSaverTokenContainer({ tokens, onTransfer }: LifeSaverTokenCo
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-transparent/80 backdrop-blur-sm border-t py-2 px-4 flex justify-center z-50">
+    <div className="fixed bottom-0 left-0 right-0 bg-slate-900/85 backdrop-blur-sm border-t border-white/10 py-2 px-4 flex justify-center z-50">
       <div className="token-container relative h-8 flex gap-2">
         {Array.from({ length: tokens }).map((_, index) => (
           <LifeSaverToken

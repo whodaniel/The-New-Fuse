@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
+import { Toaster as SonnerToaster } from 'sonner';
 import ErrorBoundary from './components/core/ErrorBoundary';
 import PerformanceMonitor, {
   usePerformanceMonitor,
@@ -34,6 +35,7 @@ const AppContent: React.FC = () => {
     <>
       <SubdomainRouter />
       <ShortcutsHelp />
+      <SonnerToaster theme="dark" position="top-right" richColors closeButton />
       {showMonitor && <PerformanceMonitor position="bottom-right" compact={true} />}
     </>
   );
@@ -61,8 +63,7 @@ export function App() {
       );
       console.log(
         '- Navigation timing:',
-        (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)
-          ?.loadEventEnd
+        (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.loadEventEnd
           ? `${((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).loadEventEnd / 1000).toFixed(2)}s`
           : 'N/A'
       );

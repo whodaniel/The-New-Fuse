@@ -1,4 +1,10 @@
 // @ts-nocheck
+import {
+  appendLegacyExecutionLog,
+  isLegacyTaskSchemaError as isLegacyTaskSchemaErr,
+  queryLegacyTasksByStatus as queryLegacyTasksByStatusHelper,
+  updateLegacyTaskStatus as updateLegacyTaskStatusHelper,
+} from './legacy-task-schema.helper';
 /**
  * Task Service - Migrated to Drizzle ORM
  * Provides task management operations using the Drizzle repository
@@ -33,7 +39,7 @@ export class TaskService {
    */
   async findStuckTasksUnscoped(): Promise<Task[]> {
     const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000);
-    const allTasks = await this.db.tasks.findTasksByStatusUnscoped('IN_PROGRESS');
+    const allTasks = await this.findActiveTasks();
     return allTasks.filter((task) => task.startTime && new Date(task.startTime) < thirtyMinutesAgo);
   }
 
@@ -168,13 +174,21 @@ export class TaskService {
       timestamp: now.toISOString(),
     };
 
-    await this.db.tasks.createExecution({
-      taskId,
-      status: `LOG_${payload.level.toUpperCase()}`,
-      output: logEntry as any,
-      startedAt: now,
-      completedAt: now,
-    });
+    try {
+      await this.db.tasks.createExecution({
+        taskId,
+        status: `LOG_${payload.level.toUpperCase()}`,
+        output: logEntry as any,
+        startedAt: now,
+        completedAt: now,
+      });
+    } catch (error) {
+      if (!this.isLegacyTaskSchemaError(error)) {
+        throw error;
+      }
+
+      await appendLegacyExecutionLog(this.db.client, taskId, logEntry, this.logger);
+    }
 
     return logEntry;
   }
@@ -212,6 +226,18 @@ export class TaskService {
       );
       return this.updateLegacyTaskStatus(taskId, status);
     }
+  }
+
+  private isLegacyTaskSchemaError(error: unknown): boolean {
+    return isLegacyTaskSchemaErr(error);
+  }
+
+  private async queryLegacyTasksByStatus(status: string): Promise<Task[]> {
+    return queryLegacyTasksByStatusHelper<Task>(this.db.client, status);
+  }
+
+  private async updateLegacyTaskStatus(taskId: string, status: string): Promise<Task | null> {
+    return updateLegacyTaskStatusHelper<Task>(this.db.client, taskId, status);
   }
 
   /**

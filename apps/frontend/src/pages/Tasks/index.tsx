@@ -369,7 +369,7 @@ const Tasks: React.FC = () => {
                   <div className="p-4">
                     <div className="flex justify-between items-start mb-4">
                       <h3 className="text-xl font-semibold text-white">{task.title}</h3>
-                      <button className="p-2 text-gray-400 hover:text-white hover:bg-transparent/10 rounded-md transition-colors">
+                      <button className="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-md transition-colors">
                         <MoreVertical className="w-4 h-4" />
                       </button>
                     </div>
@@ -377,7 +377,7 @@ const Tasks: React.FC = () => {
                     <div className="flex flex-wrap gap-2 mb-4">
                       {getStatusBadge(task.status)}
                       {getPriorityBadge(task.priority)}
-                      <Badge className="bg-transparent/10 text-gray-300 border-white/10">
+                      <Badge className="bg-white/10 text-gray-300 border-white/10">
                         {task.category}
                       </Badge>
                     </div>
@@ -435,7 +435,7 @@ const Tasks: React.FC = () => {
             animate={{ opacity: 1 }}
             className="text-center py-16"
           >
-            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-transparent/5 flex items-center justify-center border border-white/10">
+            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-white/5 flex items-center justify-center border border-white/10">
               <Clock className="w-10 h-10 text-muted-foreground" />
             </div>
             <h3 className="text-xl font-semibold text-white mb-2">No tasks found</h3>

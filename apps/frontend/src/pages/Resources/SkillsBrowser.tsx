@@ -216,13 +216,13 @@ export default function SkillsBrowser() {
             <Badge
               key={tag}
               variant="outline"
-              className="text-xs bg-transparent/5 border-white/10 hover:bg-transparent/10"
+              className="text-xs bg-white/5 border-white/10 hover:bg-white/10"
             >
               {tag}
             </Badge>
           ))}
           {skill.tags.length > 3 && (
-            <Badge variant="outline" className="text-xs bg-transparent/5 border-white/10">
+            <Badge variant="outline" className="text-xs bg-white/5 border-white/10">
               +{skill.tags.length - 3}
             </Badge>
           )}
@@ -341,7 +341,7 @@ export default function SkillsBrowser() {
                     {selectedSkill.capabilities.map((cap: string, i: number) => (
                       <div
                         key={i}
-                        className="flex items-center gap-2 text-sm text-gray-300 bg-transparent/5 p-3 rounded-md border border-white/10"
+                        className="flex items-center gap-2 text-sm text-gray-300 bg-white/5 p-3 rounded-md border border-white/10"
                       >
                         <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
                         {cap}
@@ -363,11 +363,11 @@ export default function SkillsBrowser() {
                             {example.description}
                           </p>
                           <div className="space-y-2 font-mono text-xs">
-                            <div className="bg-transparent/5 p-2 rounded text-gray-300">
+                            <div className="bg-white/5 p-2 rounded text-gray-300">
                               <span className="text-blue-400 font-bold mr-2">Input:</span>
                               {example.input}
                             </div>
-                            <div className="bg-transparent/5 p-2 rounded text-gray-300">
+                            <div className="bg-white/5 p-2 rounded text-gray-300">
                               <span className="text-green-400 font-bold mr-2">Output:</span>
                               {example.output}
                             </div>

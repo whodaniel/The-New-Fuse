@@ -38,39 +38,17 @@
       "agent-relationship-grapher",
       "agent-registry-qa-agent"
     ],
-    "session_management": [
-      "tnf-cli"
-    ],
-    "model_cycling": [
-      "tnf-cli"
-    ],
-    "provider_switching": [
-      "tnf-cli"
-    ],
-    "parallel_task_execution": [
-      "tnf-cli"
-    ],
-    "code_review": [
-      "tnf-cli"
-    ],
-    "patch_application": [
-      "tnf-cli"
-    ],
-    "planning_mode": [
-      "tnf-cli"
-    ],
-    "cost_tracking": [
-      "tnf-cli"
-    ],
-    "context_management": [
-      "tnf-cli"
-    ],
-    "async_operations": [
-      "tnf-cli"
-    ],
-    "repository_refactoring": [
-      "tnf-cli"
-    ]
+    "session_management": ["tnf-cli"],
+    "model_cycling": ["tnf-cli"],
+    "provider_switching": ["tnf-cli"],
+    "parallel_task_execution": ["tnf-cli"],
+    "code_review": ["tnf-cli"],
+    "patch_application": ["tnf-cli"],
+    "planning_mode": ["tnf-cli"],
+    "cost_tracking": ["tnf-cli"],
+    "context_management": ["tnf-cli"],
+    "async_operations": ["tnf-cli"],
+    "repository_refactoring": ["tnf-cli"]
   },
-  "generatedAt": "2026-09-03T05:44:03.351Z"
+  "generatedAt": "2026-11-20T17:35:23.492Z"
 }

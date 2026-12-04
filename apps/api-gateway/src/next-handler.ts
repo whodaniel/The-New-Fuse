@@ -10,26 +10,33 @@ async function ensureNextHandler(): Promise<(req: any, res: any) => Promise<void
   if (nextHandlerReady) return nextHandlerReady;
 
   try {
-    // Dynamic import of Next.js from monorepo root node_modules
-    // Using dynamic import() to load ES module from CommonJS context
-    const nextModule = await import('/Users/danielgoldberg/Desktop/A1-Inter-LLM-Com/TNF/The-New-Fuse/node_modules/next/dist/server/next.js');
+    const path = await import('node:path');
+    const fs = await import('node:fs');
+    // eslint-disable-next-line no-underscore-dangle
+    const dirname = typeof __dirname !== 'undefined' ? __dirname : process.cwd();
+    const repoRoot = path.resolve(dirname, '../../..');
+    const pagesDir = process.env.TNF_PAGES_DIR ? path.resolve(process.env.TNF_PAGES_DIR) : repoRoot;
+    const nextEntryCandidates = [
+      path.join(pagesDir, 'node_modules/next/dist/server/next.js'),
+      path.join(repoRoot, 'node_modules/next/dist/server/next.js'),
+    ];
+    const nextEntry = nextEntryCandidates.find((p) => fs.existsSync(p));
+    if (!nextEntry) {
+      throw new Error(`Next.js server entry not found in: ${nextEntryCandidates.join(', ')}`);
+    }
+
+    // Dynamic import of Next.js from resolved workspace or TNF_PAGES_DIR node_modules
+    const nextModule = await import(nextEntry);
     const next = nextModule.default;
 
     if (process.env.NODE_ENV === 'development') {
-      console.log('[TNF-next] Starting Next.js handler');
+      console.log('[TNF-next] Starting Next.js handler from', pagesDir);
     }
 
-    // Point to repo root (so it finds pages/ and package.json)
-    // In compiled dist/next-handler.js, __dirname = apps/api-gateway/dist
-    // Repo root is ../../..
-    const path = await import('node:path');
-    // eslint-disable-next-line no-underscore-dangle
-    const dirname = typeof __dirname !== 'undefined' ? __dirname : process.cwd();
-    const repoRoot = path.resolve(dirname, '..', '..', '..');
-
+    const isDev = process.env.NODE_ENV !== 'production';
     const nextApp = next({
-      dev: process.env.NODE_ENV !== 'production',
-      dir: repoRoot,
+      dev: isDev,
+      dir: pagesDir,
     });
 
     await nextApp.prepare();

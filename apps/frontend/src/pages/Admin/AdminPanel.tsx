@@ -269,7 +269,7 @@ export default function AdminPanel() {
                 <span className="text-sm text-gray-400">Used</span>
                 <span className="text-sm font-medium text-white">{metrics.memoryUsage}%</span>
               </div>
-              <div className="w-full bg-transparent/10 rounded-full h-2">
+              <div className="w-full bg-white/10 rounded-full h-2">
                 <div
                   className={`h-2 rounded-full transition-all duration-300 ${getUsageColor(metrics.memoryUsage)}`}
                   style={{ width: `${metrics.memoryUsage}%` }}
@@ -286,7 +286,7 @@ export default function AdminPanel() {
                 <span className="text-sm text-gray-400">Used</span>
                 <span className="text-sm font-medium text-white">{metrics.cpuUsage}%</span>
               </div>
-              <div className="w-full bg-transparent/10 rounded-full h-2">
+              <div className="w-full bg-white/10 rounded-full h-2">
                 <div
                   className={`h-2 rounded-full transition-all duration-300 ${getUsageColor(metrics.cpuUsage)}`}
                   style={{ width: `${metrics.cpuUsage}%` }}
@@ -405,7 +405,7 @@ export default function AdminPanel() {
           ].map((activity, i) => (
             <div
               key={i}
-              className="flex items-center space-x-4 p-3 bg-transparent/5 rounded-md border border-white/10 hover:bg-transparent/10 transition-colors"
+              className="flex items-center space-x-4 p-3 bg-white/5 rounded-md border border-white/10 hover:bg-white/10 transition-colors"
             >
               <div className="text-2xl">{activity.icon}</div>
               <div className="flex-1">

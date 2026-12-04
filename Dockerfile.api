@@ -18,7 +18,7 @@ WORKDIR /app
 # ERR_PNPM_LOCKFILE_CONFIG_MISMATCH when the file is absent. It was omissible
 # only while this image installed with --no-frozen-lockfile.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc .pnpmfile.cjs ./
-COPY tsconfig.base.json ./
+COPY tsconfig.base.json tsconfig.standard.json tsconfig.json ./
 COPY .agent ./.agent
 COPY .claude ./.claude
 COPY packages/tsconfig.base.json packages/
@@ -34,6 +34,7 @@ COPY packages/core/package.json packages/core/
 COPY packages/core-error-handling/package.json packages/core-error-handling/
 COPY packages/core-monitoring/package.json packages/core-monitoring/
 COPY packages/core-vector-db/package.json packages/core-vector-db/
+COPY packages/code-graph/package.json packages/code-graph/
 COPY packages/database/package.json packages/database/
 COPY packages/eslint-config-custom/package.json packages/eslint-config-custom/
 COPY packages/fairtable-adapters/package.json packages/fairtable-adapters/
@@ -82,6 +83,7 @@ COPY packages/core/ packages/core/
 COPY packages/core-error-handling/ packages/core-error-handling/
 COPY packages/core-monitoring/ packages/core-monitoring/
 COPY packages/core-vector-db/ packages/core-vector-db/
+COPY packages/code-graph/ packages/code-graph/
 COPY packages/database/ packages/database/
 COPY packages/eslint-config-custom/ packages/eslint-config-custom/
 COPY packages/fairtable-adapters/ packages/fairtable-adapters/
@@ -113,19 +115,12 @@ COPY packages/llm-catalog/ packages/llm-catalog/
 # Build required workspace packages and api service.
 # Clean Cloud Build contexts do not ship local dist/, so runtime deps like
 # a2a-core must be compiled here (otherwise Cloud Run exits with MODULE_NOT_FOUND).
-RUN pnpm --filter @the-new-fuse/infrastructure run build && \
-    pnpm --filter @the-new-fuse/types run build && \
-    pnpm --filter @the-new-fuse/shared run build && \
-    pnpm --filter @the-new-fuse/security run build && \
-    pnpm --filter @the-new-fuse/control-plane-contracts run build && \
-    pnpm --filter @the-new-fuse/ap2-protocol run build && \
-    pnpm --filter @the-new-fuse/a2a-core run build && \
-    pnpm --filter @the-new-fuse/database run build && \
-    pnpm --filter @the-new-fuse/llm-catalog run build && \
+RUN pnpm --filter '@the-new-fuse/api-server^...' --filter '!@the-new-fuse/tnf-cli' run build && \
     pnpm --filter @the-new-fuse/api-server run build
 
 RUN test -f apps/api/dist/main.js \
-  && test -f packages/a2a-core/dist/index.js
+  && test -f packages/a2a-core/dist/index.js \
+  && test -f packages/n8n-workflows/dist/index.js
 
 # Verify the build output exists
 RUN ls -la apps/api/dist/ || echo "Build output check"
@@ -144,7 +139,7 @@ WORKDIR /app
 # ERR_PNPM_LOCKFILE_CONFIG_MISMATCH when the file is absent. It was omissible
 # only while this image installed with --no-frozen-lockfile.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc .pnpmfile.cjs ./
-COPY tsconfig.base.json ./
+COPY tsconfig.base.json tsconfig.standard.json tsconfig.json ./
 COPY packages/tsconfig.base.json packages/
 
 # Copy API and workspace packages  
@@ -158,6 +153,7 @@ COPY packages/core/package.json packages/core/
 COPY packages/core-error-handling/package.json packages/core-error-handling/
 COPY packages/core-monitoring/package.json packages/core-monitoring/
 COPY packages/core-vector-db/package.json packages/core-vector-db/
+COPY packages/code-graph/package.json packages/code-graph/
 COPY packages/database/package.json packages/database/
 COPY packages/eslint-config-custom/package.json packages/eslint-config-custom/
 COPY packages/fairtable-adapters/package.json packages/fairtable-adapters/

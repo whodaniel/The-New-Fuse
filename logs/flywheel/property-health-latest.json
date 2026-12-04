@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-11-11T22:42:56.894Z",
-  "durationMs": 1782,
+  "timestamp": "2026-11-20T04:37:43.466Z",
+  "durationMs": 10998,
   "summary": {
     "total": 10,
     "ok": 10,
@@ -62,7 +62,7 @@
         200
       ],
       "actual": 200,
-      "bytes": 209,
+      "bytes": 150,
       "minBytes": null,
       "status": "ok",
       "note": null

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   clearDiscoveryCache,
   discoverLocalEndpoints,
+  inspectRestApiUrl,
   isRelayHealthPayload,
   probeRestApiUrl,
 } from './endpointDiscovery';
@@ -117,5 +118,51 @@ describe('endpointDiscovery', () => {
     const callsAfterFirst = fetchMock.mock.calls.length;
     await discoverLocalEndpoints();
     expect(fetchMock.mock.calls.length).toBe(callsAfterFirst);
+  });
+
+  it('prefers an unauthenticated/configured relay over an authRequired relay', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url === 'http://127.0.0.1:3007/health') {
+        return new Response(
+          JSON.stringify({ status: 'ok', relay: 'running', agents: 0, authRequired: true }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        );
+      }
+      if (url === 'http://127.0.0.1:3000/health') {
+        return new Response(
+          JSON.stringify({
+            status: 'ok',
+            relay: 'running',
+            agents: 0,
+            allowAnonymous: true,
+            authRequired: false,
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        );
+      }
+      return new Response('nope', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const discovered = await discoverLocalEndpoints();
+    expect(discovered.relayUrl).toBe('ws://127.0.0.1:3000/ws');
+  });
+
+  it('reports reachable + authRequired separately in inspectRestApiUrl', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes('/health')) return new Response('missing', { status: 404 });
+      if (url.includes('/api/agents') && init?.method === 'HEAD') {
+        return new Response(null, { status: 401 });
+      }
+      return new Response('nope', { status: 500 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(inspectRestApiUrl('http://127.0.0.1:3001')).resolves.toEqual({
+      reachable: true,
+      authRequired: true,
+    });
   });
 });

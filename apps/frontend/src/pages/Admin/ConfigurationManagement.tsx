@@ -14,7 +14,8 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface ConfigItem {
   key: string;
@@ -35,6 +36,13 @@ export default function ConfigurationManagement() {
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
   const [hasChanges, setHasChanges] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [newKey, setNewKey] = useState('');
+  const [newValue, setNewValue] = useState('');
+  const [newCategory, setNewCategory] = useState('general');
+  const [newDescription, setNewDescription] = useState('');
+  const [newSensitive, setNewSensitive] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const categories = ['all', ...new Set(configs.map((c) => c.category))];
 
@@ -93,7 +101,7 @@ export default function ConfigurationManagement() {
 
   const handleSave = async (key: string) => {
     try {
-      const response = await authFetch(`/api/admin/config/${key}`, {
+      const response = await authFetch(`/api/admin/config/${encodeURIComponent(key)}`, {
         method: 'PUT',
         body: JSON.stringify({ value: editValue }),
       });
@@ -112,9 +120,122 @@ export default function ConfigurationManagement() {
 
       setEditingKey(null);
       setHasChanges(false);
+      toast.success(`Updated ${key}`);
     } catch (error) {
       console.error('Error saving configuration:', error);
-      alert('Failed to save configuration. Please try again.');
+      toast.error('Failed to save configuration. Please try again.');
+    }
+  };
+
+  const handleAddConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedKey = newKey.trim();
+    if (!trimmedKey) return;
+    try {
+      const response = await authFetch(`/api/admin/config/${encodeURIComponent(trimmedKey)}`, {
+        method: 'PUT',
+        body: JSON.stringify({ value: newValue }),
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to save configuration: ${response.statusText}`);
+      }
+      const saved = await response.json();
+      const normalizedItem: ConfigItem = {
+        key: saved.key || trimmedKey,
+        value: saved.value ?? newValue,
+        category: newCategory.trim() || saved.category || 'general',
+        description:
+          newDescription.trim() || saved.description || `Configuration for ${trimmedKey}`,
+        sensitive: newSensitive,
+        updatedAt: new Date(saved.updatedAt || Date.now()),
+        updatedBy: saved.updatedBy || 'admin',
+      };
+      setConfigs((prev) => {
+        const exists = prev.some((c) => c.key === normalizedItem.key);
+        return exists
+          ? prev.map((c) => (c.key === normalizedItem.key ? normalizedItem : c))
+          : [normalizedItem, ...prev];
+      });
+      setShowAddModal(false);
+      setNewKey('');
+      setNewValue('');
+      setNewDescription('');
+      setNewSensitive(false);
+      toast.success(`Configuration ${normalizedItem.key} saved`);
+    } catch (error) {
+      console.error('Error adding configuration:', error);
+      toast.error('Failed to add configuration.');
+    }
+  };
+
+  const handleExportConfigs = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      category: selectedCategory,
+      configurations: filteredConfigs.map((c) => ({
+        key: c.key,
+        value: c.sensitive ? '[REDACTED]' : c.value,
+        category: c.category,
+        description: c.description,
+        sensitive: c.sensitive,
+        updatedAt: c.updatedAt.toISOString(),
+        updatedBy: c.updatedBy,
+      })),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `tnf-config-${selectedCategory}-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    toast.success(
+      `Exported ${filteredConfigs.length} configuration(s) (sensitive values redacted)`
+    );
+  };
+
+  const handleImportConfigs = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const entries: Array<{ key: string; value: string }> = Array.isArray(parsed?.configurations)
+        ? parsed.configurations
+            .filter(
+              (item: any) =>
+                item &&
+                typeof item.key === 'string' &&
+                typeof item.value === 'string' &&
+                item.value !== '[REDACTED]'
+            )
+            .map((item: any) => ({ key: item.key, value: item.value }))
+        : typeof parsed === 'object' && parsed !== null
+          ? Object.entries(parsed)
+              .filter(([, value]) => typeof value === 'string' && value !== '[REDACTED]')
+              .map(([key, value]) => ({ key, value: value as string }))
+          : [];
+
+      if (entries.length === 0) {
+        toast.error('No valid non-redacted key/value entries found in JSON');
+        return;
+      }
+
+      let updated = 0;
+      for (const entry of entries) {
+        const res = await authFetch(`/api/admin/config/${encodeURIComponent(entry.key)}`, {
+          method: 'PUT',
+          body: JSON.stringify({ value: entry.value }),
+        });
+        if (res.ok) updated += 1;
+      }
+      await loadConfigs();
+      toast.success(`Imported ${updated} of ${entries.length} configuration(s)`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Invalid JSON configuration file');
+    } finally {
+      event.target.value = '';
     }
   };
 
@@ -124,38 +245,53 @@ export default function ConfigurationManagement() {
   };
 
   const saveAllChanges = async () => {
-    // Reload configurations to ensure we have latest values
     await loadConfigs();
     setHasChanges(false);
+    toast.success('Configurations synchronized');
   };
 
   return (
-    <div className="p-4 max-w-[1600px] mx-auto bg-transparent min-h-screen">
+    <div className="p-4 md:p-6 max-w-[1600px] mx-auto min-h-screen text-slate-100">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".json"
+        aria-label="Import configuration JSON file"
+        className="hidden"
+        onChange={handleImportConfigs}
+      />
       {/* Header */}
       <div className="mb-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 mb-2 flex items-center">
-              <Settings className="h-8 w-8 mr-3 text-blue-600" />
+            <h1 className="text-2xl font-bold text-white mb-2 flex items-center">
+              <Settings className="h-8 w-8 mr-3 text-blue-400" />
               Configuration Management
             </h1>
-            <p className="text-muted-foreground">
-              Manage system configuration and environment variables
-            </p>
+            <p className="text-slate-400">Manage system configuration and environment variables</p>
           </div>
           <div className="flex items-center space-x-3">
-            <button className="px-4 py-2 border border-gray-300 rounded-md hover:bg-muted/20 flex items-center">
+            <button
+              type="button"
+              onClick={handleExportConfigs}
+              className="px-4 py-2 border border-white/15 bg-slate-900/60 text-slate-200 rounded-md hover:bg-white/10 flex items-center transition-colors"
+            >
               <Download className="h-4 w-4 mr-2" />
               Export
             </button>
-            <button className="px-4 py-2 border border-gray-300 rounded-md hover:bg-muted/20 flex items-center">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="px-4 py-2 border border-white/15 bg-slate-900/60 text-slate-200 rounded-md hover:bg-white/10 flex items-center transition-colors"
+            >
               <Upload className="h-4 w-4 mr-2" />
               Import
             </button>
             {hasChanges && (
               <button
+                type="button"
                 onClick={saveAllChanges}
-                className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 flex items-center"
+                className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-500 flex items-center transition-colors"
               >
                 <Save className="h-4 w-4 mr-2" />
                 Save All Changes
@@ -166,12 +302,12 @@ export default function ConfigurationManagement() {
       </div>
 
       {/* Warning Banner */}
-      <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-8">
+      <div className="bg-amber-500/10 border border-amber-500/30 border-l-4 border-l-amber-400 rounded-lg p-4 mb-8">
         <div className="flex items-start">
-          <AlertTriangle className="h-5 w-5 text-yellow-400 mr-3 mt-0.5" />
+          <AlertTriangle className="h-5 w-5 text-amber-400 mr-3 mt-0.5 shrink-0" />
           <div>
-            <h3 className="text-sm font-medium text-yellow-800">Configuration Warning</h3>
-            <p className="mt-1 text-sm text-yellow-700">
+            <h3 className="text-sm font-medium text-amber-300">Configuration Warning</h3>
+            <p className="mt-1 text-sm text-amber-200/90">
               Changes to system configuration may require application restart. Always test changes
               in a staging environment first.
             </p>
@@ -181,46 +317,48 @@ export default function ConfigurationManagement() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-        <div className="bg-transparent rounded-md shadow-none p-4">
-          <div className="text-sm text-muted-foreground">Total Configurations</div>
-          <div className="text-2xl font-bold text-gray-900">{configs.length}</div>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4">
+          <div className="text-sm text-slate-400">Total Configurations</div>
+          <div className="text-2xl font-bold text-white">{configs.length}</div>
         </div>
-        <div className="bg-transparent rounded-md shadow-none p-4">
-          <div className="text-sm text-muted-foreground">Categories</div>
-          <div className="text-2xl font-bold text-gray-900">{categories.length - 1}</div>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4">
+          <div className="text-sm text-slate-400">Categories</div>
+          <div className="text-2xl font-bold text-white">{Math.max(0, categories.length - 1)}</div>
         </div>
-        <div className="bg-transparent rounded-md shadow-none p-4">
-          <div className="text-sm text-muted-foreground">Sensitive Values</div>
-          <div className="text-2xl font-bold text-gray-900">
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4">
+          <div className="text-sm text-slate-400">Sensitive Values</div>
+          <div className="text-2xl font-bold text-white">
             {configs.filter((c) => c.sensitive).length}
           </div>
         </div>
-        <div className="bg-transparent rounded-md shadow-none p-4">
-          <div className="text-sm text-muted-foreground">Pending Changes</div>
-          <div className="text-2xl font-bold text-gray-900">{hasChanges ? 1 : 0}</div>
+        <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4">
+          <div className="text-sm text-slate-400">Pending Changes</div>
+          <div className="text-2xl font-bold text-white">{hasChanges ? 1 : 0}</div>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-transparent rounded-md shadow-none p-4 mb-6">
+      <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md p-4 mb-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="md:col-span-2">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400" />
               <input
                 type="text"
+                aria-label="Search configurations"
                 placeholder="Search configurations..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-10 pr-4 py-2 bg-slate-950/90 border border-white/15 text-white placeholder:text-slate-500 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none"
               />
             </div>
           </div>
           <div>
             <select
+              aria-label="Filter configuration category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 bg-slate-950/90 border border-white/15 text-white rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none"
             >
               {categories.map((cat) => (
                 <option key={cat} value={cat}>
@@ -233,114 +371,138 @@ export default function ConfigurationManagement() {
       </div>
 
       {/* Configuration Table */}
-      <div className="bg-transparent rounded-md shadow-none overflow-hidden">
+      <div className="rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-md overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-border/50">
-            <thead className="bg-transparent">
+          <table className="min-w-full divide-y divide-white/10">
+            <thead className="bg-slate-950/60">
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Key
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Value
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Category
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Description
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Last Updated
                 </th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-3 py-2 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-transparent divide-y divide-border/50">
-              {filteredConfigs.map((config) => (
-                <tr key={config.key} className="hover:bg-muted/20">
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="flex items-center">
-                      <div className="text-sm font-medium text-gray-900 font-mono">
-                        {config.key}
-                      </div>
-                      {config.sensitive && (
-                        <span className="ml-2 px-2 py-1 text-xs bg-red-100 text-red-800 rounded">
-                          Sensitive
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="px-3 py-2">
-                    {editingKey === config.key ? (
-                      <input
-                        type="text"
-                        value={editValue}
-                        onChange={(e) => setEditValue(e.target.value)}
-                        className="w-full px-3 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 font-mono text-sm"
-                      />
-                    ) : (
-                      <div className="flex items-center">
-                        <div className="text-sm text-gray-900 font-mono">
-                          {config.sensitive && !showSensitive.has(config.key)
-                            ? '••••••••••••'
-                            : config.value}
-                        </div>
-                        {config.sensitive && (
-                          <button
-                            onClick={() => toggleSensitiveVisibility(config.key)}
-                            className="ml-2 text-gray-400 hover:text-muted-foreground"
-                          >
-                            {showSensitive.has(config.key) ? (
-                              <EyeOff className="h-4 w-4" />
-                            ) : (
-                              <Eye className="h-4 w-4" />
-                            )}
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-                      {config.category}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-muted-foreground">{config.description}</div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">
-                      {config.updatedAt.toLocaleDateString()}
-                    </div>
-                    <div className="text-xs text-muted-foreground">{config.updatedBy}</div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right text-sm font-medium">
-                    {editingKey === config.key ? (
-                      <div className="flex items-center justify-end space-x-2">
-                        <button
-                          onClick={() => handleSave(config.key)}
-                          className="text-green-600 hover:text-green-900"
-                        >
-                          <CheckCircle className="h-5 w-5" />
-                        </button>
-                        <button onClick={handleCancel} className="text-red-600 hover:text-red-900">
-                          <Trash2 className="h-5 w-5" />
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => handleEdit(config)}
-                        className="text-blue-600 hover:text-blue-900"
-                      >
-                        <Edit className="h-5 w-5" />
-                      </button>
-                    )}
+            <tbody className="divide-y divide-white/10">
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="px-3 py-10 text-center text-slate-400">
+                    Loading configurations...
                   </td>
                 </tr>
-              ))}
+              ) : filteredConfigs.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-3 py-10 text-center text-slate-400">
+                    No configurations found
+                  </td>
+                </tr>
+              ) : (
+                filteredConfigs.map((config) => (
+                  <tr key={config.key} className="hover:bg-white/5 transition-colors">
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      <div className="flex items-center">
+                        <div className="text-sm font-medium text-white font-mono">{config.key}</div>
+                        {config.sensitive && (
+                          <span className="ml-2 px-2 py-0.5 text-xs bg-red-500/15 border border-red-500/30 text-red-300 rounded">
+                            Sensitive
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-3 py-2">
+                      {editingKey === config.key ? (
+                        <input
+                          type="text"
+                          aria-label={`Edit value for ${config.key}`}
+                          value={editValue}
+                          onChange={(e) => setEditValue(e.target.value)}
+                          className="w-full px-3 py-1 bg-slate-950/90 border border-white/15 text-white rounded focus:ring-2 focus:ring-blue-500 font-mono text-sm focus:outline-none"
+                        />
+                      ) : (
+                        <div className="flex items-center">
+                          <div className="text-sm text-slate-200 font-mono">
+                            {config.sensitive && !showSensitive.has(config.key)
+                              ? '••••••••••••'
+                              : config.value}
+                          </div>
+                          {config.sensitive && (
+                            <button
+                              type="button"
+                              onClick={() => toggleSensitiveVisibility(config.key)}
+                              aria-label={`${showSensitive.has(config.key) ? 'Hide' : 'Show'} value for ${config.key}`}
+                              className="ml-2 text-slate-400 hover:text-white rounded p-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                            >
+                              {showSensitive.has(config.key) ? (
+                                <EyeOff className="h-4 w-4" />
+                              ) : (
+                                <Eye className="h-4 w-4" />
+                              )}
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      <span className="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300">
+                        {config.category}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2">
+                      <div className="text-sm text-slate-300">{config.description}</div>
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      <div className="text-sm text-slate-200">
+                        {config.updatedAt.toLocaleDateString()}
+                      </div>
+                      <div className="text-xs text-slate-400">{config.updatedBy}</div>
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap text-right text-sm font-medium">
+                      {editingKey === config.key ? (
+                        <div className="flex items-center justify-end space-x-2">
+                          <button
+                            type="button"
+                            onClick={() => handleSave(config.key)}
+                            aria-label={`Save ${config.key}`}
+                            className="text-emerald-400 hover:text-emerald-300"
+                          >
+                            <CheckCircle className="h-5 w-5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleCancel}
+                            aria-label={`Cancel editing ${config.key}`}
+                            className="text-red-400 hover:text-red-300"
+                          >
+                            <Trash2 className="h-5 w-5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(config)}
+                          aria-label={`Edit ${config.key}`}
+                          className="text-blue-400 hover:text-blue-300"
+                        >
+                          <Edit className="h-5 w-5" />
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
@@ -348,11 +510,121 @@ export default function ConfigurationManagement() {
 
       {/* Add New Configuration */}
       <div className="mt-6">
-        <button className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 flex items-center">
+        <button
+          type="button"
+          onClick={() => setShowAddModal(true)}
+          className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-500 flex items-center transition-colors"
+        >
           <Plus className="h-4 w-4 mr-2" />
           Add Configuration
         </button>
       </div>
+
+      {showAddModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="add-config-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+        >
+          <div className="w-full max-w-md rounded-xl border border-white/15 bg-slate-900 p-6 shadow-2xl text-slate-100">
+            <h2 id="add-config-modal-title" className="text-lg font-bold text-white mb-4">
+              Add / Update Configuration
+            </h2>
+            <form onSubmit={handleAddConfig} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="cfg-key"
+                  className="block text-xs font-semibold text-slate-400 uppercase mb-1"
+                >
+                  Key
+                </label>
+                <input
+                  id="cfg-key"
+                  type="text"
+                  required
+                  value={newKey}
+                  onChange={(e) => setNewKey(e.target.value)}
+                  placeholder="FEATURE_NEW_TIMEOUT"
+                  className="w-full px-3 py-2 bg-slate-950/90 border border-white/15 text-white rounded-md font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="cfg-val"
+                  className="block text-xs font-semibold text-slate-400 uppercase mb-1"
+                >
+                  Value
+                </label>
+                <input
+                  id="cfg-val"
+                  type="text"
+                  required
+                  value={newValue}
+                  onChange={(e) => setNewValue(e.target.value)}
+                  placeholder="3600"
+                  className="w-full px-3 py-2 bg-slate-950/90 border border-white/15 text-white rounded-md font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="cfg-cat"
+                  className="block text-xs font-semibold text-slate-400 uppercase mb-1"
+                >
+                  Category
+                </label>
+                <input
+                  id="cfg-cat"
+                  type="text"
+                  value={newCategory}
+                  onChange={(e) => setNewCategory(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-950/90 border border-white/15 text-white rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="cfg-desc"
+                  className="block text-xs font-semibold text-slate-400 uppercase mb-1"
+                >
+                  Description
+                </label>
+                <input
+                  id="cfg-desc"
+                  type="text"
+                  value={newDescription}
+                  onChange={(e) => setNewDescription(e.target.value)}
+                  placeholder="Runtime configuration setting"
+                  className="w-full px-3 py-2 bg-slate-950/90 border border-white/15 text-white rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                />
+              </div>
+              <label className="flex items-center space-x-2 text-sm text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={newSensitive}
+                  onChange={(e) => setNewSensitive(e.target.checked)}
+                  className="h-4 w-4 text-blue-500 rounded bg-slate-950 border-white/20"
+                />
+                <span>Mark as sensitive</span>
+              </label>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="px-4 py-2 border border-white/15 bg-slate-950/60 text-slate-200 rounded-md hover:bg-white/10 text-sm"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-500 text-sm font-medium"
+                >
+                  Save Configuration
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

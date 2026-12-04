@@ -3,7 +3,7 @@
 Human-friendly running record of **what people call an agent** vs **what it
 actually is**.
 
-_Last refreshed: **2026-08-30 18:25:10 EDT**_
+_Last refreshed: **2026-12-01 10:41:05 EST**_
 
 Refresh anytime:
 
@@ -41,15 +41,16 @@ python3 scripts/system/tnf-agent-who-is-who.py --write
 
 ## Live right now
 
-| Name                        | Window (tty) | PID   | Note |
-| --------------------------- | ------------ | ----- | ---- |
-| **Cursor** (`cursor-agent`) | `ttys002`    | 94720 | —    |
-| **Cursor** (`cursor-agent`) | `ttys003`    | 95837 | —    |
-| **Pi** (`pi`)               | `ttys000`    | 72569 | —    |
+| Name                | Window (tty) | PID   | Note |
+| ------------------- | ------------ | ----- | ---- |
+| **TNF** (`tnf-cli`) | `ttys000`    | 30418 | boot |
+| **TNF** (`tnf-cli`) | `ttys001`    | 32479 | —    |
+| **TNF** (`tnf-cli`) | `ttys002`    | 45211 | TUI  |
+| **TNF** (`tnf-cli`) | `ttys005`    | 46891 | —    |
 
 ## Voice beam anchor
 
-Speech inject goes to **`tnf-cli`** on **`ttys011`** (locked).
+Speech inject goes to **`tnf-cli`** on **`ttys002`** (locked).
 
 ## How to aim voice
 

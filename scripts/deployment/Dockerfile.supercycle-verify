@@ -1,0 +1,20 @@
+FROM node:22-alpine
+
+ENV NODE_ENV=production
+WORKDIR /app
+
+COPY scripts/security/secret-patterns.cjs ./scripts/security/
+COPY scripts/lib/tnf-gate-token.cjs ./scripts/lib/
+COPY scripts/protocols/clnp-sync.cjs ./scripts/protocols/
+COPY scripts/protocols/ledger-module-registry.cjs ./scripts/protocols/
+COPY scripts/protocols/synthetic-federation-gate-check.cjs ./scripts/protocols/
+COPY scripts/harness/live-resource-capsule.cjs ./scripts/harness/
+COPY scripts/cloud/supercycle-verify-job.cjs ./scripts/cloud/
+COPY data/harness/ledger-module-registry.json ./data/harness/
+COPY data/harness/provider-failover-policy.json ./data/harness/
+COPY data/providers/catalog.json ./data/providers/
+
+RUN mkdir -p /app/.agent/runtime-state && chown -R node:node /app
+USER node
+
+ENTRYPOINT ["node", "scripts/cloud/supercycle-verify-job.cjs"]

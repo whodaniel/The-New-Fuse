@@ -25,7 +25,7 @@ export default function UserIcon({
     large: 'w-12 h-12',
   };
 
-  const baseClasses = `${sizeClasses[size]} rounded-full flex items-center justify-center bg-transparent/10 ${className}`;
+  const baseClasses = `${sizeClasses[size]} rounded-full flex items-center justify-center bg-white/10 ${className}`;
 
   if (user?.profilePicture) {
     return (

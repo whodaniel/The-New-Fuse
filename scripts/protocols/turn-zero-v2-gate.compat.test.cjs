@@ -14,7 +14,7 @@ test('preserves repository modes', () => {
 });
 test('preserves classification safety', () => {
   assert.strictEqual(validateClassification({ workDomain:'personal', artifactDestination:'oss_runtime', dataResidency:'bounded_working', sensitivity:'restricted' }).ok, false);
-  assert.strictEqual(validateClassification({ workDomain:'corporate', artifactDestination:'oss_runtime', dataResidency:'product_state', sensitivity:'public' }).ok, true);
+  assert.strictEqual(validateClassification({ workDomain:'core', artifactDestination:'oss_runtime', dataResidency:'product_state', sensitivity:'public' }).ok, true);
 });
 test('engineering task routes through the engineering context meta-skill', () => {
   const paths = hydrationReceipt('implement TNF architecture change');

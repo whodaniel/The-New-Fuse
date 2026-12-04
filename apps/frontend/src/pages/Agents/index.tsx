@@ -119,7 +119,7 @@ const Agents: React.FC = () => {
         );
       case 'Inactive':
         return (
-          <Badge className="bg-gray-500/10 text-gray-400 border-gray-500/20 hover:bg-muted/200/20">
+          <Badge className="bg-gray-500/10 text-gray-400 border-gray-500/20 hover:bg-gray-500/20">
             <Clock className="w-3 h-3 mr-1" />
             {status}
           </Badge>
@@ -174,7 +174,12 @@ const Agents: React.FC = () => {
           </p>
         </div>
         <div className="flex gap-3">
-          <PremiumButton variant="glass" size="sm" onClick={fetchAgents}>
+          <PremiumButton
+            variant="glass"
+            size="sm"
+            onClick={fetchAgents}
+            aria-label="Refresh agents"
+          >
             <RefreshCw className="h-4 w-4" />
           </PremiumButton>
           <PremiumButton variant="gradient" size="lg" glow onClick={() => navigate('/agents/new')}>
@@ -189,8 +194,9 @@ const Agents: React.FC = () => {
           <div className="relative flex-1">
             <Search className="absolute left-lg top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
             <PremiumInput
+              aria-label="Search agents"
               placeholder="Search agents by name or description..."
-              className="h-14 pl-14 text-base bg-transparent/5 border-white/10 text-white placeholder:text-muted-foreground focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+              className="h-14 pl-14 text-base bg-white/5 border-white/10 text-white placeholder:text-muted-foreground focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
               value={searchQuery}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
             />
@@ -198,7 +204,8 @@ const Agents: React.FC = () => {
           <div className="flex gap-md">
             <div className="relative min-w-[140px]">
               <select
-                className="h-14 w-full px-lg py-md rounded-md border border-white/10 bg-transparent/5 backdrop-blur-sm text-base text-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none cursor-pointer hover:bg-transparent/10 transition-all"
+                aria-label="Filter agents by type"
+                className="h-14 w-full px-lg py-md rounded-md border border-white/10 bg-white/5 backdrop-blur-sm text-base text-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none cursor-pointer hover:bg-white/10 transition-all"
                 value={filterType}
                 onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                   setFilterType(e.target.value)
@@ -214,7 +221,8 @@ const Agents: React.FC = () => {
             </div>
             <div className="relative min-w-[140px]">
               <select
-                className="h-14 w-full px-lg py-md rounded-md border border-white/10 bg-transparent/5 backdrop-blur-sm text-base text-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none cursor-pointer hover:bg-transparent/10 transition-all"
+                aria-label="Filter agents by status"
+                className="h-14 w-full px-lg py-md rounded-md border border-white/10 bg-white/5 backdrop-blur-sm text-base text-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none cursor-pointer hover:bg-white/10 transition-all"
                 value={filterStatus}
                 onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                   setFilterStatus(e.target.value)
@@ -254,11 +262,13 @@ const Agents: React.FC = () => {
                   <div className="flex items-center">
                     {getStatusBadge(agent.status)}
                     <button
-                      className="ml-2 p-1 text-muted-foreground hover:text-white transition-colors rounded-full hover:bg-transparent/10"
-                      title="More options"
+                      type="button"
+                      className="ml-2 p-1 text-muted-foreground hover:text-white transition-colors rounded-full hover:bg-white/10"
+                      title={`View ${agent.name} details`}
+                      aria-label={`View ${agent.name} details`}
                       onClick={(e: React.MouseEvent) => {
                         e.stopPropagation();
-                        // Menu logic here
+                        navigate(`/agents/${agent.id}`);
                       }}
                     >
                       <MoreVertical className="h-4 w-4" />

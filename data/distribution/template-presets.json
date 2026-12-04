@@ -1,0 +1,78 @@
+{
+  "$schema": "./template-presets.schema.md",
+  "version": 1,
+  "generatedBy": "hand-maintained — source of truth for TNF template presets",
+  "note": "Public contract for template presets (GTM §10 Day 2). Each preset bundles a model stack, enabled MCPs, a persona/skills profile, and a sandbox policy. Consumers (tenant bootstrap, one-click spawn managed instance, first-run) select a preset by id; they must not inline preset contents.",
+  "presets": [
+    {
+      "id": "local-dev",
+      "name": "Local Development",
+      "description": "Local-first stack for operator dev machines: local LLM providers, media-synthesis MCP, permissive local sandbox.",
+      "modelStack": {
+        "provider": "ollama",
+        "model": "qwen2.5-coder:7b",
+        "fallbackProvider": "llamacpp",
+        "fallbackModel": "qwen2.5-coder-3b-instruct"
+      },
+      "enabledMcps": ["kilo-media-mcp"],
+      "personaSkillsProfile": {
+        "persona": "developer",
+        "skills": ["coding", "debugging", "terminal", "mcp-client"]
+      },
+      "sandboxPolicy": "permissive-local",
+      "classification": "public"
+    },
+    {
+      "id": "cloud-production",
+      "name": "Cloud Production",
+      "description": "Hosted SaaS stack: cloud LLM provider, Higgsfield inference MCP, strict tenant sandbox.",
+      "modelStack": {
+        "provider": "google",
+        "model": "gemini-3.7-flash",
+        "fallbackProvider": "google",
+        "fallbackModel": "gemini-3.5-flash"
+      },
+      "enabledMcps": ["higgsfield-mcp"],
+      "personaSkillsProfile": {
+        "persona": "operator",
+        "skills": ["orchestration", "tenant-admin", "billing", "audit"]
+      },
+      "sandboxPolicy": "strict-tenant",
+      "classification": "public"
+    },
+    {
+      "id": "research",
+      "name": "Research",
+      "description": "Exploration stack: cloud LLM with research persona, media MCP, research skills.",
+      "modelStack": {
+        "provider": "google",
+        "model": "gemini-3.5-flash",
+        "fallbackProvider": "ollama",
+        "fallbackModel": "qwen2.5-coder:7b"
+      },
+      "enabledMcps": ["kilo-media-mcp", "higgsfield-mcp"],
+      "personaSkillsProfile": {
+        "persona": "researcher",
+        "skills": ["research", "synthesis", "web", "mcp-client"]
+      },
+      "sandboxPolicy": "standard",
+      "classification": "public"
+    },
+    {
+      "id": "minimal",
+      "name": "Minimal",
+      "description": "Bare-minimum first-run stack: local LLM only, no MCPs, restrictive sandbox until operator opts in.",
+      "modelStack": {
+        "provider": "ollama",
+        "model": "qwen2.5-coder:7b"
+      },
+      "enabledMcps": [],
+      "personaSkillsProfile": {
+        "persona": "operator",
+        "skills": ["terminal"]
+      },
+      "sandboxPolicy": "restrictive",
+      "classification": "public"
+    }
+  ]
+}
