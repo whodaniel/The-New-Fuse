@@ -1,3 +1,26 @@
-# server-cache-react — Proprietary Skill (Public Stub)
+---
+title: Per-Request Deduplication with React.cache()
+impact: MEDIUM
+impactDescription: deduplicates within request
+tags: server, cache, react-cache, deduplication
+---
 
-This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+## Per-Request Deduplication with React.cache()
+
+Use `React.cache()` for server-side request deduplication. Authentication and database queries benefit most.
+
+**Usage:**
+
+```typescript
+import { cache } from 'react'
+
+export const getCurrentUser = cache(async () => {
+  const session = await auth()
+  if (!session?.user?.id) return null
+  return await db.user.findUnique({
+    where: { id: session.user.id }
+  })
+})
+```
+
+Within a single request, multiple calls to `getCurrentUser()` execute the query only once.

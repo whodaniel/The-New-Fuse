@@ -1,6 +1,27 @@
-/*
- * TodoList — Proprietary Skill (Public Stub)
- * 
- * This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
- *
- */
+import { Todo } from '../api/todos';
+import { TodoItem } from './TodoItem';
+
+interface TodoListProps {
+  todos: Todo[];
+  onToggle: (id: number) => Promise<void>;
+  onDelete: (id: number) => Promise<void>;
+}
+
+export const TodoList = ({ todos, onToggle, onDelete }: TodoListProps) => {
+  if (todos.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="todo-list">
+      {todos.map(todo => (
+        <TodoItem
+          key={todo.id}
+          todo={todo}
+          onToggle={onToggle}
+          onDelete={onDelete}
+        />
+      ))}
+    </div>
+  );
+};
