@@ -1,56 +1,6 @@
 {
-  "tasks": [
-    {
-      "id": "T01",
-      "status": "done"
-    },
-    {
-      "id": "T02",
-      "status": "done"
-    },
-    {
-      "id": "T03",
-      "status": "done"
-    },
-    {
-      "id": "T04",
-      "status": "done"
-    },
-    {
-      "id": "T05",
-      "status": "done"
-    },
-    {
-      "id": "T06",
-      "status": "done"
-    },
-    {
-      "id": "T07",
-      "status": "done"
-    },
-    {
-      "id": "T08",
-      "status": "done"
-    },
-    {
-      "id": "T09",
-      "status": "done"
-    },
-    {
-      "id": "T10",
-      "status": "done"
-    },
-    {
-      "id": "T11",
-      "status": "done"
-    },
-    {
-      "id": "T12",
-      "status": "done"
-    },
-    {
-      "id": "T13",
-      "status": "done"
-    }
-  ]
+  "name": "task_status",
+  "_stub": true,
+  "proprietary": true,
+  "notice": "This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content."
 }

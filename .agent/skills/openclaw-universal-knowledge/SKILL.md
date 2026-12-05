@@ -1,30 +1,3 @@
----
-name: openclaw-universal-knowledge
-category: tnf-platform
-department: tech
-description:
-  Universal OpenClaw knowledge skill for TNF agents. Use when working on
-  OpenClaw/PicoClaw architecture, gateway, providers/models, skills authoring,
-  tools, channels, installation, operations, troubleshooting, or cross-agent
-  skill portability (.agent/.claude/.gemini/.kilo/OpenClaw).
----
+# openclaw-universal-knowledge — Proprietary Skill (Public Stub)
 
-# OpenClaw Universal Knowledge
-
-## When to use
-
-Use this skill for any OpenClaw work where correctness depends on official docs
-behavior.
-
-## Required references
-
-1. Read [openclaw-skills-spec.md](references/openclaw-skills-spec.md).
-2. Read [openclaw-docs-map.md](references/openclaw-docs-map.md).
-3. Use [openclaw-sitemap.xml](references/openclaw-sitemap.xml) for full URL
-   coverage.
-
-## Cross-ecosystem portability workflow
-
-1. Author canonical TNF folder skill (`SKILL.md` + `references/`).
-2. Publish flat adapters for `.claude/.gemini/.kilo`.
-3. Keep trigger, safety checks, and output contract semantically equivalent.
+This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.

@@ -1,14 +1,4 @@
-interface:
-  display_name: "Render Deploy"
-  short_description: "Deploy applications to Render via Blueprints or MCP"
-  icon_small: "./assets/render-small.svg"
-  icon_large: "./assets/render.png"
-  default_prompt: "Deploy this application to Render and provide service URL, env vars, and next checks."
-
-dependencies:
-  tools:
-    - type: "mcp"
-      value: "render"
-      description: "Render MCP server"
-      transport: "streamable_http"
-      url: "https://mcp.render.com/mcp"
+# openai — Proprietary Skill (Public Stub)
+# 
+# This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+#

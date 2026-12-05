@@ -1,24 +1,3 @@
----
-name: template-skill
-description: |
-  Replace with description of the skill and when Claude should use it.
-primary_type: meta
-secondary_tags:
-  - interactive
-category: meta/templates
-department: tech
-risk_tier: low
-harmful_pattern_detection: false
-harmful_pattern_signals:
-  - skill-template
-  - scaffolding
-metadata:
-  source: snapshot-promotion
-  source_snapshot: .agent/skill-bank/snapshots/claude/template-skill-eb685d91/SKILL.md
-  status: permanent
----
+# template-skill — Proprietary Skill (Public Stub)
 
-> Promoted from TNF snapshot history into permanent skill inventory. Category
-> and risk metadata added for adaptive routing and harmful-pattern recognition.
-
-# Insert instructions below
+This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.

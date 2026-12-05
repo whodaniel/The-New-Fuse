@@ -1,13 +1,3 @@
-# OpenClaw Skills Spec (Condensed)
+# openclaw-skills-spec — Proprietary Skill (Public Stub)
 
-Primary source: https://docs.openclaw.ai/tools/skills
-
-- Skills load from workspace, managed, bundled, and optional extra dirs.
-- Required frontmatter: `name`, `description`.
-- `metadata.openclaw` supports load-time gating (`requires`, `os`, `primaryEnv`,
-  `install`, etc.).
-- Host bin checks and sandbox bin availability are separate concerns.
-- `skills.entries.*` in `openclaw.json` controls enable/env/apiKey/config
-  overrides.
-- Per-run env injection is temporary and restored after execution.
-- Skill eligibility is session-snapshotted; watcher can hot-refresh.
+This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.

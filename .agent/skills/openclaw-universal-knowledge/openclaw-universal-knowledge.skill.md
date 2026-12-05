@@ -1,10 +1,3 @@
-# openclaw-universal-knowledge.skill
+# openclaw-universal-knowledge.skill — Proprietary Skill (Public Stub)
 
-Portable collective contract for TNF agents (.agent, OpenClaw, Claude, Gemini,
-Kilo).
-
-Canonical references:
-
-- `references/openclaw-skills-spec.md`
-- `references/openclaw-docs-map.md`
-- `references/openclaw-sitemap.xml`
+This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.

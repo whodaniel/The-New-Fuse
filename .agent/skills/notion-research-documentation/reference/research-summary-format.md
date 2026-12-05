@@ -1,33 +1,3 @@
-# Research Summary Format
+# research-summary-format — Proprietary Skill (Public Stub)
 
-**When to use**: General research requests, most common format
-
-## Characteristics
-
-**Length**: 500-1000 words typically
-
-**Structure**:
-- Executive summary (2-3 sentences)
-- 3-5 key findings with supporting evidence
-- Detailed analysis section
-- Conclusions and next steps
-- Source citations
-
-## Template
-
-See [research-summary-template.md](research-summary-template.md) for the full template.
-
-## Best For
-
-- Most general-purpose research requests
-- Standard documentation needs
-- Balanced depth and readability
-- When you need comprehensive but accessible information
-
-## Example Use Cases
-
-- "Research our authentication options"
-- "What does our project documentation say about the API redesign?"
-- "Summarize the team's discussion about mobile strategy"
-- "Compile information about our deployment process"
-
+This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.

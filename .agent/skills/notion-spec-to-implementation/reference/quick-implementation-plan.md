@@ -1,26 +1,3 @@
-# Quick Implementation Plan Template
+# quick-implementation-plan — Proprietary Skill (Public Stub)
 
-For simpler features or small changes.
-
-```markdown
-# Implementation: [Feature Name]
-
-## Spec
-<mention-page url="...">Specification</mention-page>
-
-## Summary
-[Quick description]
-
-## Tasks
-- [ ] <mention-page url="...">Task 1</mention-page>
-- [ ] <mention-page url="...">Task 2</mention-page>
-- [ ] <mention-page url="...">Task 3</mention-page>
-
-## Timeline
-Start: [Date]
-Target completion: [Date]
-
-## Status
-[Update as work progresses]
-```
-
+This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.

@@ -1,19 +1,3 @@
----
-name: TNF Health Check
-category: tnf-platform
-department: tech
-description:
-  Run comprehensive health checks on all TNF properties, including
-  thenewfuse.com, app.thenewfuse.com, extreamix.com, app.extreamix.com,
-  api.thenewfuse.com, relay.thenewfuse.com. Check for HTTP 404, 500, redirect
-  loops, missing pages, broken UI, console JavaScript errors, missing logos, and
-  broken navigation. Generate specific tasks for other agents to fix broken
-  components and execute automatic fixes if possible.
----
+# tnf-health-check — Proprietary Skill (Public Stub)
 
-Run comprehensive health checks on all TNF properties, including thenewfuse.com,
-app.thenewfuse.com, extreamix.com, app.extreamix.com, api.thenewfuse.com,
-relay.thenewfuse.com. Check for HTTP 404, 500, redirect loops, missing pages,
-broken UI, console JavaScript errors, missing logos, and broken navigation.
-Generate specific tasks for other agents to fix broken components and execute
-automatic fixes if possible.
+This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.

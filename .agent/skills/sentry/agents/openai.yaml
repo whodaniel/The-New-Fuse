@@ -1,6 +1,4 @@
-interface:
-  display_name: "Sentry (Read-only Observability)"
-  short_description: "Read-only Sentry observability"
-  icon_small: "./assets/sentry-small.svg"
-  icon_large: "./assets/sentry.png"
-  default_prompt: "Investigate this issue in read-only Sentry data and report likely root cause, impact, and next steps."
+# openai — Proprietary Skill (Public Stub)
+# 
+# This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+#

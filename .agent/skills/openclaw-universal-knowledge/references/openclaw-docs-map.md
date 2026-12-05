@@ -1,16 +1,3 @@
-# OpenClaw Docs Map
+# openclaw-docs-map — Proprietary Skill (Public Stub)
 
-Primary sources:
-
-- https://docs.openclaw.ai/llms.txt
-- https://docs.openclaw.ai/sitemap.xml
-
-High-signal sections:
-
-- Start/Install: `/start/*`, `/install/*`
-- Concepts: `/concepts/*`
-- Gateway: `/gateway/*`
-- Tools/Skills: `/tools/skills`, `/tools/skills-config`, `/cli/skills`
-- Providers: `/providers/*`
-- Channels/Automation: `/channels/*`, `/automation/*`
-- Reference templates: `/reference/templates/*`
+This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.

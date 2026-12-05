@@ -1,31 +1,3 @@
-# Product demo / voiceover defaults
+# voiceover — Proprietary Skill (Public Stub)
 
-## Suggested defaults
-- Voice: `cedar` (neutral) or `marin` (brighter)
-- Format: `wav` for video sync, `mp3` for quick review
-- Speed: `1.0`
-
-## Guidance
-- Keep tone confident and helpful.
-- Emphasize product benefits and call-to-action phrases.
-- Avoid overly dramatic delivery unless requested.
-
-## Instruction template
-```
-Voice Affect: Confident and composed.
-Tone: Helpful and upbeat.
-Pacing: Steady, slightly brisk.
-Emphasis: Stress product benefits and the call to action.
-```
-
-## Example (short)
-Input text:
-"Meet the new dashboard. Find insights faster and act with confidence."
-
-Instructions:
-```
-Voice Affect: Confident and composed.
-Tone: Helpful and upbeat.
-Pacing: Steady, slightly brisk.
-Emphasis: Stress "insights" and "confidence".
-```
+This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.

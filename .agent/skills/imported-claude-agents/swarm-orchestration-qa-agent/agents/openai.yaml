@@ -1,8 +1,4 @@
-agent:
-  name: swarm-orchestration-qa-agent
-  provider: openai
-  model: gpt-5
-  default_prompt: "Run the swarm-orchestration-qa-agent workflow using SKILL.md instructions."
-source:
-  kind: imported-claude-agent
-  agent_file: .claude/agents/swarm-orchestration-qa-agent.md
+# openai — Proprietary Skill (Public Stub)
+# 
+# This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+#

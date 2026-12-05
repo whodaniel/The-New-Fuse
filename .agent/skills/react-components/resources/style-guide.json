@@ -1,27 +1,6 @@
 {
-  "theme": {
-    "colors": {
-      "primary": "#19e66f",
-      "background": {
-        "light": "#f6f8f7",
-        "dark": "#112118",
-        "elevated": "#1A1A1A"
-      },
-      "accent": {
-        "purple": "#8A2BE2",
-        "lavender": "#D0A9F5"
-      }
-    },
-    "typography": {
-      "display": [
-        "Space Grotesk",
-        "sans-serif"
-      ],
-      "icons": "Material Symbols Outlined"
-    },
-    "spacing": {
-      "header-h": "72px",
-      "container-max": "960px"
-    }
-  }
+  "name": "style-guide",
+  "_stub": true,
+  "proprietary": true,
+  "notice": "This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content."
 }

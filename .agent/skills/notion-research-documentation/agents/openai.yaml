@@ -1,14 +1,4 @@
-interface:
-  display_name: "Notion Research & Documentation"
-  short_description: "Research Notion content and produce briefs/reports"
-  icon_small: "./assets/notion-small.svg"
-  icon_large: "./assets/notion.png"
-  default_prompt: "Research this topic in Notion and produce a sourced brief with clear recommendations."
-
-dependencies:
-  tools:
-    - type: "mcp"
-      value: "notion"
-      description: "Notion MCP server"
-      transport: "streamable_http"
-      url: "https://mcp.notion.com/mcp"
+# openai — Proprietary Skill (Public Stub)
+# 
+# This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+#
