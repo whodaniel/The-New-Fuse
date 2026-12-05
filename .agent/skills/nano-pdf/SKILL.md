@@ -1,3 +1,43 @@
-# nano-pdf — Proprietary Skill (Public Stub)
+---
+name: nano-pdf
+category: media-content
+department: marketing
+description:
+  Edit PDFs with natural-language instructions using the nano-pdf CLI.
+homepage: https://pypi.org/project/nano-pdf/
+metadata:
+  {
+    'clawdbot':
+      {
+        'emoji': '📄',
+        'requires': { 'bins': ['nano-pdf'] },
+        'install':
+          [
+            {
+              'id': 'uv',
+              'kind': 'uv',
+              'package': 'nano-pdf',
+              'bins': ['nano-pdf'],
+              'label': 'Install nano-pdf (uv)',
+            },
+          ],
+      },
+  }
+---
 
-This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+# nano-pdf
+
+Use `nano-pdf` to apply edits to a specific page in a PDF using a
+natural-language instruction.
+
+## Quick start
+
+```bash
+nano-pdf edit deck.pdf 1 "Change the title to 'Q3 Results' and fix the typo in the subtitle"
+```
+
+Notes:
+
+- Page numbers are 0-based or 1-based depending on the tool’s version/config; if
+  the result looks off by one, retry with the other.
+- Always sanity-check the output PDF before sending it out.

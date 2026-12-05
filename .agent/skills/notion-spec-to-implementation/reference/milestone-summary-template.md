@@ -1,3 +1,27 @@
-# milestone-summary-template — Proprietary Skill (Public Stub)
+# Milestone Summary Template
 
-This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+Use this when completing major phases or milestones.
+
+```markdown
+## Phase [N] Complete: [Date]
+
+### Accomplishments
+- [Major item delivered]
+- [Major item delivered]
+
+### Deliverables
+- <mention-page url="...">Deliverable 1</mention-page>
+- [Link to PR/deployment]
+
+### Metrics
+- [Relevant metric]
+- [Relevant metric]
+
+### Learnings
+- [What went well]
+- [What to improve]
+
+### Next Phase
+Starting [Phase name] on [Date]
+```
+

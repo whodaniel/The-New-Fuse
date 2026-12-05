@@ -1,6 +1,6 @@
 {
-  "name": "_meta",
-  "_stub": true,
-  "proprietary": true,
-  "notice": "This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content."
+  "ownerId": "kn72w6ykh3h1j23s9eagy1cpdd80ppvx",
+  "slug": "lnbits-with-qrcode",
+  "version": "1.0.2",
+  "publishedAt": 1770509935863
 }

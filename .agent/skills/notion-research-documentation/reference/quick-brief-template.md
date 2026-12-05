@@ -1,3 +1,25 @@
-# quick-brief-template — Proprietary Skill (Public Stub)
+# Quick Brief Template
 
-This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+Use for fast turnaround requests or simple topics. See [quick-brief-format.md](quick-brief-format.md) for when to use this format.
+
+```markdown
+# [Topic] - Quick Brief
+
+**Date**: [Current date]
+
+## Summary
+[3-4 sentences covering the essentials]
+
+## Key Points
+- **Point 1**: [Details]
+- **Point 2**: [Details]
+- **Point 3**: [Details]
+
+## Action Items
+1. [Immediate next step]
+2. [Follow-up action]
+
+## Sources
+[Brief list of pages consulted]
+```
+

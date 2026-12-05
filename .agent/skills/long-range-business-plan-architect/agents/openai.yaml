@@ -1,4 +1,4 @@
-# openai — Proprietary Skill (Public Stub)
-# 
-# This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
-#
+interface:
+  display_name: "Long-Range Business Plan Architect"
+  short_description: "Interactive long-range business planning with research"
+  default_prompt: "Use $long-range-business-plan-architect to build a 3-5 year business plan with staged questions and evidence-backed research."

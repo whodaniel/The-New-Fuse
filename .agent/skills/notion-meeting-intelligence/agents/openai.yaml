@@ -1,4 +1,14 @@
-# openai — Proprietary Skill (Public Stub)
-# 
-# This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
-#
+interface:
+  display_name: "Notion Meeting Intelligence"
+  short_description: "Prep meetings with Notion context and tailored agendas"
+  icon_small: "./assets/notion-small.svg"
+  icon_large: "./assets/notion.png"
+  default_prompt: "Prepare this meeting from Notion context with a brief, agenda, decisions needed, and open questions."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "notion"
+      description: "Notion MCP server"
+      transport: "streamable_http"
+      url: "https://mcp.notion.com/mcp"
