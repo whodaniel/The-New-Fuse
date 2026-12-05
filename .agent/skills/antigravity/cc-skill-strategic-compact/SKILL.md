@@ -1,3 +1,10 @@
-# cc-skill-strategic-compact — Proprietary Skill (Public Stub)
+---
+name: cc-skill-strategic-compact-antigravity
+description: Development skill from everything-claude-code
+author: affaan-m
+version: '1.0'
+---
 
-This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+# cc-skill-strategic-compact
+
+Development skill skill.
