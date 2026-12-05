@@ -1,3 +1,31 @@
-# audio-api — Proprietary Skill (Public Stub)
+# Audio Speech API quick reference
 
-This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+## Endpoint
+- Create speech: `POST /v1/audio/speech`
+
+## Default model
+- `gpt-4o-mini-tts-2025-12-15`
+
+## Other speech models (if requested)
+- `gpt-4o-mini-tts`
+- `tts-1`
+- `tts-1-hd`
+
+## Core parameters
+- `model`: speech model
+- `input`: text to synthesize (max 4096 characters)
+- `voice`: built-in voice name
+- `instructions`: optional style directions (not supported for `tts-1` or `tts-1-hd`)
+- `response_format`: `mp3`, `opus`, `aac`, `flac`, `wav`, or `pcm`
+- `speed`: 0.25 to 4.0
+
+## Built-in voices
+- `alloy`, `ash`, `ballad`, `cedar`, `coral`, `echo`, `fable`, `marin`, `nova`, `onyx`, `sage`, `shimmer`, `verse`
+
+## Output notes
+- Default format is `mp3`.
+- `pcm` is raw 24 kHz 16-bit little-endian samples (no header).
+- `wav` includes a header (better for quick playback).
+
+## Compliance note
+- Provide a clear disclosure that the voice is AI-generated.

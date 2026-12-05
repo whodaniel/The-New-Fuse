@@ -1,3 +1,34 @@
-# action_payloads — Proprietary Skill (Public Stub)
+# Action Payloads
 
-This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+Use with `--actions-json` or save as a `.json` file for `--actions-file`.
+
+## Basic movement + shoot
+```json
+{
+  "steps": [
+    { "buttons": ["right"], "frames": 8 },
+    { "buttons": [], "frames": 4 },
+    { "buttons": ["space"], "frames": 3 }
+  ]
+}
+```
+
+## Stress burst (movement transitions)
+```json
+{
+  "steps": [
+    { "buttons": ["left"], "frames": 10 },
+    { "buttons": ["up"], "frames": 10 },
+    { "buttons": ["right"], "frames": 10 },
+    { "buttons": ["down"], "frames": 10 },
+    { "buttons": ["space"], "frames": 5 }
+  ]
+}
+```
+
+## Fullscreen toggle validation
+This is keyboard-driven outside payload JSON:
+1. Send `f` key
+2. Run one action burst
+3. Send `Escape`
+4. Run one action burst and verify canvas resize/state consistency
