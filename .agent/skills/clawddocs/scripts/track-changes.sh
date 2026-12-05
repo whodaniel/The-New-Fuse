@@ -1,4 +1,16 @@
-# track-changes — Proprietary Skill (Public Stub)
-# 
-# This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
-#
+#!/bin/bash
+# Track changes to documentation
+case "$1" in
+  snapshot)
+    echo "Saving current state..."
+    ;;
+  list)
+    echo "Showing snapshots..."
+    ;;
+  since)
+    echo "Changes since $2..."
+    ;;
+  *)
+    echo "Usage: track-changes.sh {snapshot|list|since <date>}"
+    ;;
+esac

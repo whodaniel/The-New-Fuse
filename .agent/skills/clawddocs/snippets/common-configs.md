@@ -1,3 +1,69 @@
-# common-configs — Proprietary Skill (Public Stub)
+# Common Config Snippets for Clawdbot
 
-This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+## Provider Setup
+
+### Discord
+```json
+{
+  "discord": {
+    "token": "${DISCORD_TOKEN}",
+    "guilds": {
+      "*": {
+        "requireMention": false
+      }
+    }
+  }
+}
+```
+
+### Telegram
+```json
+{
+  "telegram": {
+    "token": "${TELEGRAM_TOKEN}"
+  }
+}
+```
+
+### WhatsApp
+```json
+{
+  "whatsapp": {
+    "sessionPath": "./whatsapp-sessions"
+  }
+}
+```
+
+## Gateway Configuration
+```json
+{
+  "gateway": {
+    "host": "0.0.0.0",
+    "port": 8080
+  }
+}
+```
+
+## Agent Defaults
+```json
+{
+  "agents": {
+    "defaults": {
+      "model": "anthropic/claude-sonnet-4-5"
+    }
+  }
+}
+```
+
+## Cron Jobs
+```json
+{
+  "cron": [
+    {
+      "id": "daily-summary",
+      "schedule": "0 9 * * *",
+      "task": "summary"
+    }
+  ]
+}
+```
