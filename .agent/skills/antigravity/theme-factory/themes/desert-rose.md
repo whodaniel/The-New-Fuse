@@ -1,19 +1,3 @@
-# Desert Rose
+# desert-rose — Proprietary Skill (Public Stub)
 
-A soft and sophisticated theme with dusty, muted tones perfect for elegant presentations.
-
-## Color Palette
-
-- **Dusty Rose**: `#d4a5a5` - Soft primary color
-- **Clay**: `#b87d6d` - Earthy accent
-- **Sand**: `#e8d5c4` - Warm neutral backgrounds
-- **Deep Burgundy**: `#5d2e46` - Rich dark contrast
-
-## Typography
-
-- **Headers**: FreeSans Bold
-- **Body Text**: FreeSans
-
-## Best Used For
-
-Fashion presentations, beauty brands, wedding planning, interior design, boutique businesses.
+This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.

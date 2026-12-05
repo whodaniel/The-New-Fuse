@@ -1,23 +1,4 @@
-#!/bin/bash
-# Sitemap generator - shows all docs by category
-echo "Fetching Clawdbot documentation sitemap..."
-
-# Categories structure based on docs.clawd.bot
-CATEGORIES=(
-  "start"
-  "gateway"
-  "providers"
-  "concepts"
-  "tools"
-  "automation"
-  "cli"
-  "platforms"
-  "nodes"
-  "web"
-  "install"
-  "reference"
-)
-
-for cat in "${CATEGORIES[@]}"; do
-  echo "📁 /$cat/"
-done
+# sitemap — Proprietary Skill (Public Stub)
+# 
+# This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+#

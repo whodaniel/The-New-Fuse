@@ -1,12 +1,6 @@
 {
-  "skillName": "openclaw-assistant-setup",
-  "codexPaths": [
-    "/Users/<owner>/.codex/skills/openclaw-assistant-setup/SKILL.md"
-  ],
-  "tnfSkillPaths": [
-    ".skills/openclaw-assistant-setup/SKILL.md"
-  ],
-  "representedInTnfCommon": true,
-  "commonRepresentationRef": "common/codex-skill-representation/openclaw-assistant-setup.json",
-  "status": "present"
+  "name": "openclaw-assistant-setup",
+  "_stub": true,
+  "proprietary": true,
+  "notice": "This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content."
 }

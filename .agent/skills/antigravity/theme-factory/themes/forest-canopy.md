@@ -1,19 +1,3 @@
-# Forest Canopy
+# forest-canopy — Proprietary Skill (Public Stub)
 
-A natural and grounded theme featuring earth tones inspired by dense forest environments.
-
-## Color Palette
-
-- **Forest Green**: `#2d4a2b` - Primary dark green
-- **Sage**: `#7d8471` - Muted green accent
-- **Olive**: `#a4ac86` - Light accent color
-- **Ivory**: `#faf9f6` - Backgrounds and text
-
-## Typography
-
-- **Headers**: FreeSerif Bold
-- **Body Text**: FreeSans
-
-## Best Used For
-
-Environmental presentations, sustainability reports, outdoor brands, wellness content, organic products.
+This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.

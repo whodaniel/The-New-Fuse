@@ -1,12 +1,6 @@
 {
-  "skillName": "inter-agentic-workflow-definer",
-  "codexPaths": [
-    "/Users/<owner>/.codex/skills/imported-claude-agents/inter-agentic-workflow-definer/SKILL.md"
-  ],
-  "tnfSkillPaths": [
-    ".skills/imported-claude-agents/inter-agentic-workflow-definer/SKILL.md"
-  ],
-  "representedInTnfCommon": true,
-  "commonRepresentationRef": "common/codex-skill-representation/inter-agentic-workflow-definer.json",
-  "status": "present"
+  "name": "inter-agentic-workflow-definer",
+  "_stub": true,
+  "proprietary": true,
+  "notice": "This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content."
 }

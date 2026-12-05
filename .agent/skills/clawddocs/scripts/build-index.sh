@@ -1,17 +1,4 @@
-#!/bin/bash
-# Full-text index management (requires qmd)
-case "$1" in
-  fetch)
-    echo "Downloading all docs..."
-    ;;
-  build)
-    echo "Building search index..."
-    ;;
-  search)
-    shift
-    echo "Semantic search for: $*"
-    ;;
-  *)
-    echo "Usage: build-index.sh {fetch|build|search <query>}"
-    ;;
-esac
+# build-index — Proprietary Skill (Public Stub)
+# 
+# This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+#

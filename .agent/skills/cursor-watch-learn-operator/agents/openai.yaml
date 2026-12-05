@@ -1,4 +1,4 @@
-interface:
-  display_name: "Cursor Watch Learn Operator"
-  short_description: "Run capture cycles and actionable summaries."
-  default_prompt: "Use $cursor-watch-learn-operator to run a live capture cycle, enforce max-20 retention, and report actionable findings."
+# openai — Proprietary Skill (Public Stub)
+# 
+# This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+#

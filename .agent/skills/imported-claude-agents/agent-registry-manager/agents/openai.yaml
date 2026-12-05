@@ -1,4 +1,4 @@
-interface:
-  display_name: "Agent Registry Manager"
-  short_description: "Build and import TNF agent registry"
-  default_prompt: "Use this skill to build, verify, and import The New Fuse agent registry snapshot safely and deterministically."
+# openai — Proprietary Skill (Public Stub)
+# 
+# This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+#

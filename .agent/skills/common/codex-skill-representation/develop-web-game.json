@@ -1,12 +1,6 @@
 {
-  "skillName": "develop-web-game",
-  "codexPaths": [
-    "/Users/<owner>/.codex/skills/develop-web-game/SKILL.md"
-  ],
-  "tnfSkillPaths": [
-    ".skills/develop-web-game/SKILL.md"
-  ],
-  "representedInTnfCommon": true,
-  "commonRepresentationRef": "common/codex-skill-representation/develop-web-game.json",
-  "status": "present"
+  "name": "develop-web-game",
+  "_stub": true,
+  "proprietary": true,
+  "notice": "This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content."
 }

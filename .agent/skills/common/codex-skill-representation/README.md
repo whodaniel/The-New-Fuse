@@ -1,7 +1,3 @@
-# Codex Skill Representation In TNF Common
+# codex-skill-representation — Proprietary Skill (Public Stub)
 
-This directory tracks representation of every skill discovered in `/Users/<owner>/.codex/skills`.
-
-- `index.json` is the full coverage report.
-- `<skill-name>.json` files are per-skill representation cards.
-- `../codex-missing-stubs/` is reserved for future placeholder stubs when Codex skills are absent from TNF.
+This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.

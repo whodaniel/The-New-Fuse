@@ -1,9 +1,3 @@
-# Projected Related Role Scaffolds
+# projected-role-scaffolds — Proprietary Skill (Public Stub)
 
-This directory contains placeholder scaffolds for potential related roles projected from current TNF skills.
-
-- Source set: all `SKILL.md` files under `.skills/`
-- Artifact: `projected-related-role-index.json`
-- Scope: placeholder metadata only (no full skill implementations)
-
-Use this as a planning queue for future specialist role creation.
+This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.

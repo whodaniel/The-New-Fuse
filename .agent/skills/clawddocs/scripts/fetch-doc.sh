@@ -1,7 +1,4 @@
-#!/bin/bash
-# Fetch a specific doc
-if [ -z "$1" ]; then
-  echo "Usage: fetch-doc.sh <path>"
-  exit 1
-fi
-echo "Fetching: https://docs.clawd.bot/$1"
+# fetch-doc — Proprietary Skill (Public Stub)
+# 
+# This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+#

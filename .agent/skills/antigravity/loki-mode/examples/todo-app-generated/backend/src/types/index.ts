@@ -1,35 +1,6 @@
-// Todo item types
-export interface Todo {
-  id: number;
-  title: string;
-  description?: string;
-  completed: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
-// API response types
-export interface ApiResponse<T> {
-  success: boolean;
-  data?: T;
-  error?: string;
-  message?: string;
-}
-
-// Request body types
-export interface CreateTodoRequest {
-  title: string;
-  description?: string;
-}
-
-export interface UpdateTodoRequest {
-  title?: string;
-  description?: string;
-  completed?: boolean;
-}
-
-// Database types
-export interface DatabaseConfig {
-  path: string;
-  readonly?: boolean;
-}
+/*
+ * index — Proprietary Skill (Public Stub)
+ * 
+ * This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+ *
+ */

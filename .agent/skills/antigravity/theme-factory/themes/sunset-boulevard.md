@@ -1,19 +1,3 @@
-# Sunset Boulevard
+# sunset-boulevard — Proprietary Skill (Public Stub)
 
-A warm and vibrant theme inspired by golden hour sunsets, perfect for energetic and creative presentations.
-
-## Color Palette
-
-- **Burnt Orange**: `#e76f51` - Primary accent color
-- **Coral**: `#f4a261` - Secondary warm accent
-- **Warm Sand**: `#e9c46a` - Highlighting and backgrounds
-- **Deep Purple**: `#264653` - Dark contrast and text
-
-## Typography
-
-- **Headers**: DejaVu Serif Bold
-- **Body Text**: DejaVu Sans
-
-## Best Used For
-
-Creative pitches, marketing presentations, lifestyle brands, event promotions, inspirational content.
+This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.

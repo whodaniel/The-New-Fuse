@@ -1,6 +1,4 @@
-interface:
-  display_name: "Develop Web Game"
-  short_description: "Web game dev + Playwright test loop"
-  icon_small: "./assets/game-small.svg"
-  icon_large: "./assets/game.png"
-  default_prompt: "Build and iterate a playable web game in this workspace, validating changes with a Playwright loop."
+# openai — Proprietary Skill (Public Stub)
+# 
+# This skill is part of The New Fuse's proprietary skills layer. The full content lives in the private TNF monorepo and is not published in this open-source repository. This file is an intentional placeholder that preserves the skill's path and name; it contains no skill content.
+#
