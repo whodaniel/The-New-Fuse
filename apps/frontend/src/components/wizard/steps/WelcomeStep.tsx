@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { Card } from '@/components/ui';
+import { Card, CardContent } from '@/components/ui';
 import { CheckCircle } from 'lucide-react';
 import React from 'react';
 import { useWizard } from '../WizardProvider';
@@ -31,7 +31,7 @@ export const WelcomeStep: React.FC = () => {
       </div>
 
       <Card className="bg-blue-50 border-blue-200">
-        <Card.Content>
+        <CardContent>
           <h2 className="text-lg font-semibold mb-4 text-blue-700">
             {isAIAgent ? 'Agent Integration Benefits' : 'Key Features'}
           </h2>
@@ -79,7 +79,7 @@ export const WelcomeStep: React.FC = () => {
               </>
             )}
           </div>
-        </Card.Content>
+        </CardContent>
       </Card>
 
       <div>
