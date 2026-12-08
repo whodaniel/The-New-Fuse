@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import AuthContext, { User } from '../AuthContext';
+import AuthContext, { AuthContextType, User } from '../AuthContext';
 import { API_BASE, API_ENDPOINTS } from '../config/api';
 import { hasSupabaseConfig, supabase } from '../lib/supabase';
 import {
@@ -71,13 +71,20 @@ function extractError(p: BackendPayload): string | null {
   return null;
 }
 
+type AuthStage = NonNullable<AuthContextType['authStage']>;
+
 /** Normalise any backend user shape into our `User` type */
-function toUser(raw: any, fallbackEmail = ''): User {
+function toUser(
+  raw: any,
+  fallbackEmail = '',
+  identitySource: User['identitySource'] = 'backend'
+): User {
   return {
     id: String(raw?.id ?? raw?.sub ?? ''),
     email: String(raw?.email ?? fallbackEmail),
     name: String(raw?.name ?? raw?.email ?? fallbackEmail ?? 'User'),
     role: String(raw?.role ?? 'USER'),
+    identitySource,
     roles: Array.isArray(raw?.roles) ? raw.roles : [raw?.role ?? 'USER'],
     agencyId: raw?.agencyId,
     tenantId: raw?.tenantId,
@@ -119,7 +126,8 @@ function supabaseUserToUser(supaUser: any, fallbackEmail = ''): User | null {
       roles,
       photoURL: userMeta.avatar_url ?? userMeta.picture,
     },
-    fallbackEmail
+    fallbackEmail,
+    'supabase'
   );
 }
 
@@ -186,7 +194,7 @@ async function resolveOfflineOrSupabaseSession(
     const jwtUser = extractJwtUser(preferredToken);
     if (jwtUser) {
       return {
-        resolved: { user: toUser(jwtUser, fallbackEmail), token: preferredToken },
+        resolved: { user: toUser(jwtUser, fallbackEmail, 'jwt'), token: preferredToken },
         confirmedNoSession: false,
       };
     }
@@ -208,6 +216,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [isSlowLoading, setIsSlowLoading] = useState(false);
   const [sessionUnavailable, setSessionUnavailable] = useState(false);
+  const [authStage, setAuthStage] = useState<AuthStage>('verifying');
   const [bootstrapAttempt, setBootstrapAttempt] = useState(0);
   const retrySession = useCallback(() => setBootstrapAttempt((attempt) => attempt + 1), []);
 
@@ -340,6 +349,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             return { user: u, token: appToken };
           }
 
+          setAuthStage('loading-profile');
           const u = await fetchMe(appToken);
           if (u) {
             console.log('[Auth] exchangeSupabaseToken – success (fetched user)');
@@ -772,6 +782,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setIsLoading(true);
       setIsSlowLoading(false);
       setSessionUnavailable(false);
+      setAuthStage('verifying');
       setError(null);
       try {
         const storedToken = getAuthToken();
@@ -818,6 +829,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
             if (cancelled) return;
             if (activeSupabaseToken && isJwtExpired(activeSupabaseToken) !== true) {
+              setAuthStage('exchanging');
               const result = await exchangeSupabaseToken(activeSupabaseToken);
               if (cancelled) return;
               if (result) {
@@ -839,12 +851,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch (err) {
         if (!cancelled) {
           setSessionUnavailable(true);
+          setAuthStage('unavailable');
           setError(
             err instanceof Error ? err.message : 'Unable to verify your session. Please retry.'
           );
         }
       } finally {
         if (!cancelled) {
+          setAuthStage((prev) => (prev === 'unavailable' ? prev : 'ready'));
           setIsLoading(false);
           clearTimeout(slowLoadingTimer);
         }
@@ -856,6 +870,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       clearTimeout(slowLoadingTimer);
     };
   }, [fetchMe, exchangeSupabaseToken, bootstrapAttempt]);
+
+  // Finding 37: if bootstrap settled on a provisional (non-backend) identity,
+  // try ONE background re-exchange shortly after mount so the identity
+  // corrects itself instead of waiting for a TOKEN_REFRESHED event. Runs at
+  // most once per mount, never for a backend-verified user, and the timer is
+  // cleared on logout (user becomes null) or unmount.
+  const reExchangeAttemptedRef = useRef(false);
+  useEffect(() => {
+    if (isLoading || !user || user.identitySource === 'backend') return;
+    if (reExchangeAttemptedRef.current) return;
+    reExchangeAttemptedRef.current = true;
+    const timer = setTimeout(() => {
+      void (async () => {
+        if (!hasSupabaseConfig || !supabase) return;
+        try {
+          const { data } = await supabase.auth.getSession();
+          const accessToken = data?.session?.access_token;
+          if (!accessToken) return;
+          const result = await exchangeSupabaseToken(accessToken);
+          if (result?.user) setUser(result.user);
+        } catch {
+          /* best-effort re-verification; the TOKEN_REFRESHED path remains the backstop */
+        }
+      })();
+    }, 15_000);
+    return () => clearTimeout(timer);
+  }, [isLoading, user, exchangeSupabaseToken]);
 
   useEffect(() => {
     if (!hasSupabaseConfig || !supabase || typeof supabase.auth?.onAuthStateChange !== 'function') {
@@ -911,6 +952,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isAuthenticated: !!user,
       isLoading,
       isSlowLoading,
+      authStage,
       sessionUnavailable,
       retrySession,
       login,
@@ -928,6 +970,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user,
       isLoading,
       isSlowLoading,
+      authStage,
       sessionUnavailable,
       retrySession,
       login,

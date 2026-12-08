@@ -24,6 +24,7 @@ export const RequireAuth: React.FC<RequireAuthProps> = ({
     isAuthenticated,
     isLoading,
     isSlowLoading,
+    authStage,
     sessionUnavailable,
     retrySession,
     logout,
@@ -33,6 +34,28 @@ export const RequireAuth: React.FC<RequireAuthProps> = ({
   const location = useLocation();
   const hasRedirected = useRef(false);
   const [redirectBlocked, setRedirectBlocked] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+  // Finding 37: while the session sync runs, show which step is running
+  // and for how long instead of a bare pulsing line.
+  useEffect(() => {
+    if (!isLoading) return;
+    setElapsedSeconds(0);
+    const startedAt = Date.now();
+    const interval = setInterval(() => {
+      setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [isLoading]);
+
+  const syncStageCopy =
+    authStage === 'verifying'
+      ? 'Verifying your session…'
+      : authStage === 'exchanging'
+        ? 'Connecting to secure session…'
+        : authStage === 'loading-profile'
+          ? 'Loading your profile…'
+          : 'Synchronizing system state...';
 
   useEffect(() => {
     hasRedirected.current = false;
@@ -69,7 +92,7 @@ export const RequireAuth: React.FC<RequireAuthProps> = ({
           <p className="text-slate-400 text-sm animate-pulse">
             {isSlowLoading
               ? 'Connecting to secure session... this is taking longer than usual.'
-              : 'Synchronizing system state...'}
+              : `${syncStageCopy} · ${elapsedSeconds}s`}
           </p>
           {isSlowLoading && (
             <button

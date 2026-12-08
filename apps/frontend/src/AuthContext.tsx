@@ -5,6 +5,8 @@ export interface User {
   email: string;
   name: string;
   role: string;
+  /** Where this identity was verified. Only 'backend' may be displayed as the user. */
+  identitySource?: 'backend' | 'supabase' | 'jwt';
   roles?: string[];
   agencyId?: string;
   tenantId?: string;
@@ -18,6 +20,8 @@ export interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   isSlowLoading: boolean;
+  /** Which bootstrap step is running; 'ready' once isLoading clears. */
+  authStage?: 'verifying' | 'exchanging' | 'loading-profile' | 'ready' | 'unavailable';
   sessionUnavailable?: boolean;
   retrySession?: () => void;
   login: (

@@ -23,7 +23,11 @@ interface PremiumHeaderProps {
 }
 
 export const PremiumHeader: React.FC<PremiumHeaderProps> = ({ onMenuClick, title }) => {
-  const { user, logout } = useAuth();
+  const { user, isLoading, logout } = useAuth();
+  // Finding 37: never render an identity the backend has not verified —
+  // while auth is loading or the user is a provisional Supabase/JWT
+  // fallback, show a neutral skeleton instead of the cached identity.
+  const showIdentity = !isLoading && user?.identitySource === 'backend';
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -90,13 +94,26 @@ export const PremiumHeader: React.FC<PremiumHeaderProps> = ({ onMenuClick, title
                 aria-haspopup="true"
                 aria-expanded={isUserMenuOpen}
               >
-                <div className="hidden sm:block text-right">
-                  <p className="text-sm font-medium text-white">{user?.name || 'User'}</p>
-                  <p className="text-xs text-gray-400">{user?.role || 'Member'}</p>
-                </div>
-                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center border-2 border-slate-800 shadow-none cursor-pointer hover:scale-105 transition-transform">
+                {showIdentity ? (
+                  <div className="hidden sm:block text-right">
+                    <p className="text-sm font-medium text-white">{user?.name || 'User'}</p>
+                    <p className="text-xs text-gray-400">{user?.role || 'Member'}</p>
+                  </div>
+                ) : (
+                  <div className="hidden sm:block text-right" aria-hidden="true" data-testid="identity-skeleton">
+                    <div className="h-4 w-24 rounded bg-white/10 animate-pulse ml-auto" />
+                    <div className="h-3 w-16 rounded bg-white/10 animate-pulse mt-1 ml-auto" />
+                  </div>
+                )}
+                <div
+                  className={`w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center border-2 border-slate-800 shadow-none cursor-pointer hover:scale-105 transition-transform${
+                    showIdentity ? '' : ' animate-pulse'
+                  }`}
+                >
                   <span className="text-sm font-bold text-white">
-                    {user?.name?.[0]?.toUpperCase() || <User className="w-4 h-4" />}
+                    {showIdentity ? (
+                      user?.name?.[0]?.toUpperCase() || <User className="w-4 h-4" />
+                    ) : null}
                   </span>
                 </div>
               </button>
@@ -110,8 +127,17 @@ export const PremiumHeader: React.FC<PremiumHeaderProps> = ({ onMenuClick, title
                   ></div>
                   <div className="absolute right-0 mt-2 w-48 bg-[#1e293b] border border-white/10 rounded-md shadow-none py-1 z-20 animate-in fade-in slide-in-from-top-2 duration-200">
                     <div className="px-4 py-2 border-b border-white/10 sm:hidden">
-                      <p className="text-sm font-medium text-white">{user?.name || 'User'}</p>
-                      <p className="text-xs text-gray-400">{user?.role || 'Member'}</p>
+                      {showIdentity ? (
+                        <>
+                          <p className="text-sm font-medium text-white">{user?.name || 'User'}</p>
+                          <p className="text-xs text-gray-400">{user?.role || 'Member'}</p>
+                        </>
+                      ) : (
+                        <div aria-hidden="true">
+                          <div className="h-4 w-24 rounded bg-white/10 animate-pulse" />
+                          <div className="h-3 w-16 rounded bg-white/10 animate-pulse mt-1" />
+                        </div>
+                      )}
                     </div>
 
                     <Link
