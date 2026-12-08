@@ -7,8 +7,12 @@
  * data from our session and showing how it learns from successes and failures.
  */
 
-const { SelfLearningTaskSystem } = require('./SelfLearningTaskSystem.js');
-const { SessionHonestAssessment } = require('./SessionHonestAssessment.js');
+// NOTE (G-06): scripts/package.json scopes this directory as
+// "type": "module", so this harness uses ESM imports; the sibling modules
+// it loads are ESM as well.
+import { fileURLToPath } from 'node:url';
+import { SelfLearningTaskSystem } from './SelfLearningTaskSystem.js';
+import { SessionHonestAssessment } from './SessionHonestAssessment.js';
 
 async function demonstrateSelfLearningSystem() {
     console.log('🧠 SELF-LEARNING SYSTEM DEMONSTRATION');
@@ -174,7 +178,7 @@ async function demonstrateSelfLearningSystem() {
     console.log(`   Current overall success rate: ${(exportData.analytics.overallSuccessRate * 100).toFixed(1)}%`);
     
     // Save export data for analysis
-    const fs = require('fs');
+    const fs = await import('node:fs');
     const exportPath = './learning-system-export.json';
     fs.writeFileSync(exportPath, JSON.stringify(exportData, null, 2));
     console.log(`   📁 Exported learning data to: ${exportPath}`);
@@ -192,7 +196,7 @@ async function demonstrateSelfLearningSystem() {
 }
 
 // Run demonstration if executed directly
-if (require.main === module) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
     demonstrateSelfLearningSystem()
         .then(data => {
             console.log('\n✅ Demonstration completed successfully');
@@ -204,4 +208,4 @@ if (require.main === module) {
         });
 }
 
-module.exports = { demonstrateSelfLearningSystem };
+export { demonstrateSelfLearningSystem };
