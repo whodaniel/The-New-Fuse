@@ -7,7 +7,15 @@
  * a sample handoff to demonstrate the elimination of coherence drift.
  */
 
-const { AgentHandoffTemplateService, generateCurrentSessionHandoff } = require('./AgentHandoffTemplateService.js');
+// NOTE (G-07): scripts/package.json scopes this directory as
+// "type": "module", so this harness uses ESM imports; the sibling module
+// it loads is ESM as well.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { AgentHandoffTemplateService, generateCurrentSessionHandoff } from './AgentHandoffTemplateService.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 async function testHandoffTemplateSystem() {
     console.log('🚀 Testing Agent Handoff Template System');
@@ -24,9 +32,6 @@ async function testHandoffTemplateSystem() {
         console.log('════════════════════════════════════════');
         
         // Save to workspace
-        const fs = require('fs');
-        const path = require('path');
-        
         const handoffPath = path.join(__dirname, '../TEMPLATE_GENERATED_HANDOFF.md');
         fs.writeFileSync(handoffPath, handoffDocument);
         
@@ -41,7 +46,7 @@ async function testHandoffTemplateSystem() {
 }
 
 // Run test if executed directly
-if (require.main === module) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
     testHandoffTemplateSystem()
         .then(success => {
             if (success) {
@@ -59,4 +64,4 @@ if (require.main === module) {
         .catch(console.error);
 }
 
-module.exports = { testHandoffTemplateSystem };
+export { testHandoffTemplateSystem };
