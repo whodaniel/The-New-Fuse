@@ -64,7 +64,6 @@ of these directly via the CLI.
 
 ### Agent & Swarm Ops
 
-- `scripts/swarm/kraken-swarm.mjs`: Multi-agent stress testing.
 - `scripts/swarm/roll-call.cjs`: Agent status verification.
 - `scripts/vision_native.py`: Low-level vision processing.
 - `scripts/tnf_deconstructor.py`: Self-autophagy / code analysis.
