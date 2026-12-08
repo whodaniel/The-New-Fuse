@@ -67,7 +67,7 @@ export const OnboardingGeneralSettings: React.FC<OnboardingGeneralSettingsProps>
     requireEmailVerification: true,
 
     // Appearance
-    logoUrl: '/assets/images/logo.png',
+    logoUrl: '/assets/brand/tnf-logo-192.jpg',
     primaryColor: '#3182CE',
     secondaryColor: '#4FD1C5',
     backgroundImage: '',

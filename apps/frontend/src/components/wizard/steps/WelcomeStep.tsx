@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { Card, CardContent } from '@/components/ui';
+import { TNF_LOGO_SRC } from '@/components/brand/TnfLogo';
 import { CheckCircle } from 'lucide-react';
 import React from 'react';
 import { useWizard } from '../WizardProvider';
@@ -12,7 +13,7 @@ export const WelcomeStep: React.FC = () => {
     <div className="space-y-6">
       <div className="text-center">
         <img
-          src="/assets/images/logo.png"
+          src={TNF_LOGO_SRC}
           alt="The New Fuse Logo"
           className="max-h-24 mx-auto mb-4"
         />
