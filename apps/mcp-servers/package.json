@@ -1,0 +1,7 @@
+{
+  "name": "@the-new-fuse/mcp-servers",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Container manifest for the MCP server collection under apps/mcp-servers/. Each sub-server carries its own package.json; this manifest exists so the directory is a first-class workspace/app entry (G-15).",
+  "license": "MIT"
+}

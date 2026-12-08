@@ -54,22 +54,52 @@ elif ! command -v node >/dev/null 2>&1; then
 else
   DEAD="$(node -e '
     const fs = require("fs");
+    const path = require("path");
     const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
     const scripts = pkg.scripts || {};
-    const filePattern = /(?:^|[\s|&;])(?:\.\/)?((?:scripts|apps|packages|src|tools|visualizations)\/[^\s|&;"'\'']+\.(?:sh|cjs|mjs|js|ts|tsx|py))/g;
+    // Map workspace package names to their directories, so targets in
+    // "pnpm --filter <pkg> exec ..." commands resolve inside that package
+    // instead of at the repo root (G-15 pass 3: workflow-router:dev was a
+    // false positive under root resolution).
+    const pkgDirs = {};
+    for (const parent of ["apps", "packages", path.join("apps", "mcp-servers")]) {
+      if (!fs.existsSync(parent)) continue;
+      for (const entry of fs.readdirSync(parent, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        const manifest = path.join(parent, entry.name, "package.json");
+        if (!fs.existsSync(manifest)) continue;
+        try {
+          const name = JSON.parse(fs.readFileSync(manifest, "utf8")).name;
+          if (name) pkgDirs[name] = path.join(parent, entry.name);
+        } catch (e) { /* unreadable manifest: not a resolution base */ }
+      }
+    }
+    const baseFor = (cmd) => {
+      const f = cmd.match(/--filter\s+(\S+)/);
+      if (f && pkgDirs[f[1]]) return pkgDirs[f[1]];
+      const d = cmd.match(/--dir\s+(\S+)/);
+      if (d) return d[1];
+      return null;
+    };
+    // The extension group carries a negative lookahead so ".js" does not
+    // match the head of ".json" (G-15 pass 3 false positives).
+    const filePattern = /(?:^|[\s|&;])(?:\.\/)?((?:scripts|apps|packages|src|tools|visualizations)\/[^\s|&;"'\'']+\.(?:sh|cjs|mjs|js|ts|tsx|py)(?![A-Za-z]))/g;
     const dead = [];
     for (const [name, cmd] of Object.entries(scripts)) {
+      const base = baseFor(cmd);
+      const exists = (target) =>
+        fs.existsSync(target) || (base !== null && fs.existsSync(path.join(base, target)));
       let m;
       filePattern.lastIndex = 0;
       while ((m = filePattern.exec(cmd)) !== null) {
         const target = m[1];
         if (target.includes("*")) continue; // glob token, not a file target
-        if (!fs.existsSync(target)) dead.push(name + " -> " + target);
+        if (!exists(target)) dead.push(name + " -> " + target);
       }
       // bare relative script paths like ".skills/foo.cjs"
-      const barePattern = /(?:^|[\s|&;])(\.[a-z][^\s|&;"'\'']+\.(?:sh|cjs|mjs|js))/g;
+      const barePattern = /(?:^|[\s|&;])(\.[a-z][^\s|&;"'\'']+\.(?:sh|cjs|mjs|js)(?![A-Za-z]))/g;
       while ((m = barePattern.exec(cmd)) !== null) {
-        if (!fs.existsSync(m[1])) dead.push(name + " -> " + m[1]);
+        if (!exists(m[1])) dead.push(name + " -> " + m[1]);
       }
     }
     console.log(dead.join("\n"));
