@@ -4,13 +4,16 @@
 # This project is a DIRECT-UPLOAD Pages project (not Git-connected) — CI deploys
 # the built `dist/` via wrangler, keeping existing domain bindings intact.
 #
-# Required repo secrets (skip-safe: deploy step no-ops with a warning if absent):
+# Required repo secrets:
 #   CLOUDFLARE_API_TOKEN   — API token with "Cloudflare Pages: Edit" permission
 #   CLOUDFLARE_ACCOUNT_ID  — Bizsynth account: db1d3832768b2bbad4c5c5d9dbc63f8b
+#
+# Required repo variables (public build-time Vite config — prevents Finding 29 regression):
+#   VITE_API_URL, VITE_API_GATEWAY_URL, VITE_WS_URL, VITE_SUPABASE_URL,
+#   VITE_SUPABASE_ANON_KEY, VITE_TURNSTILE_SITE_KEY, VITE_AUTH_REQUIRE_TURNSTILE, VITE_BASE_PATH
 name: Deploy Frontend to Cloudflare Pages
 
 on:
-  # Automatic trigger commented out to prevent runner billing failure. Uncomment to re-enable:
   push:
     branches: [main]
     paths:
@@ -47,7 +50,34 @@ jobs:
 
       - name: Build frontend
         working-directory: apps/frontend
+        env:
+          ENVIRONMENT: production
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_API_GATEWAY_URL: ${{ vars.VITE_API_GATEWAY_URL }}
+          VITE_WS_URL: ${{ vars.VITE_WS_URL }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+          VITE_AUTH_REQUIRE_TURNSTILE: ${{ vars.VITE_AUTH_REQUIRE_TURNSTILE }}
+          VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH }}
         run: pnpm run build
+
+      - name: Verify production auth config embedded (Finding 29 guard)
+        working-directory: apps/frontend
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "::error::VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY repo variables must be set — aborting deploy to prevent Finding 29 regression."
+            exit 1
+          fi
+          HOST="$(printf '%s' "$VITE_SUPABASE_URL" | sed -E 's#^https?://([^/]+).*#\1#')"
+          if ! grep -rq "$HOST" dist/assets; then
+            echo "::error::Built bundle dist/assets does not contain $HOST — aborting deploy."
+            exit 1
+          fi
+          echo "Verified production Supabase host ($HOST) present in dist/assets."
 
       - name: Deploy to Cloudflare Pages
         working-directory: apps/frontend
