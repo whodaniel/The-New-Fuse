@@ -1,7 +1,7 @@
 import { GlassCard } from '@/components/ui';
 import axios, { AxiosError } from 'axios';
 import { AlertCircle, Bot, Check, Loader2 } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 interface UserTypeDetectionProps {
@@ -15,10 +15,16 @@ const initialDetectionSteps = () => [
   { name: 'Determining user type', complete: false },
 ];
 
+const DETECTION_TIMEOUT_MS = 10_000;
+const DETECTION_MAX_ATTEMPTS = 3;
+const DETECTION_RETRY_DELAY_MS = 1_000;
+
 export const UserTypeDetection: React.FC<UserTypeDetectionProps> = ({ onDetectionComplete }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [inviteOnlyBlocked, setInviteOnlyBlocked] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const runToken = useRef(0);
   const [runId, setRunId] = useState(0);
   const [detectionSteps, setDetectionSteps] = useState(initialDetectionSteps);
 
@@ -28,10 +34,16 @@ export const UserTypeDetection: React.FC<UserTypeDetectionProps> = ({ onDetectio
   };
 
   useEffect(() => {
+    const token = ++runToken.current;
+    const controller = new AbortController();
+    const isCurrent = () => token === runToken.current;
     setLoading(true);
     setError(null);
     setInviteOnlyBlocked(false);
+    setRetrying(false);
     setDetectionSteps(initialDetectionSteps());
+
+    const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
     const detectUserType = async () => {
       try {
@@ -54,13 +66,41 @@ export const UserTypeDetection: React.FC<UserTypeDetectionProps> = ({ onDetectio
         await new Promise((resolve) => setTimeout(resolve, 500));
 
         // Make API call to detect user type with optional invite/token query hints.
+        // The endpoint is PUBLIC and the API may be cold on first paint, so
+        // retry transient failures (no response / 5xx) internally instead of
+        // handing the user a dead end; 403 and other 4xx are policy answers
+        // and fail fast.
         const params = new URLSearchParams(window.location.search);
         const inviteCode = params.get('inviteCode') || params.get('invite') || undefined;
         const onboardingToken = params.get('onboardingToken') || params.get('token') || undefined;
-        const response = await axios.post('/api/onboarding/start', {
-          inviteCode,
-          onboardingToken,
-        });
+
+        let response: { data: { userType: 'human' | 'ai_agent' | 'unknown' } } | null = null;
+        let lastError: unknown = null;
+        for (let attempt = 1; attempt <= DETECTION_MAX_ATTEMPTS; attempt++) {
+          try {
+            response = await axios.post(
+              '/api/onboarding/start',
+              { inviteCode, onboardingToken },
+              { timeout: DETECTION_TIMEOUT_MS, signal: controller.signal }
+            );
+            break;
+          } catch (err) {
+            lastError = err;
+            const status = (err as AxiosError).response?.status;
+            const transient = !status || status >= 500;
+            const retriable = transient && attempt < DETECTION_MAX_ATTEMPTS && isCurrent();
+            if (!retriable) throw err;
+            console.error(
+              `Error detecting user type (attempt ${attempt}/${DETECTION_MAX_ATTEMPTS}):`,
+              err
+            );
+            setRetrying(true);
+            await sleep(DETECTION_RETRY_DELAY_MS);
+            if (!isCurrent()) return;
+            setRetrying(false);
+          }
+        }
+        if (!response) throw lastError;
 
         // Update third step
         setDetectionSteps((prev) => {
@@ -82,8 +122,10 @@ export const UserTypeDetection: React.FC<UserTypeDetectionProps> = ({ onDetectio
         await new Promise((resolve) => setTimeout(resolve, 500));
 
         // Call the callback with the detected user type
+        if (!isCurrent()) return;
         onDetectionComplete(response.data.userType);
       } catch (err) {
+        if (!isCurrent()) return;
         console.error('Error detecting user type:', err);
         const axiosError = err as AxiosError<{ message?: string }>;
         const status = axiosError.response?.status;
@@ -97,11 +139,14 @@ export const UserTypeDetection: React.FC<UserTypeDetectionProps> = ({ onDetectio
 
         setError('Failed to detect user type. Please try again.');
       } finally {
-        setLoading(false);
+        if (isCurrent()) setLoading(false);
       }
     };
 
     detectUserType();
+    return () => {
+      controller.abort();
+    };
   }, [onDetectionComplete, runId]);
 
   const completedSteps = detectionSteps.filter((step) => step.complete).length;
@@ -160,6 +205,10 @@ export const UserTypeDetection: React.FC<UserTypeDetectionProps> = ({ onDetectio
           style={{ width: `${progressValue}%` }}
         />
       </div>
+
+      {retrying && (
+        <p className="text-sm text-amber-300 mb-6">Connection unsteady — retrying automatically…</p>
+      )}
 
       <div className="space-y-4 text-left mb-6 bg-white/5 rounded-md p-4 border border-white/10">
         {detectionSteps.map((step, index) => (

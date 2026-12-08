@@ -3,7 +3,7 @@ import { UserTypeDetection } from '@/components/onboarding/UserTypeDetection';
 import { OnboardingWizard } from '@/components/wizard/OnboardingWizard';
 import { WizardProvider } from '@/components/wizard/WizardProvider';
 import { useAuth } from '@/hooks/useAuth';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export const OnboardingFlow: React.FC = () => {
@@ -11,9 +11,12 @@ export const OnboardingFlow: React.FC = () => {
   const { isAuthenticated } = useAuth();
   const [userType, setUserType] = useState<'human' | 'ai_agent' | 'unknown' | null>(null);
 
-  const handleDetectionComplete = (detectedUserType: 'human' | 'ai_agent' | 'unknown') => {
-    setUserType(detectedUserType);
-  };
+  const handleDetectionComplete = useCallback(
+    (detectedUserType: 'human' | 'ai_agent' | 'unknown') => {
+      setUserType(detectedUserType);
+    },
+    []
+  );
 
   const handleOnboardingComplete = (userData: any) => {
     console.log(`${userType === 'ai_agent' ? 'AI agent' : 'Human'} onboarding complete:`, userData);
