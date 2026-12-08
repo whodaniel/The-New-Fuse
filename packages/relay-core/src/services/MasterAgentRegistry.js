@@ -12,9 +12,13 @@ const ethers_1 = require("ethers");
 const events_1 = require("events");
 const VCIssuanceService_js_1 = require("./VCIssuanceService.js");
 const BlockchainService_js_1 = require("./shared/BlockchainService.js");
-// import { sha256 } from '../../../../src/utils/cryptoUtils.js';
-// import { AgentRegistry, Agent as LegacyAgent } from '../../../../src/services/AgentRegistry.js';
-// import { AgentMetadataManager } from '../../../../src/services/AgentMetadataManager.js';
+// The legacy root-level modules these imports once named
+// (src/utils/cryptoUtils.js, src/services/AgentRegistry.js,
+// src/services/AgentMetadataManager.js) do not exist in this repo or in
+// tnf-monorepo; the stub implementations below are the only implementations.
+// Canonical equivalents elsewhere in this tree: AgentRegistry ->
+// packages/relay-core/src/utils/AgentRegistry.ts; crypto helpers ->
+// packages/security/src/utils/cryptoUtils.ts.
 // Stub implementations
 const sha256 = (input) => {
     // Simple hash implementation for build purposes
