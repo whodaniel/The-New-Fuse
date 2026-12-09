@@ -185,7 +185,12 @@ const EnhancedChatProvider = ({ children }: { children: React.ReactNode }) => {
       } catch (error) {
         console.error('Text API error:', error);
         const message = String((error as Error)?.message || '');
-        if (message.toLowerCase().includes('rate limit')) {
+        // Surface the server's real error message (e.g. "No enabled LLM
+        // provider is configured. Configure one in admin settings." or a
+        // rate-limit notice). Masking it with a generic string made provider
+        // configuration failures undiagnosable from the UI. The generic
+        // message remains only as a fallback when the server gave none.
+        if (message && message !== 'An unknown error occurred') {
           throw error instanceof Error ? error : new Error(message);
         }
         throw new Error('Text generation request failed. Check AI provider configuration.');
