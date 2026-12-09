@@ -80,8 +80,50 @@
   --radius: 0.5rem; /* Leaner radius for tighter UI */
 }
 
-/* Force Dark Mode Premium Global Styles */
+/* Light theme tokens. Applied when ThemeProvider puts the .light class on
+   <html>. Without this block the .light class changed nothing: every token
+   kept the dark :root values above, so "light mode" rendered dark.
+   Values mirror the light set in src/index.css. Placed after :root so it
+   wins at equal specificity when the class is present. */
+.light {
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+
+  --primary: 221.2 83.2% 53.3%;
+  --primary-foreground: 210 40% 98%;
+
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+
+  --accent: 210 40% 96.1%;
+  --accent-foreground: 222.2 47.4% 11.2%;
+
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 221.2 83.2% 53.3%;
+}
+
+/* Base body follows the theme tokens (this is what light mode renders). */
 body {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--background));
+}
+
+/* Dark Mode Premium Global Styles — only under the .dark class, so light
+   mode is not forced onto the dark gradient. */
+.dark body {
   color: #f8fafc; /* Slate 50 */
   background-color: #020617; /* Slate 950 Base */
   background-image:

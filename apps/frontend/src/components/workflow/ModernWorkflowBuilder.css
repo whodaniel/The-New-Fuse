@@ -7,7 +7,7 @@
   font-family: 'Inter', sans-serif;
 }
 
-.builder-header {
+.workflow-builder .builder-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -16,13 +16,13 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.header-left {
+.workflow-builder .header-left {
   display: flex;
   align-items: center;
   gap: 16px;
 }
 
-.workflow-name-input {
+.workflow-builder .workflow-name-input {
   background: transparent;
   border: none;
   color: white;
@@ -33,13 +33,13 @@
   border: 1px solid transparent;
 }
 
-.workflow-name-input:focus {
+.workflow-builder .workflow-name-input:focus {
   outline: none;
   border-color: #3b82f6;
   background: rgba(59, 130, 246, 0.1);
 }
 
-.workflow-status {
+.workflow-builder .workflow-status {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -47,20 +47,20 @@
   color: #94a3b8;
 }
 
-.status-dot {
+.workflow-builder .status-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: #10b981;
 }
 
-.header-actions {
+.workflow-builder .header-actions {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.template-selector {
+.workflow-builder .template-selector {
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: white;
@@ -69,7 +69,7 @@
   font-size: 14px;
 }
 
-.btn {
+.workflow-builder .btn {
   padding: 10px 20px;
   border-radius: 8px;
   border: none;
@@ -81,34 +81,34 @@
   gap: 8px;
 }
 
-.btn-primary {
+.workflow-builder .btn-primary {
   background: linear-gradient(45deg, #3b82f6, #1d4ed8);
   color: white;
 }
 
-.btn-secondary {
+.workflow-builder .btn-secondary {
   background: rgba(255, 255, 255, 0.1);
   color: white;
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.btn:hover {
+.workflow-builder .btn:hover {
   transform: translateY(-1px);
 }
 
-.btn:disabled {
+.workflow-builder .btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
   transform: none;
 }
 
-.builder-content {
+.workflow-builder .builder-content {
   display: flex;
   flex: 1;
   overflow: hidden;
 }
 
-.builder-sidebar {
+.workflow-builder .builder-sidebar {
   width: 300px;
   background: rgba(255, 255, 255, 0.05);
   border-right: 1px solid rgba(255, 255, 255, 0.1);
@@ -116,23 +116,23 @@
   overflow-y: auto;
 }
 
-.builder-sidebar h3 {
+.workflow-builder .builder-sidebar h3 {
   margin: 0 0 20px 0;
   color: #3b82f6;
   font-size: 18px;
 }
 
-.node-category {
+.workflow-builder .node-category {
   margin-bottom: 24px;
 }
 
-.node-category h4 {
+.workflow-builder .node-category h4 {
   margin: 0 0 12px 0;
   font-size: 14px;
   color: #94a3b8;
 }
 
-.draggable-node {
+.workflow-builder .draggable-node {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -145,25 +145,25 @@
   margin-bottom: 8px;
 }
 
-.draggable-node:hover {
+.workflow-builder .draggable-node:hover {
   background: rgba(255, 255, 255, 0.12);
   transform: translateY(-1px);
 }
 
-.draggable-node:active {
+.workflow-builder .draggable-node:active {
   cursor: grabbing;
 }
 
-.node-icon {
+.workflow-builder .node-icon {
   font-size: 18px;
 }
 
-.builder-canvas {
+.workflow-builder .builder-canvas {
   flex: 1;
   position: relative;
 }
 
-.canvas-info {
+.workflow-builder .canvas-info {
   background: rgba(0, 0, 0, 0.8);
   padding: 8px 12px;
   border-radius: 6px;
@@ -171,19 +171,19 @@
   color: #94a3b8;
 }
 
-.execution-log {
+.workflow-builder .execution-log {
   margin-top: 24px;
   padding-top: 24px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.execution-log h4 {
+.workflow-builder .execution-log h4 {
   margin: 0 0 12px 0;
   font-size: 14px;
   color: #94a3b8;
 }
 
-.log-content {
+.workflow-builder .log-content {
   max-height: 200px;
   overflow-y: auto;
   background: rgba(0, 0, 0, 0.3);
@@ -191,7 +191,7 @@
   padding: 12px;
 }
 
-.log-entry {
+.workflow-builder .log-entry {
   font-size: 12px;
   font-family: 'Monaco', monospace;
   margin-bottom: 4px;
@@ -199,9 +199,9 @@
 }
 
 /* Node Styles */
-.agent-node,
-.mcp-node,
-.flow-node {
+.workflow-builder .agent-node,
+.workflow-builder .mcp-node,
+.workflow-builder .flow-node {
   background: rgba(255, 255, 255, 0.95);
   border: 2px solid #3b82f6;
   border-radius: 12px;
@@ -210,7 +210,7 @@
   color: #1f2937;
 }
 
-.node-header {
+.workflow-builder .node-header {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -219,52 +219,52 @@
   border-bottom: 1px solid #e5e7eb;
 }
 
-.node-title {
+.workflow-builder .node-title {
   font-weight: 600;
   font-size: 16px;
 }
 
-.node-content {
+.workflow-builder .node-content {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.node-field {
+.workflow-builder .node-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.node-field label {
+.workflow-builder .node-field label {
   font-size: 12px;
   font-weight: 600;
   color: #6b7280;
 }
 
-.node-field select,
-.node-field textarea {
+.workflow-builder .node-field select,
+.workflow-builder .node-field textarea {
   padding: 8px;
   border: 1px solid #d1d5db;
   border-radius: 6px;
   font-size: 14px;
 }
 
-.node-field textarea {
+.workflow-builder .node-field textarea {
   min-height: 60px;
   resize: vertical;
 }
 
-.mcp-node {
+.workflow-builder .mcp-node {
   border-color: #10b981;
 }
 
-.flow-node {
+.workflow-builder .flow-node {
   border-color: #f59e0b;
 }
 
 /* New Layout & Log Panel Styles */
-.builder-main-area {
+.workflow-builder .builder-main-area {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -272,7 +272,7 @@
   overflow: hidden;
 }
 
-.execution-log-panel {
+.workflow-builder .execution-log-panel {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -284,11 +284,11 @@
   max-height: 40px;
 }
 
-.execution-log-panel.open {
+.workflow-builder .execution-log-panel.open {
   max-height: 300px;
 }
 
-.log-header {
+.workflow-builder .log-header {
   padding: 10px 20px;
   display: flex;
   justify-content: space-between;
@@ -297,11 +297,11 @@
   background: #0f172a;
 }
 
-.log-header:hover {
+.workflow-builder .log-header:hover {
   background: #1e293b;
 }
 
-.header-title {
+.workflow-builder .header-title {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -310,15 +310,15 @@
   color: #94a3b8;
 }
 
-.pulse-dot {
+.workflow-builder .pulse-dot {
   width: 8px;
   height: 8px;
   background: #3b82f6;
   border-radius: 50%;
-  animation: pulse 1.5s infinite;
+  animation: builder-pulse 1.5s infinite;
 }
 
-@keyframes pulse {
+@keyframes builder-pulse {
   0% {
     transform: scale(0.95);
     box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
@@ -333,7 +333,7 @@
   }
 }
 
-.log-toggle-btn {
+.workflow-builder .log-toggle-btn {
   background: none;
   border: none;
   color: #64748b;
@@ -341,7 +341,7 @@
   font-size: 12px;
 }
 
-.log-content {
+.workflow-builder .log-content {
   height: 260px;
   overflow-y: auto;
   padding: 15px;
@@ -349,7 +349,7 @@
   background: #020617;
 }
 
-.log-entry {
+.workflow-builder .log-entry {
   font-size: 12px;
   margin-bottom: 6px;
   color: #cbd5e1;
@@ -357,12 +357,12 @@
   padding-left: 10px;
 }
 
-.log-time {
+.workflow-builder .log-time {
   color: #64748b;
   margin-right: 8px;
 }
 
-.log-empty {
+.workflow-builder .log-empty {
   color: #475569;
   text-align: center;
   margin-top: 40px;
@@ -370,11 +370,11 @@
 }
 
 /* ReactFlow UI Overrides */
-.react-flow__panel.top-right {
+.workflow-builder .react-flow__panel.top-right {
   margin: 15px;
 }
 
-.canvas-info {
+.workflow-builder .canvas-info {
   background: rgba(15, 23, 42, 0.8);
   backdrop-filter: blur(4px);
   border: 1px solid rgba(51, 65, 85, 0.5);
