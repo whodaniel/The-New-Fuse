@@ -642,7 +642,7 @@ export default function MarketplacePublicPage() {
   const [sortMode, setSortMode] = useState<SortMode>('featured');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['marketplace-public-catalog'],
     queryFn: () => marketplaceService.getCatalog({ status: 'published', limit: 200, offset: 0 }),
     staleTime: 60_000,
@@ -788,8 +788,9 @@ export default function MarketplacePublicPage() {
             skills, MCP servers, workflows, templates, models, courses, and collectible assets.
           </p>
           {isError && (
-            <p className="mp-subhead">
-              Live catalog is temporarily unavailable. Showing resilient marketplace inventory.
+            <p className="mp-subhead" role="alert">
+              Live catalog unavailable — the inventory below is an explicit degraded fallback,
+              not live data.
             </p>
           )}
           <div className="mp-cta-row">
@@ -998,6 +999,20 @@ export default function MarketplacePublicPage() {
             </select>
           </div>
         </div>
+
+        {isError && (
+          <div className="mp-item mp-item-empty" role="alert">
+            <h3>Live catalog unavailable</h3>
+            <p>
+              The live marketplace catalog could not be loaded
+              {error instanceof Error ? `: ${error.message}` : '.'} The listings below are
+              fallback inventory shown only as an explicit degraded state.
+            </p>
+            <button type="button" className="mp-btn mp-btn-primary" onClick={() => refetch()}>
+              Retry
+            </button>
+          </div>
+        )}
 
         <div className="mp-cards">
           {filteredAndSorted.map((item, idx) => (
