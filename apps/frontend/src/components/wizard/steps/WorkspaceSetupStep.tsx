@@ -186,7 +186,7 @@ export const WorkspaceSetupStep: React.FC = () => {
             onChange={handleChange}
             onBlur={handleBlur}
             placeholder={isAIAgent ? 'e.g., Claude Integration' : 'e.g., My First Workspace'}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+            className={`w-full px-3 py-2 border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500 ${
               errors.name ? 'border-red-500' : 'border-gray-300'
             }`}
           />
@@ -207,7 +207,7 @@ export const WorkspaceSetupStep: React.FC = () => {
                 : 'Describe the purpose of this workspace...'
             }
             rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -226,7 +226,7 @@ export const WorkspaceSetupStep: React.FC = () => {
                 onChange={handleChange}
                 onBlur={handleBlur}
                 placeholder="e.g., https://api.youragent.com/v1"
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                className={`w-full px-3 py-2 border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                   errors.endpointUrl ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -272,7 +272,7 @@ export const WorkspaceSetupStep: React.FC = () => {
                   value={formData.apiKey}
                   onChange={handleChange}
                   placeholder="Enter your API key"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <p className="text-muted-foreground text-sm mt-1">
                   This will be stored securely and used for authentication
@@ -290,7 +290,7 @@ export const WorkspaceSetupStep: React.FC = () => {
                 onChange={handleChange}
                 onBlur={handleBlur}
                 placeholder="e.g., https://youragent.com/webhook"
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                className={`w-full px-3 py-2 border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                   errors.webhookUrl ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -311,7 +311,7 @@ export const WorkspaceSetupStep: React.FC = () => {
                 value={formData.maxConcurrentRequests}
                 onChange={handleChange}
                 aria-label="Max Concurrent Requests"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="5">5</option>
                 <option value="10">10</option>
@@ -369,7 +369,7 @@ export const WorkspaceSetupStep: React.FC = () => {
                 value={formData.template}
                 onChange={handleChange}
                 aria-label="Workspace Template"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="blank">Blank Workspace</option>
                 <option value="development">Software Development</option>
@@ -395,7 +395,7 @@ export const WorkspaceSetupStep: React.FC = () => {
                   onChange={(e) => handleSwitchChange('enableCollaboration', e.target.checked)}
                   className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                 />
-                <span className="text-sm">Enable real-time collaboration</span>
+                <span className="text-sm text-foreground">Enable real-time collaboration</span>
               </div>
               <p className="text-muted-foreground text-sm mt-1">
                 Allow multiple users to work in the workspace simultaneously

@@ -140,7 +140,7 @@ export const APIProviderSetupStep: React.FC = () => {
             </h3>
             <p className="text-sm text-gray-300">
               By choosing TNF Hosted models, you don't need to manage individual API keys. 
-              The New Fuse automatically routes requests to the best available models (GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro) securely.
+              The New Fuse automatically routes requests to the best available models (GPT (latest), Claude (latest), Gemini (latest)) securely.
             </p>
             <p className="text-sm text-gray-400">
               You will set up your billing plan in the next step.
