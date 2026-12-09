@@ -14,12 +14,13 @@ import { BillingSetupStep } from './steps/BillingSetupStep';
 
 export interface OnboardingWizardProps {
   userType: 'human' | 'ai_agent' | 'unknown';
-  onComplete: (userData: any) => void;
+  onComplete: (userData: any) => void | Promise<void>;
 }
 
 export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ userType, onComplete }) => {
   const { state, dispatch } = useWizard();
   const [loading, setLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
 
   // Define steps based on user type
@@ -88,15 +89,30 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ userType, on
     }
   };
 
-  const handleComplete = () => {
+  const handleComplete = async () => {
     // Collect all data from the wizard state
     const userData = {
       ...state.session?.data,
       completedAt: new Date(),
     };
 
-    // Call the onComplete callback
-    onComplete(userData);
+    // Persist via the onComplete callback. If persistence fails, stay on
+    // the wizard and show the error — never report completion silently.
+    setIsSaving(true);
+    dispatch({ type: 'CLEAR_ERROR' });
+    try {
+      await onComplete(userData);
+    } catch (error) {
+      dispatch({
+        type: 'SET_ERROR',
+        payload:
+          error instanceof Error
+            ? error.message
+            : 'Failed to save your onboarding details. Please try again.',
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   if (loading) {
@@ -172,6 +188,15 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ userType, on
           <CurrentStepComponent />
         </div>
 
+        {state.error && (
+          <div
+            role="alert"
+            className="mb-6 rounded-md border border-red-900 bg-red-950 p-3 text-sm text-red-200"
+          >
+            {state.error}
+          </div>
+        )}
+
         <div className="flex items-center justify-between pt-6 border-t border-white/10">
           <div>
             {!isFirstStep && (
@@ -195,8 +220,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ userType, on
                 size="lg"
                 icon={Check}
                 iconPosition="right"
+                disabled={isSaving}
               >
-                Complete Setup
+                {isSaving ? 'Saving…' : 'Complete Setup'}
               </PremiumButton>
             ) : (
               <PremiumButton

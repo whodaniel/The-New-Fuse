@@ -131,7 +131,13 @@ const Login: React.FC = () => {
       const result = await login(email, password, {
         cfTurnstileToken: turnstileToken,
       });
-      if (result) navigate(nextPath.startsWith('/') ? nextPath : '/dashboard', { replace: true });
+      if (result) {
+        navigate(nextPath.startsWith('/') ? nextPath : '/dashboard', { replace: true });
+      } else {
+        // Never leave a submit with no visible outcome: keep the typed
+        // credentials in place and tell the user sign-in did not complete.
+        setError('Sign-in did not complete. Please try again.');
+      }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Invalid email or password';
       setError(message);

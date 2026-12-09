@@ -3,8 +3,18 @@ import { UserTypeDetection } from '@/components/onboarding/UserTypeDetection';
 import { OnboardingWizard } from '@/components/wizard/OnboardingWizard';
 import { WizardProvider } from '@/components/wizard/WizardProvider';
 import { useAuth } from '@/hooks/useAuth';
+import { authFetch } from '@/utils/authToken';
 import React, { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+
+async function readErrorMessage(res: Response, fallback: string): Promise<string> {
+  const payload = await res.json().catch(() => null);
+  const message =
+    (payload && typeof payload.message === 'string' && payload.message) ||
+    (payload && typeof payload.error === 'string' && payload.error) ||
+    '';
+  return message ? `${fallback}: ${message}` : `${fallback} (HTTP ${res.status})`;
+}
 
 export const OnboardingFlow: React.FC = () => {
   const navigate = useNavigate();
@@ -18,8 +28,78 @@ export const OnboardingFlow: React.FC = () => {
     []
   );
 
-  const handleOnboardingComplete = (userData: any) => {
-    console.log(`${userType === 'ai_agent' ? 'AI agent' : 'Human'} onboarding complete:`, userData);
+  const handleOnboardingComplete = async (userData: any) => {
+    // Persist the wizard data BEFORE navigating away. Previously this
+    // handler only logged to the console and navigated, so everything the
+    // user entered (profile, workspace, preferences) was silently lost.
+    const completedAt =
+      userData?.completedAt instanceof Date
+        ? userData.completedAt.toISOString()
+        : new Date().toISOString();
+    const { completedAt: _completedAt, ...wizardData } = userData ?? {};
+
+    if (isAuthenticated) {
+      // 1) Profile fields + the full onboarding record under preferences,
+      //    so completion is durable and visible on the account.
+      const profileRes = await authFetch('/api/auth/me', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          displayName:
+            typeof wizardData.name === 'string' && wizardData.name.trim()
+              ? wizardData.name.trim()
+              : undefined,
+          bio:
+            typeof wizardData.description === 'string' && wizardData.description.trim()
+              ? wizardData.description.trim()
+              : undefined,
+          preferences: {
+            onboarding: {
+              ...wizardData,
+              userType,
+              completedAt,
+            },
+          },
+        }),
+      });
+      if (!profileRes.ok) {
+        throw new Error(await readErrorMessage(profileRes, 'Failed to save your profile'));
+      }
+
+      // 2) Create the workspace the user configured in the wizard, if any.
+      const workspaceName =
+        typeof wizardData.workspaceName === 'string' ? wizardData.workspaceName.trim() : '';
+      if (workspaceName) {
+        const workspaceRes = await authFetch('/api/workspaces', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: workspaceName,
+            description:
+              typeof wizardData.workspaceDescription === 'string'
+                ? wizardData.workspaceDescription
+                : undefined,
+          }),
+        });
+        if (!workspaceRes.ok) {
+          throw new Error(
+            await readErrorMessage(workspaceRes, 'Failed to create your workspace')
+          );
+        }
+      }
+    } else {
+      // No account session to persist against — keep the data locally so it
+      // is not lost, and let the wizard complete. (Sign-in is required for
+      // server-side persistence.)
+      try {
+        localStorage.setItem(
+          'tnf.onboarding.pending',
+          JSON.stringify({ ...wizardData, userType, completedAt })
+        );
+      } catch {
+        /* storage unavailable — nothing else we can do for a guest */
+      }
+    }
 
     // Navigate to the appropriate page based on user type
     if (userType === 'ai_agent') {

@@ -392,13 +392,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
-      const rawPayload = await res.json();
-      const payload = unwrap(rawPayload);
+      // Parse defensively: a gateway/Cloudflare error page is HTML, not JSON,
+      // and res.json() would throw an opaque SyntaxError that hides the real
+      // HTTP failure from the user.
+      const rawPayload: unknown = await res.json().catch(() => null);
 
       if (!res.ok) {
-        const msg = extractError(payload) ?? extractError(rawPayload as any) ?? 'Request failed';
+        const payload = unwrap(rawPayload);
+        const msg =
+          extractError(payload) ??
+          extractError(rawPayload as any) ??
+          `Request failed (HTTP ${res.status})`;
         throw new Error(msg);
       }
+
+      if (rawPayload === null || typeof rawPayload !== 'object') {
+        throw new Error('Server returned an unreadable response. Please try again.');
+      }
+      const payload = unwrap(rawPayload);
 
       // Check for email verification requirement
       if (payload.requiresEmailVerification) {
@@ -453,6 +464,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
 
         // Strategy 1: Supabase sign-in → exchange
+        // Remember the primary (Supabase) failure instead of discarding it:
+        // if the direct-API fallback also fails, the user must see the real
+        // credential verdict, not whichever secondary error happened last.
+        let primaryError: Error | null = null;
         if (hasSupabaseConfig && supabase) {
           console.log('[Auth] login – using Supabase');
           const { data, error: signInErr } = await supabase.auth.signInWithPassword({
@@ -461,6 +476,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           });
 
           if (signInErr) {
+            primaryError = new Error(signInErr.message || 'Sign in failed');
             console.warn(
               `[Auth] Supabase sign-in failed (${signInErr.message}), falling back to direct API`
             );
@@ -474,17 +490,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               return { method: 'supabase' as const, user: result.user };
             }
 
+            primaryError = new Error(
+              'Signed in with the identity provider, but the session exchange was rejected by the server.'
+            );
             console.warn('[Auth] Supabase token exchange failed, falling back to direct API');
           }
         }
 
         // Strategy 2: Direct API login
         console.log('[Auth] login – using direct API');
-        const result = await postAuth(API_ENDPOINTS.AUTH.LOGIN, {
-          email: emailOrToken,
-          password,
-          cfTurnstileToken: options?.cfTurnstileToken,
-        });
+        let result: Awaited<ReturnType<typeof postAuth>>;
+        try {
+          result = await postAuth(API_ENDPOINTS.AUTH.LOGIN, {
+            email: emailOrToken,
+            password,
+            cfTurnstileToken: options?.cfTurnstileToken,
+          });
+        } catch (apiErr) {
+          throw primaryError ?? apiErr;
+        }
         setUser(result.user);
         return { method: 'password' as const, user: result.user };
       } catch (err: any) {

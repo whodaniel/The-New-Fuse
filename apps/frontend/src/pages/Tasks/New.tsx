@@ -1,6 +1,6 @@
 import TalkToAIFormAssist from '@/components/forms/TalkToAIFormAssist';
 import { Badge, Button, Card, Input, Label, Textarea } from '@/components/ui';
-import { createTask, type LedgerStatus } from '@/services/unifiedLedgerApi';
+import { createTask, getApiErrorMessage, type LedgerStatus } from '@/services/unifiedLedgerApi';
 import { authFetch } from '@/utils/authToken';
 import { Calendar, ChevronLeft, Clock, Paperclip, Plus, Tag, X, Zap } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
@@ -47,6 +47,9 @@ const NewTask: React.FC = () => {
 
   const [agents, setAgents] = useState<AgentOption[]>([]);
   const [loading, setLoading] = useState(true);
+  const [agentsError, setAgentsError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchAgents = async () => {
@@ -56,9 +59,19 @@ const NewTask: React.FC = () => {
           const data = await response.json();
           // Adjust based on your API response structure (e.g. data.agents or just data)
           setAgents(Array.isArray(data) ? data : data.agents || []);
+        } else {
+          // Surface it: a silently empty agent list used to leave the
+          // required assignee select unsatisfiable, so the form appeared
+          // to "do nothing" on submit.
+          setAgentsError(
+            `Could not load the agent list (HTTP ${response.status}). You can still create the task without an assignee.`
+          );
         }
       } catch (error) {
         console.error('Error fetching agents:', error);
+        setAgentsError(
+          'Could not load the agent list. You can still create the task without an assignee.'
+        );
       } finally {
         setLoading(false);
       }
@@ -111,6 +124,8 @@ const NewTask: React.FC = () => {
   // Handle form submission
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
+    setIsSubmitting(true);
     const statusMap: Record<string, string> = {
       not_started: 'submitted',
       in_progress: 'in_progress',
@@ -152,7 +167,14 @@ const NewTask: React.FC = () => {
       })
       .catch((error) => {
         console.error('Failed to create task:', error);
-        toast.error('Failed to create task');
+        // Show the real server error inline (form input is preserved) in
+        // addition to the toast, so a failed write is never silent.
+        const message = getApiErrorMessage(error, 'Failed to create task');
+        setSubmitError(message);
+        toast.error(message);
+      })
+      .finally(() => {
+        setIsSubmitting(false);
       });
   };
 
@@ -321,7 +343,6 @@ const NewTask: React.FC = () => {
                   value={formData.assignedTo}
                   onChange={(e) => handleSelectChange('assignedTo')(e.target.value)}
                   className="h-11 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-sm text-slate-200 outline-none focus:border-amber-500/50"
-                  required
                 >
                   <option value="">Select an autonomous agent</option>
                   {loading && <option disabled>Loading fleet status...</option>}
@@ -331,6 +352,11 @@ const NewTask: React.FC = () => {
                     </option>
                   ))}
                 </select>
+                {agentsError && (
+                  <p role="alert" className="text-xs text-amber-400">
+                    {agentsError}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -347,7 +373,6 @@ const NewTask: React.FC = () => {
                   value={formData.dueDate}
                   onChange={handleInputChange}
                   className="bg-slate-950 border-slate-700 text-slate-100 h-11"
-                  required
                 />
               </div>
 
@@ -368,7 +393,6 @@ const NewTask: React.FC = () => {
                   value={formData.estimatedHours}
                   onChange={handleInputChange}
                   className="bg-slate-950 border-slate-700 text-slate-100 h-11"
-                  required
                 />
               </div>
             </div>
@@ -455,6 +479,15 @@ const NewTask: React.FC = () => {
           </div>
         </Card>
 
+        {submitError && (
+          <div
+            role="alert"
+            className="mt-6 rounded-md border border-red-900 bg-red-950 p-3 text-sm text-red-200"
+          >
+            {submitError}
+          </div>
+        )}
+
         <div className="flex justify-end gap-3 mt-8">
           <Button
             type="button"
@@ -466,9 +499,10 @@ const NewTask: React.FC = () => {
           </Button>
           <Button
             type="submit"
-            className="bg-amber-500 hover:bg-amber-600 text-black font-bold h-12 px-10 shadow-lg shadow-amber-500/10"
+            disabled={isSubmitting}
+            className="bg-amber-500 hover:bg-amber-600 text-black font-bold h-12 px-10 shadow-lg shadow-amber-500/10 disabled:opacity-50"
           >
-            Initialize Objective
+            {isSubmitting ? 'Creating…' : 'Initialize Objective'}
           </Button>
         </div>
       </form>
