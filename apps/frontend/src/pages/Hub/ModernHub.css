@@ -13,7 +13,7 @@
 }
 
 /* Header */
-.hub-header {
+.modern-hub .hub-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -26,7 +26,7 @@
   z-index: 100;
 }
 
-.logo {
+.modern-hub .logo {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -35,20 +35,20 @@
   color: #00d4ff;
 }
 
-.logo-icon {
+.modern-hub .logo-icon {
   font-size: 28px;
   background: linear-gradient(45deg, #00d4ff, #7c3aed);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-.status-bar {
+.modern-hub .status-bar {
   display: flex;
   align-items: center;
   gap: 20px;
 }
 
-.status-indicator {
+.modern-hub .status-indicator {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -59,26 +59,26 @@
   font-weight: 500;
 }
 
-.status-dot {
+.modern-hub .status-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  animation: pulse 2s infinite;
+  animation: hub-pulse 2s infinite;
 }
 
-.status-dot.active {
+.modern-hub .status-dot.active {
   background: #10b981;
 }
 
-.status-dot.warning {
+.modern-hub .status-dot.warning {
   background: #f59e0b;
 }
 
-.status-dot.error {
+.modern-hub .status-dot.error {
   background: #ef4444;
 }
 
-@keyframes pulse {
+@keyframes hub-pulse {
   0%,
   100% {
     opacity: 1;
@@ -89,19 +89,19 @@
 }
 
 /* Main Content */
-.hub-content {
+.modern-hub .hub-content {
   padding: 40px;
   max-width: 1400px;
   margin: 0 auto;
 }
 
 /* Welcome Section */
-.welcome-section {
+.modern-hub .welcome-section {
   text-align: center;
   margin-bottom: 60px;
 }
 
-.welcome-title {
+.modern-hub .welcome-title {
   font-size: 48px;
   font-weight: 700;
   background: linear-gradient(45deg, #00d4ff, #7c3aed, #ec4899);
@@ -110,20 +110,20 @@
   margin-bottom: 16px;
 }
 
-.welcome-subtitle {
+.modern-hub .welcome-subtitle {
   font-size: 20px;
   color: #94a3b8;
   margin-bottom: 32px;
 }
 
-.quick-actions {
+.modern-hub .quick-actions {
   display: flex;
   justify-content: center;
   gap: 20px;
   flex-wrap: wrap;
 }
 
-.quick-action {
+.modern-hub .quick-action {
   padding: 16px 32px;
   border: none;
   border-radius: 12px;
@@ -137,38 +137,38 @@
   gap: 10px;
 }
 
-.quick-action.primary {
+.modern-hub .quick-action.primary {
   background: linear-gradient(45deg, #7c3aed, #ec4899);
 }
 
-.quick-action.secondary {
+.modern-hub .quick-action.secondary {
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.quick-action:hover {
+.modern-hub .quick-action:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 30px rgba(124, 58, 237, 0.3);
 }
 
-.quick-action.secondary:hover {
+.modern-hub .quick-action.secondary:hover {
   background: rgba(255, 255, 255, 0.15);
   box-shadow: 0 10px 30px rgba(255, 255, 255, 0.1);
 }
 
-.action-icon {
+.modern-hub .action-icon {
   font-size: 18px;
 }
 
 /* Services Grid */
-.services-grid {
+.modern-hub .services-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
   gap: 30px;
   margin-bottom: 60px;
 }
 
-.service-category {
+.modern-hub .service-category {
   background: rgba(255, 255, 255, 0.05);
   border-radius: 20px;
   padding: 30px;
@@ -178,33 +178,33 @@
   animation: fadeInUp 0.6s ease forwards;
 }
 
-.service-category:hover {
+.modern-hub .service-category:hover {
   transform: translateY(-5px);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
   border-color: rgba(255, 255, 255, 0.2);
 }
 
-.service-category:nth-child(1) {
+.modern-hub .service-category:nth-child(1) {
   animation-delay: 0.1s;
 }
-.service-category:nth-child(2) {
+.modern-hub .service-category:nth-child(2) {
   animation-delay: 0.2s;
 }
-.service-category:nth-child(3) {
+.modern-hub .service-category:nth-child(3) {
   animation-delay: 0.3s;
 }
-.service-category:nth-child(4) {
+.modern-hub .service-category:nth-child(4) {
   animation-delay: 0.4s;
 }
 
-.category-header {
+.modern-hub .category-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 24px;
 }
 
-.category-title {
+.modern-hub .category-title {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -212,7 +212,7 @@
   font-weight: 600;
 }
 
-.category-icon {
+.modern-hub .category-icon {
   width: 40px;
   height: 40px;
   border-radius: 10px;
@@ -222,23 +222,23 @@
   font-size: 18px;
 }
 
-.ai-services .category-icon {
+.modern-hub .ai-services .category-icon {
   background: linear-gradient(45deg, #00d4ff, #0ea5e9);
 }
 
-.workflow-services .category-icon {
+.modern-hub .workflow-services .category-icon {
   background: linear-gradient(45deg, #7c3aed, #a855f7);
 }
 
-.dev-services .category-icon {
+.modern-hub .dev-services .category-icon {
   background: linear-gradient(45deg, #10b981, #059669);
 }
 
-.automation-services .category-icon {
+.modern-hub .automation-services .category-icon {
   background: linear-gradient(45deg, #f59e0b, #d97706);
 }
 
-.category-status {
+.modern-hub .category-status {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -246,13 +246,13 @@
   color: #94a3b8;
 }
 
-.service-buttons {
+.modern-hub .service-buttons {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
 }
 
-.service-btn {
+.modern-hub .service-btn {
   padding: 16px 20px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -267,27 +267,27 @@
   font-size: 14px;
 }
 
-.service-btn:hover {
+.modern-hub .service-btn:hover {
   background: rgba(255, 255, 255, 0.15);
   border-color: rgba(255, 255, 255, 0.3);
   transform: translateY(-1px);
 }
 
-.service-btn.active {
+.modern-hub .service-btn.active {
   background: linear-gradient(45deg, #10b981, #059669);
   border-color: #10b981;
 }
 
-.service-btn.inactive {
+.modern-hub .service-btn.inactive {
   opacity: 0.6;
 }
 
-.service-icon {
+.modern-hub .service-icon {
   font-size: 16px;
 }
 
 /* Workflow Section */
-.workflow-section {
+.modern-hub .workflow-section {
   background: rgba(255, 255, 255, 0.05);
   border-radius: 20px;
   padding: 40px;
@@ -295,25 +295,25 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.workflow-header {
+.modern-hub .workflow-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 30px;
 }
 
-.workflow-title {
+.modern-hub .workflow-title {
   font-size: 28px;
   font-weight: 700;
   color: #00d4ff;
 }
 
-.workflow-actions {
+.modern-hub .workflow-actions {
   display: flex;
   gap: 16px;
 }
 
-.workflow-btn {
+.modern-hub .workflow-btn {
   padding: 12px 24px;
   border-radius: 10px;
   border: none;
@@ -325,32 +325,32 @@
   gap: 8px;
 }
 
-.workflow-btn.primary {
+.modern-hub .workflow-btn.primary {
   background: linear-gradient(45deg, #7c3aed, #a855f7);
   color: white;
 }
 
-.workflow-btn.secondary {
+.modern-hub .workflow-btn.secondary {
   background: rgba(255, 255, 255, 0.1);
   color: white;
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.workflow-btn:hover {
+.modern-hub .workflow-btn:hover {
   transform: translateY(-2px);
 }
 
-.btn-icon {
+.modern-hub .btn-icon {
   font-size: 16px;
 }
 
-.workflow-templates {
+.modern-hub .workflow-templates {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 20px;
 }
 
-.template-card {
+.modern-hub .template-card {
   background: rgba(255, 255, 255, 0.08);
   border-radius: 16px;
   padding: 24px;
@@ -359,12 +359,12 @@
   transition: all 0.3s ease;
 }
 
-.template-card:hover {
+.modern-hub .template-card:hover {
   background: rgba(255, 255, 255, 0.12);
   transform: translateY(-2px);
 }
 
-.template-icon {
+.modern-hub .template-icon {
   width: 48px;
   height: 48px;
   border-radius: 12px;
@@ -375,69 +375,69 @@
   margin-bottom: 16px;
 }
 
-.template-icon.research {
+.modern-hub .template-icon.research {
   background: linear-gradient(45deg, #00d4ff, #0ea5e9);
 }
 
-.template-icon.content {
+.modern-hub .template-icon.content {
   background: linear-gradient(45deg, #10b981, #059669);
 }
 
-.template-icon.data {
+.modern-hub .template-icon.data {
   background: linear-gradient(45deg, #f59e0b, #d97706);
 }
 
-.template-title {
+.modern-hub .template-title {
   font-size: 18px;
   font-weight: 600;
   margin-bottom: 8px;
 }
 
-.template-description {
+.modern-hub .template-description {
   color: #94a3b8;
   font-size: 14px;
   line-height: 1.5;
 }
 
 /* System Monitor */
-.system-monitor {
+.modern-hub .system-monitor {
   background: rgba(255, 255, 255, 0.05);
   border-radius: 20px;
   padding: 30px;
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.monitor-header {
+.modern-hub .monitor-header {
   margin-bottom: 24px;
 }
 
-.monitor-title {
+.modern-hub .monitor-title {
   font-size: 20px;
   font-weight: 600;
   color: #00d4ff;
 }
 
-.metrics-grid {
+.modern-hub .metrics-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 20px;
 }
 
-.metric-card {
+.modern-hub .metric-card {
   background: rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 20px;
   text-align: center;
 }
 
-.metric-value {
+.modern-hub .metric-value {
   font-size: 32px;
   font-weight: 700;
   color: #00d4ff;
   margin-bottom: 8px;
 }
 
-.metric-label {
+.modern-hub .metric-label {
   color: #94a3b8;
   font-size: 14px;
 }
@@ -456,44 +456,44 @@
 
 /* Responsive Design */
 @media (max-width: 768px) {
-  .hub-header {
+  .modern-hub .hub-header {
     padding: 16px 20px;
     flex-direction: column;
     gap: 16px;
   }
 
-  .hub-content {
+  .modern-hub .hub-content {
     padding: 20px;
   }
 
-  .welcome-title {
+  .modern-hub .welcome-title {
     font-size: 32px;
   }
 
-  .services-grid {
+  .modern-hub .services-grid {
     grid-template-columns: 1fr;
   }
 
-  .service-buttons {
+  .modern-hub .service-buttons {
     grid-template-columns: 1fr;
   }
 
-  .workflow-templates {
+  .modern-hub .workflow-templates {
     grid-template-columns: 1fr;
   }
 
-  .workflow-header {
+  .modern-hub .workflow-header {
     flex-direction: column;
     gap: 16px;
     align-items: flex-start;
   }
 
-  .quick-actions {
+  .modern-hub .quick-actions {
     flex-direction: column;
     align-items: center;
   }
 
-  .quick-action {
+  .modern-hub .quick-action {
     width: 100%;
     max-width: 300px;
     justify-content: center;
