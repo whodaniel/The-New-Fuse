@@ -1,6 +1,9 @@
 import axios from 'axios';
 import { API_BASE } from '../config/api-base';
 
+/** Every marketplace request must settle; without a timeout a stalled gateway hangs the UI indefinitely. */
+const MARKETPLACE_REQUEST_TIMEOUT_MS = 10_000;
+
 export type MarketplaceKind =
   | 'experience'
   | 'workflow'
@@ -127,31 +130,42 @@ export interface MarketplaceResearchSkillFilesResponse {
 
 class MarketplaceService {
   async getCatalog(params?: MarketplaceCatalogQuery): Promise<MarketplaceCatalogResponse> {
-    const response = await axios.get(`${API_BASE}/marketplace/catalog`, { params });
+    const response = await axios.get(`${API_BASE}/marketplace/catalog`, {
+      params,
+      timeout: MARKETPLACE_REQUEST_TIMEOUT_MS,
+    });
     return response.data;
   }
 
   async getExperiences(params?: {
     status?: MarketplacePublicationStatus;
   }): Promise<MarketplaceCatalogResponse> {
-    const response = await axios.get(`${API_BASE}/marketplace/experiences`, { params });
+    const response = await axios.get(`${API_BASE}/marketplace/experiences`, {
+      params,
+      timeout: MARKETPLACE_REQUEST_TIMEOUT_MS,
+    });
     return response.data;
   }
 
   async getResearchCounts(): Promise<MarketplaceResearchCountsResponse> {
-    const response = await axios.get(`${API_BASE}/marketplace/research/counts`);
+    const response = await axios.get(`${API_BASE}/marketplace/research/counts`, {
+      timeout: MARKETPLACE_REQUEST_TIMEOUT_MS,
+    });
     return response.data;
   }
 
   async getResearchSources(limitPerCategory = 8): Promise<MarketplaceResearchSourcesResponse> {
     const response = await axios.get(`${API_BASE}/marketplace/research/sources`, {
       params: { limitPerCategory },
+      timeout: MARKETPLACE_REQUEST_TIMEOUT_MS,
     });
     return response.data;
   }
 
   async getResearchSkillCounts(): Promise<MarketplaceResearchSkillCountsResponse> {
-    const response = await axios.get(`${API_BASE}/marketplace/research/skills/counts`);
+    const response = await axios.get(`${API_BASE}/marketplace/research/skills/counts`, {
+      timeout: MARKETPLACE_REQUEST_TIMEOUT_MS,
+    });
     return response.data;
   }
 
@@ -160,6 +174,7 @@ class MarketplaceService {
   ): Promise<MarketplaceResearchSkillSourcesResponse> {
     const response = await axios.get(`${API_BASE}/marketplace/research/skills/sources`, {
       params: { limitPerCategory },
+      timeout: MARKETPLACE_REQUEST_TIMEOUT_MS,
     });
     return response.data;
   }
@@ -170,7 +185,10 @@ class MarketplaceService {
     limit?: number;
     offset?: number;
   }): Promise<MarketplaceResearchSkillFilesResponse> {
-    const response = await axios.get(`${API_BASE}/marketplace/research/skills/files`, { params });
+    const response = await axios.get(`${API_BASE}/marketplace/research/skills/files`, {
+      params,
+      timeout: MARKETPLACE_REQUEST_TIMEOUT_MS,
+    });
     return response.data;
   }
 

@@ -111,7 +111,7 @@ export default function MarketplaceDashboard() {
     navigate(`/agents/new?template=${encodeURIComponent(item.slug)}`);
   };
 
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['marketplace-catalog', tab, search],
     queryFn: () =>
       marketplaceService.getCatalog({
@@ -251,6 +251,26 @@ export default function MarketplaceDashboard() {
             Syncing Intelligence Hub...
           </p>
         </div>
+      ) : isError ? (
+        <div
+          role="alert"
+          className="py-32 text-center space-y-4 bg-slate-950/20 rounded-[3rem] border border-dashed border-red-500/40"
+        >
+          <Boxes className="w-12 h-12 mx-auto mb-4 text-red-400" />
+          <p className="text-xs font-black uppercase tracking-widest text-red-300">
+            Live catalog unavailable
+          </p>
+          <p className="text-slate-400 text-sm font-medium max-w-md mx-auto">
+            The marketplace catalog could not be loaded
+            {error instanceof Error ? `: ${error.message}` : '.'}
+          </p>
+          <PremiumButton
+            onClick={() => refetch()}
+            className="bg-amber-500 hover:bg-amber-600 text-black font-black h-12 px-8"
+          >
+            Retry
+          </PremiumButton>
+        </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {items.map((item: MarketplaceCatalogItem) => (
@@ -328,7 +348,7 @@ export default function MarketplaceDashboard() {
               </div>
             </GlassCard>
           ))}
-          {items.length === 0 && (
+          {!isError && items.length === 0 && (
             <div className="col-span-full py-32 text-center bg-slate-950/20 rounded-[3rem] border border-dashed border-slate-800 opacity-50">
               <Boxes className="w-12 h-12 mx-auto mb-4 text-slate-700" />
               <p className="text-xs font-black uppercase tracking-widest">
