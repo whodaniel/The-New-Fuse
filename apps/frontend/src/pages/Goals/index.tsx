@@ -6,6 +6,7 @@ import {
   addGoalMilestone,
   createGoal,
   createTimelineEvent,
+  getApiErrorMessage,
   listGoals,
   listTimelineEvents,
   type GoalRecord,
@@ -46,16 +47,30 @@ export default function GoalsPage() {
     load();
   }, []);
 
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
+
   const onCreate = async () => {
-    if (!title.trim()) return;
+    if (!title.trim()) {
+      setCreateError('Enter a goal title first.');
+      return;
+    }
+    setCreateError(null);
+    setIsCreating(true);
     try {
       await createGoal({ title, description, owner });
       setTitle('');
       setDescription('');
       await load();
       toast.success('Goal created');
-    } catch {
-      toast.error('Failed to create goal');
+    } catch (error) {
+      // Surface the real server error inline (input is preserved) instead
+      // of a generic toast-only message.
+      const message = getApiErrorMessage(error, 'Failed to create goal');
+      setCreateError(message);
+      toast.error(message);
+    } finally {
+      setIsCreating(false);
     }
   };
 
@@ -74,8 +89,8 @@ export default function GoalsPage() {
       setEventAt('');
       await load();
       toast.success('Historical event recorded');
-    } catch {
-      toast.error('Failed to record historical event');
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Failed to record historical event'));
     }
   };
 
@@ -91,8 +106,8 @@ export default function GoalsPage() {
       setMilestoneDueAt('');
       await load();
       toast.success('Milestone added');
-    } catch {
-      toast.error('Failed to add milestone');
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Failed to add milestone'));
     }
   };
 
@@ -140,7 +155,17 @@ export default function GoalsPage() {
           rows={3}
           placeholder="Goal description"
         />
-        <Button onClick={onCreate}>Create Goal</Button>
+        <Button onClick={onCreate} disabled={isCreating}>
+          {isCreating ? 'Creating…' : 'Create Goal'}
+        </Button>
+        {createError && (
+          <div
+            role="alert"
+            className="rounded-md border border-red-900 bg-red-950 p-3 text-sm text-red-200"
+          >
+            {createError}
+          </div>
+        )}
       </Card>
 
       <Card className="p-4 space-y-3">
