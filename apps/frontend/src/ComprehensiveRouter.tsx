@@ -1028,6 +1028,18 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                   </RequireMemberAccess>
                 }
               />
+              {/* Sovereign Memory is the memory layer of the Workflow Nexus
+                  (sidebar: /workflows/nexus?layer=memory). The dedicated
+                  paths regressed to 404 in a router refactor; restore them
+                  as redirects, matching the folded-route pattern below. */}
+              <Route
+                path="/sovereign-memory"
+                element={<Navigate to="/workflows/nexus?layer=memory" replace />}
+              />
+              <Route
+                path="/memory"
+                element={<Navigate to="/workflows/nexus?layer=memory" replace />}
+              />
               <Route
                 path="/workflows/executions"
                 element={
