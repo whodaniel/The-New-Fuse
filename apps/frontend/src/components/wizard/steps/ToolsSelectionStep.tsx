@@ -181,7 +181,7 @@ export const ToolsSelectionStep: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-lg font-semibold text-gray-900 mb-4">Tools & Integrations</h2>
+      <h2 className="text-lg font-semibold text-foreground mb-4">Tools & Integrations</h2>
 
       <p className="text-muted-foreground mb-6">
         Select the tools and integrations you want to enable for your AI assistants.
@@ -190,7 +190,7 @@ export const ToolsSelectionStep: React.FC = () => {
       <div className="space-y-6">
         <div>
           <div className="flex justify-between items-center mb-3">
-            <h3 className="text-sm font-semibold text-gray-900">Tools</h3>
+            <h3 className="text-sm font-semibold text-foreground">Tools</h3>
             <div className="flex space-x-2">
               <button
                 className="px-2 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700"
@@ -235,7 +235,7 @@ export const ToolsSelectionStep: React.FC = () => {
                           className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                         />
                         <div>
-                          <div className="font-medium text-gray-900">{tool.label}</div>
+                          <div className="font-medium text-foreground">{tool.label}</div>
                           <div className="text-sm text-muted-foreground">{tool.description}</div>
                         </div>
                       </label>
@@ -251,7 +251,7 @@ export const ToolsSelectionStep: React.FC = () => {
 
         <div>
           <div className="flex justify-between items-center mb-3">
-            <h3 className="text-sm font-semibold text-gray-900">Integrations</h3>
+            <h3 className="text-sm font-semibold text-foreground">Integrations</h3>
             <div className="flex space-x-2">
               <button
                 className="px-2 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700"
@@ -301,7 +301,7 @@ export const ToolsSelectionStep: React.FC = () => {
                           className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                         />
                         <div>
-                          <div className="font-medium text-gray-900">{integration.label}</div>
+                          <div className="font-medium text-foreground">{integration.label}</div>
                           <div className="text-sm text-muted-foreground">
                             {integration.description}
                           </div>

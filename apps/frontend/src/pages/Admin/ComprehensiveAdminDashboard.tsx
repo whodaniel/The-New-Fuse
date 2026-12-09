@@ -1,5 +1,6 @@
 import { useAuthorization } from '@/hooks/useAuthorization';
-import axios from 'axios';
+import api from '@/services/api';
+import axios, { type AxiosRequestConfig } from 'axios';
 import {
   Activity,
   AlertCircle,
@@ -200,6 +201,7 @@ export default function ComprehensiveAdminDashboard() {
   const [networkEventsCount, setNetworkEventsCount] = useState(0);
   const [federationGateMetrics, setFederationGateMetrics] =
     useState<FederationGateMetricsResponse | null>(null);
+  const [adminMetricsAvailable, setAdminMetricsAvailable] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
@@ -339,9 +341,10 @@ export default function ComprehensiveAdminDashboard() {
         axios.get(`${relayHttpBase}/channels`),
         axios.get(`${relayHttpBase}/agents`),
         axios.get(activityUrl),
-        axios.get('/api/admin/metrics/dashboard'),
-        axios.get(
-          `/api/admin/metrics/federation-gates?hours=${getHoursByRange(timeRange)}&limit=200`
+        api.get('/api/admin/metrics/dashboard', { _silent: true } as AxiosRequestConfig),
+        api.get(
+          `/api/admin/metrics/federation-gates?hours=${getHoursByRange(timeRange)}&limit=200`,
+          { _silent: true } as AxiosRequestConfig
         ),
       ]);
 
@@ -370,6 +373,9 @@ export default function ComprehensiveAdminDashboard() {
       let adminMetrics: any = null;
       if (adminMetricsResult.status === 'fulfilled') {
         adminMetrics = adminMetricsResult.value.data;
+        setAdminMetricsAvailable(true);
+      } else {
+        setAdminMetricsAvailable(false);
       }
       if (federationGateResult.status === 'fulfilled') {
         setFederationGateMetrics(federationGateResult.value.data as FederationGateMetricsResponse);
@@ -710,7 +716,7 @@ export default function ComprehensiveAdminDashboard() {
           icon: <Users className="h-6 w-6" />,
           link: '/admin/user-management',
           color: 'bg-blue-500',
-          count: metrics?.totalUsers || 0,
+          count: adminMetricsAvailable ? metrics?.totalUsers || 0 : '—',
         },
         {
           title: 'Agent Management',
@@ -718,7 +724,7 @@ export default function ComprehensiveAdminDashboard() {
           icon: <Bot className="h-6 w-6" />,
           link: '/admin/agent-management',
           color: 'bg-green-500',
-          count: metrics?.runningAgents || 0,
+          count: adminMetricsAvailable ? metrics?.runningAgents || 0 : '—',
         },
         {
           title: 'Feature Flags',
@@ -739,7 +745,7 @@ export default function ComprehensiveAdminDashboard() {
           icon: <BarChart3 className="h-6 w-6" />,
           link: '/admin/system-metrics',
           color: 'bg-purple-500',
-          count: `${metrics?.cpuUsage || 0}%`,
+          count: adminMetricsAvailable ? `${metrics?.cpuUsage || 0}%` : '—',
         },
         {
           title: 'API Analytics',
@@ -747,7 +753,7 @@ export default function ComprehensiveAdminDashboard() {
           icon: <Activity className="h-6 w-6" />,
           link: '/admin/api-analytics',
           color: 'bg-orange-500',
-          count: metrics?.apiRequests || 0,
+          count: adminMetricsAvailable ? metrics?.apiRequests || 0 : '—',
         },
         {
           title: 'Audit Logs',
@@ -775,7 +781,7 @@ export default function ComprehensiveAdminDashboard() {
           icon: <Database className="h-6 w-6" />,
           link: '/admin/database',
           color: 'bg-indigo-500',
-          count: metrics?.databaseConnections || 0,
+          count: adminMetricsAvailable ? metrics?.databaseConnections || 0 : '—',
         },
         {
           title: 'Backup & Restore',
@@ -807,7 +813,6 @@ export default function ComprehensiveAdminDashboard() {
       ],
     },
   ];
-  const adminSections = adminGroups.flatMap((group) => group.items);
 
   if (loading && !metrics) {
     return (
@@ -1413,6 +1418,17 @@ export default function ComprehensiveAdminDashboard() {
         </div>
       </div>
 
+      {!adminMetricsAvailable && (
+        <div className="mb-6 flex items-start gap-3 rounded-md border border-amber-300 bg-amber-50 p-4 text-amber-900">
+          <AlertCircle className="h-5 w-5 shrink-0" />
+          <p className="text-sm">
+            Platform metrics are unavailable — the admin metrics endpoint did not respond, so
+            user, workspace, and agent totals cannot be shown right now. They are displayed as
+            “—” instead of 0 until the API responds.
+          </p>
+        </div>
+      )}
+
       <div className="mb-10 space-y-4">
         <div className="flex items-center justify-between">
           <div>
@@ -1465,7 +1481,7 @@ export default function ComprehensiveAdminDashboard() {
               <TrendingUp className="h-5 w-5 text-green-500" />
             </div>
             <div className="text-2xl font-bold text-gray-900">
-              {metrics.totalUsers.toLocaleString()}
+              {adminMetricsAvailable ? metrics.totalUsers.toLocaleString() : '—'}
             </div>
             <div className="text-sm text-slate-500">Total Users</div>
             <div className="mt-2 text-xs text-green-600 flex items-center">
@@ -1505,34 +1521,15 @@ export default function ComprehensiveAdminDashboard() {
               <Building className="h-8 w-8 text-orange-500" />
               <Activity className="h-5 w-5 text-green-500" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{metrics.totalWorkspaces}</div>
+            <div className="text-2xl font-bold text-gray-900">
+              {adminMetricsAvailable ? metrics.totalWorkspaces : '—'}
+            </div>
             <div className="text-sm text-slate-500">Workspaces</div>
             <div className="mt-2 text-xs text-slate-500">{metrics.activeWorkspaces} active</div>
           </div>
         </div>
       )}
 
-      <div className="mb-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">Admin Tools</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-          {adminSections.map((section) => (
-            <Link
-              key={section.link}
-              to={section.link}
-              className="bg-white rounded-md shadow-sm border border-slate-200/70 p-4 hover:shadow-md transition-all group hover:-translate-y-1"
-            >
-              <div className="flex items-center justify-between mb-3">
-                <div className={`p-3 rounded-md ${section.color} text-white`}>{section.icon}</div>
-                {section.count !== undefined && section.count !== null && (
-                  <div className="text-2xl font-bold text-slate-800">{section.count}</div>
-                )}
-              </div>
-              <h3 className="text-sm font-semibold text-gray-900 mb-1">{section.title}</h3>
-              <p className="text-xs text-slate-500">{section.description}</p>
-            </Link>
-          ))}
-        </div>
-      </div>
 
       {deleteConfirmOpen && (
         <div

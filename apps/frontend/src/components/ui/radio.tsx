@@ -37,7 +37,7 @@ export const Radio: React.FC<RadioProps> = ({
         className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded disabled:opacity-50"
       />
       {children && (
-        <label htmlFor={id} className="ml-2 text-sm text-gray-900">
+        <label htmlFor={id} className="ml-2 text-sm text-foreground">
           {children}
         </label>
       )}

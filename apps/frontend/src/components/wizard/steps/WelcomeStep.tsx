@@ -31,7 +31,7 @@ export const WelcomeStep: React.FC = () => {
         </p>
       </div>
 
-      <Card className="bg-blue-50 border-blue-200">
+      <Card className="bg-blue-50 border-blue-200 text-slate-800">
         <CardContent>
           <h2 className="text-lg font-semibold mb-4 text-blue-700">
             {isAIAgent ? 'Agent Integration Benefits' : 'Key Features'}

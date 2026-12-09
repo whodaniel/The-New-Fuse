@@ -95,17 +95,21 @@ export const CompletionStep: React.FC = () => {
           <h3 className="text-lg font-semibold mb-4">Next Steps</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {nextSteps.map((step, index) => (
-              <div key={index} className="border border-gray-200 rounded-md">
+              <div key={index} className="border border-white/15 bg-white/[0.04] rounded-md">
                 <div className="p-4 pb-0">
                   <div className="flex items-center space-x-2">
                     <step.icon className="text-blue-500" />
-                    <h4 className="text-sm font-semibold">{step.title}</h4>
+                    <h4 className="text-sm font-semibold text-white">{step.title}</h4>
                   </div>
                 </div>
                 <div className="p-4">
-                  <p className="text-sm mb-3">{step.description}</p>
+                  <p className="text-sm mb-3 text-gray-300">{step.description}</p>
                   <a href={step.link}>
-                    <Button size="sm" variant="outline">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                    >
                       {isAIAgent ? 'View' : 'Get Started'}
                     </Button>
                   </a>

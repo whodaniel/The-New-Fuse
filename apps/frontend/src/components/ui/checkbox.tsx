@@ -6,6 +6,7 @@ export interface CheckboxProps {
   onCheckedChange?: (checked: boolean) => void;
   disabled?: boolean;
   className?: string;
+  label?: string;
   children?: React.ReactNode;
 }
 
@@ -15,6 +16,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   onCheckedChange,
   disabled = false,
   className = '',
+  label,
   children,
 }) => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -33,9 +35,9 @@ export const Checkbox: React.FC<CheckboxProps> = ({
         disabled={disabled}
         className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded disabled:opacity-50"
       />
-      {children && (
-        <label htmlFor={id} className="ml-2 text-sm text-gray-900">
-          {children}
+      {(label || children) && (
+        <label htmlFor={id} className="ml-2 text-sm text-foreground">
+          {label ?? children}
         </label>
       )}
     </div>
