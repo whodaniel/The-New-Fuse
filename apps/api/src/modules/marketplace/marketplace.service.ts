@@ -12,7 +12,6 @@ import {
   MarketplacePublicationStatus,
 } from './marketplace.types';
 
-const NOW = new Date().toISOString();
 const MAX_TEXT_LENGTH = 400;
 const MAX_DESCRIPTION_LENGTH = 5000;
 const MAX_TAGS = 12;
@@ -139,185 +138,10 @@ export class MarketplaceService implements OnModuleInit, OnModuleDestroy {
   private readonly activeResearchRuns = new Set<string>();
   private readonly researchRunStartedAt = new Map<string, string>();
 
-  private readonly seedItems: MarketplaceCatalogItem[] = [
-    {
-      id: 'prim-native-vision-simd',
-      slug: 'native-vision-simd',
-      name: 'SIMD Vision Module',
-      description:
-        'High-fidelity Tier-1 native vision capture/encode (MSS + TurboJPEG), achieving 34 FPS mirroring.',
-      kind: 'skill',
-      category: 'sensory',
-      tags: ['vision', 'simd', 'hardware'],
-      capabilities: ['native_capture', 'jpeg_turbo_encode', 'fps_acceleration'],
-      rating: 5.0,
-      totalRuns: 14200,
-      successRate: 99.8,
-      pricePerRun: 0,
-      status: 'online',
-      publicationStatus: 'published',
-      createdBy: 'tnf-core',
-      createdAt: NOW,
-      updatedAt: NOW,
-    },
-    {
-      id: 'prim-jit-forge-llvm',
-      slug: 'jit-forge-llvm',
-      name: 'LLVM JIT Forge',
-      description:
-        'Hot-swappable native machine code (C/C++/Rust) compiler for 100x agent speedups.',
-      kind: 'workflow',
-      category: 'forge',
-      tags: ['llvm', 'jit', 'native'],
-      capabilities: ['native_compilation', 'hot_swapping', 'perf_boost'],
-      rating: 4.9,
-      totalRuns: 8900,
-      successRate: 99.1,
-      pricePerRun: 0.05,
-      status: 'online',
-      publicationStatus: 'published',
-      createdBy: 'tnf-core',
-      createdAt: NOW,
-      updatedAt: NOW,
-    },
-    {
-      id: 'prim-rust-synaptic-bus',
-      slug: 'rust-synaptic-bus',
-      name: 'Synaptic Bus V1',
-      description:
-        'High-performance Rust-based broadcast loops achieving ~49,000 msg/s throughput.',
-      kind: 'mcp_server',
-      category: 'nexus',
-      tags: ['rust', 'networking', 'telemetry'],
-      capabilities: ['high_throughput', 'zero_copy_relay', 'bus_orchestration'],
-      rating: 4.8,
-      totalRuns: 52100,
-      successRate: 99.9,
-      pricePerRun: 0,
-      status: 'online',
-      publicationStatus: 'published',
-      createdBy: 'tnf-core',
-      createdAt: NOW,
-      updatedAt: NOW,
-    },
-    {
-      id: 'prim-ir-safety-inspector',
-      slug: 'ir-safety-inspector',
-      name: 'IR Safety Gatekeeper',
-      description:
-        'Zero-trust gatekeeper for native code generation with heuristic syscall detection.',
-      kind: 'skill',
-      category: 'security',
-      tags: ['llvm-ir', 'security', 'audit'],
-      capabilities: ['syscall_detection', 'ir_verification', 'sandbox_policy'],
-      rating: 4.7,
-      totalRuns: 12400,
-      successRate: 98.4,
-      pricePerRun: 0.02,
-      status: 'online',
-      publicationStatus: 'published',
-      createdBy: 'tnf-core',
-      createdAt: NOW,
-      updatedAt: NOW,
-    },
-    {
-      id: 'prim-dola-seed-2-pro',
-      slug: 'dola-seed-2-pro',
-      name: 'Dola-Seed-2.0-Pro',
-      description:
-        'High-fidelity backbone model for complex hardware-intimate agent logic and native forge control.',
-      kind: 'model',
-      category: 'intelligence',
-      tags: ['llm', 'reasoning', 'backbone'],
-      capabilities: ['complex_reasoning', 'forge_control', 'low_latency'],
-      rating: 5.0,
-      totalRuns: 325000,
-      successRate: 99.2,
-      pricePerRun: 0,
-      status: 'online',
-      publicationStatus: 'published',
-      createdBy: 'kilocode',
-      createdAt: NOW,
-      updatedAt: NOW,
-    },
-    {
-      id: 'prim-vector-avx2-accel',
-      slug: 'vector-avx2-accel',
-      name: 'Vector AVX2 Core',
-      description:
-        'SIMD-optimized vector similarity using C++ AVX2 achieving ~610 Million dims/sec.',
-      kind: 'skill',
-      category: 'analytics',
-      tags: ['cpp', 'avx2', 'simd'],
-      capabilities: ['vector_similarity', 'dims_acceleration', 'memory_locality'],
-      rating: 4.9,
-      totalRuns: 7600,
-      successRate: 99.7,
-      pricePerRun: 0.01,
-      status: 'online',
-      publicationStatus: 'published',
-      createdBy: 'tnf-core',
-      createdAt: NOW,
-      updatedAt: NOW,
-    },
-    {
-      id: 'prim-spectral-audio-match',
-      slug: 'spectral-audio-match',
-      name: 'Spectral Audio Match',
-      description:
-        'Sub-millisecond acoustic signature detection module forged for the native kernel.',
-      kind: 'skill',
-      category: 'sensory',
-      tags: ['audio', 'vdsp', 'hardware'],
-      capabilities: ['acoustic_signature', 'vdsp_acceleration', 'trigger_loops'],
-      rating: 4.8,
-      totalRuns: 15400,
-      successRate: 98.9,
-      pricePerRun: 0,
-      status: 'online',
-      publicationStatus: 'published',
-      createdBy: 'tnf-core',
-      createdAt: NOW,
-      updatedAt: NOW,
-    },
-    {
-      id: 'prim-macos-sandbox-exec',
-      slug: 'macos-sandbox-exec',
-      name: 'Sandbox-Exec Isolated',
-      description:
-        'Secure isolation primitive for forged binaries using native macOS sandbox-exec rules.',
-      kind: 'workflow',
-      category: 'security',
-      tags: ['macos', 'sandbox', 'isolation'],
-      capabilities: ['binary_isolation', 'resource_gating', 'entitlement_check'],
-      rating: 4.6,
-      totalRuns: 4330,
-      successRate: 99.5,
-      pricePerRun: 0.04,
-      status: 'online',
-      publicationStatus: 'published',
-      createdBy: 'tnf-core',
-      createdAt: NOW,
-      updatedAt: NOW,
-    },
-  ];
-
   constructor() {}
 
   async onModuleInit(): Promise<void> {
     await this.ensureInitialized();
-    await this.syncSeedItems();
-  }
-
-  private async syncSeedItems(): Promise<void> {
-    if (!this.dbEnabled || !this.dbClient) return;
-    try {
-      for (const item of this.seedItems) {
-        await this.persistItem(item, true);
-      }
-    } catch (error) {
-      console.error('MarketplaceService: failed to sync seed items.', error);
-    }
   }
 
   async onModuleDestroy(): Promise<void> {
@@ -1474,14 +1298,8 @@ export class MarketplaceService implements OnModuleInit, OnModuleDestroy {
 
       await this.dbClient`SELECT 1`;
 
-      // Mark initialized before seed inserts to avoid re-entrant ensureInitialized calls.
+      // Mark initialized before any repository calls to avoid re-entrant ensureInitialized calls.
       this.initialized = true;
-      const rowCount = await drizzleMarketplaceCatalogRepository.count();
-      if (rowCount === 0) {
-        for (const item of this.seedItems) {
-          await this.persistItem(item, false);
-        }
-      }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       console.error(
