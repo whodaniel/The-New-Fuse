@@ -724,6 +724,10 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                   </RequireMemberAccess>
                 }
               />
+              {/* The library surface lives at /platform (Personal Intelligence).
+                  /library 404'd (Finding 49); restore it as a redirect, matching
+                  the sovereign-memory alias pattern below. */}
+              <Route path="/library" element={<Navigate to="/platform" replace />} />
 
               {/* Admin Marketplace Console */}
               <Route

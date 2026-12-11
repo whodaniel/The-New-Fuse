@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, ExternalLink, Filter, Search, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useAuth } from '../../hooks/useAuth';
 import type {
   MarketplaceCatalogItem,
   MarketplaceKind,
@@ -25,596 +26,6 @@ const KIND_LABELS: Record<MarketplaceKind, string> = {
   model: 'Models',
 };
 
-const FALLBACK_MARKETPLACE_ITEMS: MarketplaceCatalogItem[] = [
-  {
-    id: 'agent-orchestrator-pro',
-    slug: 'agent-orchestrator-pro',
-    name: 'Agent Orchestrator Pro',
-    description: 'Complete multi-agent coordinator for planning, delegation, and execution loops.',
-    kind: 'agent',
-    category: 'automation',
-    tags: ['agent', 'orchestration', 'production'],
-    capabilities: ['task-routing', 'agent-handoff', 'run-tracking'],
-    rating: 4.9,
-    totalRuns: 12040,
-    successRate: 98,
-    pricePerRun: 0.18,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'tnf-core',
-    createdAt: '2026-03-01T00:00:00.000Z',
-    updatedAt: '2026-03-07T00:00:00.000Z',
-  },
-  {
-    id: 'prompt-research-brief-pack',
-    slug: 'prompt-research-brief-pack',
-    name: 'Research Brief Prompt Pack',
-    description: 'Structured prompt bundles for analysis, strategy, and GTM decision-making.',
-    kind: 'prompt',
-    category: 'productivity',
-    tags: ['prompt', 'strategy', 'brief'],
-    capabilities: ['briefing', 'synthesis', 'evaluation'],
-    rating: 4.7,
-    totalRuns: 8840,
-    successRate: 97,
-    pricePerRun: 0.03,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'community',
-    createdAt: '2026-03-01T00:00:00.000Z',
-    updatedAt: '2026-03-07T00:00:00.000Z',
-  },
-  {
-    id: 'skill-pr-review-guardian',
-    slug: 'skill-pr-review-guardian',
-    name: 'PR Review Guardian Skill',
-    description: 'Reusable code review skill with test-gap, regression, and security checks.',
-    kind: 'skill',
-    category: 'development',
-    tags: ['skill', 'code-review', 'security'],
-    capabilities: ['static-review', 'risk-triage', 'test-coverage'],
-    rating: 4.8,
-    totalRuns: 10220,
-    successRate: 98,
-    pricePerRun: 0.05,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'tnf-core',
-    createdAt: '2026-03-01T00:00:00.000Z',
-    updatedAt: '2026-03-07T00:00:00.000Z',
-  },
-  {
-    id: 'mcp-github-prod',
-    slug: 'mcp-github-prod',
-    name: 'GitHub MCP Server',
-    description: 'MCP server for repo operations, issue triage, and PR lifecycle automation.',
-    kind: 'mcp_server',
-    category: 'developer-tools',
-    tags: ['mcp', 'github', 'server'],
-    capabilities: ['repo-read', 'repo-write', 'issue-management'],
-    rating: 4.8,
-    totalRuns: 14010,
-    successRate: 99,
-    pricePerRun: 0.01,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'tnf-core',
-    createdAt: '2026-03-01T00:00:00.000Z',
-    updatedAt: '2026-03-07T00:00:00.000Z',
-  },
-  {
-    id: 'workflow-lead-pipeline',
-    slug: 'workflow-lead-pipeline',
-    name: 'Lead Funnel Workflow',
-    description: 'End-to-end workflow for lead capture, scoring, enrichment, and CRM handoff.',
-    kind: 'workflow',
-    category: 'automation',
-    tags: ['workflow', 'crm', 'automation'],
-    capabilities: ['capture', 'enrichment', 'handoff'],
-    rating: 4.6,
-    totalRuns: 7680,
-    successRate: 97,
-    pricePerRun: 0.04,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'community',
-    createdAt: '2026-03-01T00:00:00.000Z',
-    updatedAt: '2026-03-07T00:00:00.000Z',
-  },
-  {
-    id: 'asset-nft-agent-access-pass',
-    slug: 'nft-agent-access-pass',
-    name: 'Agent Access Pass NFT',
-    description: 'Tokenized access pass for premium agent bundles and gated marketplace drops.',
-    kind: 'experience',
-    category: 'nft',
-    tags: ['nft', 'membership', 'collectible'],
-    capabilities: ['wallet-gating', 'tier-access', 'drops'],
-    rating: 4.4,
-    totalRuns: 3150,
-    successRate: 95,
-    pricePerRun: 0.12,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'tnf-marketplace',
-    createdAt: '2026-03-01T00:00:00.000Z',
-    updatedAt: '2026-03-07T00:00:00.000Z',
-  },
-  {
-    id: 'course-agent-foundations',
-    slug: 'course-agent-foundations',
-    name: 'AI Agents Foundations Course',
-    description: 'Structured educational track for prompt engineering, tools, and orchestration.',
-    kind: 'experience',
-    category: 'education',
-    tags: ['course', 'education', 'agents'],
-    capabilities: ['curriculum', 'labs', 'certification'],
-    rating: 4.9,
-    totalRuns: 2210,
-    successRate: 99,
-    pricePerRun: 0.22,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'tnf-academy',
-    createdAt: '2026-03-01T00:00:00.000Z',
-    updatedAt: '2026-03-07T00:00:00.000Z',
-  },
-  {
-    id: 'template-customer-support-swarm',
-    slug: 'template-customer-support-swarm',
-    name: 'Customer Support Swarm Template',
-    description: 'Ready-to-deploy agent template for triage, response drafting, and escalation.',
-    kind: 'agent_template',
-    category: 'operations',
-    tags: ['template', 'support', 'automation'],
-    capabilities: ['classification', 'response', 'escalation'],
-    rating: 4.7,
-    totalRuns: 4980,
-    successRate: 98,
-    pricePerRun: 0.06,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'tnf-core',
-    createdAt: '2026-03-01T00:00:00.000Z',
-    updatedAt: '2026-03-07T00:00:00.000Z',
-  },
-  // ── Additional agents ──
-  {
-    id: 'agent-coding-autopilot',
-    slug: 'agent-coding-autopilot',
-    name: 'Coding Autopilot Agent',
-    description:
-      'Autonomous coding agent that reads issues, creates branches, writes code, runs tests, and opens PRs with full CI integration.',
-    kind: 'agent',
-    category: 'development',
-    tags: ['agent', 'coding', 'automation', 'ci'],
-    capabilities: ['code-generation', 'test-running', 'pr-creation', 'ci-integration'],
-    rating: 4.8,
-    totalRuns: 8750,
-    successRate: 96,
-    pricePerRun: 0,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'community',
-    createdAt: '2026-04-01T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  {
-    id: 'agent-research-scout',
-    slug: 'agent-research-scout',
-    name: 'Research Scout Agent',
-    description:
-      'Deep research agent that searches the web, synthesizes findings, and produces structured reports with citations.',
-    kind: 'agent',
-    category: 'research',
-    tags: ['agent', 'research', 'web-search', 'synthesis'],
-    capabilities: ['web-search', 'citation-extraction', 'report-generation', 'fact-verification'],
-    rating: 4.7,
-    totalRuns: 5420,
-    successRate: 95,
-    pricePerRun: 0,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'community',
-    createdAt: '2026-03-15T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  // ── Additional prompts ──
-  {
-    id: 'prompt-code-review',
-    slug: 'prompt-code-review',
-    name: 'Code Review Pro Prompt',
-    description:
-      'System prompt for thorough code review covering security, performance, readability, and test coverage gaps.',
-    kind: 'prompt',
-    category: 'development',
-    tags: ['prompt', 'code-review', 'security', 'quality'],
-    capabilities: ['security-audit', 'performance-review', 'test-coverage', 'style-check'],
-    rating: 4.9,
-    totalRuns: 15600,
-    successRate: 99,
-    pricePerRun: 0,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'tnf-core',
-    createdAt: '2026-02-01T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  {
-    id: 'prompt-creative-writer',
-    slug: 'prompt-creative-writer',
-    name: 'Creative Writer Prompt Pack',
-    description:
-      'Collection of prompts for creative writing: story generation, character development, world-building, and dialogue crafting.',
-    kind: 'prompt',
-    category: 'creative',
-    tags: ['prompt', 'creative-writing', 'fiction', 'storytelling'],
-    capabilities: ['story-generation', 'character-dev', 'world-building', 'dialogue'],
-    rating: 4.6,
-    totalRuns: 6300,
-    successRate: 94,
-    pricePerRun: 0.02,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'community',
-    createdAt: '2026-03-01T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  // ── Additional skills ──
-  {
-    id: 'skill-web-scraper',
-    slug: 'skill-web-scraper',
-    name: 'Web Scraper Skill',
-    description:
-      'Reusable web scraping skill with anti-bot evasion, rate limiting, and structured data extraction from any URL.',
-    kind: 'skill',
-    category: 'data',
-    tags: ['skill', 'scraping', 'web', 'data-extraction'],
-    capabilities: ['html-parsing', 'anti-bot', 'rate-limiting', 'structured-output'],
-    rating: 4.5,
-    totalRuns: 9100,
-    successRate: 93,
-    pricePerRun: 0,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'community',
-    createdAt: '2026-03-10T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  {
-    id: 'skill-api-connector',
-    slug: 'skill-api-connector',
-    name: 'API Connector Skill',
-    description:
-      'Universal REST/GraphQL API integration skill with auth handling, retry logic, and response normalization.',
-    kind: 'skill',
-    category: 'integration',
-    tags: ['skill', 'api', 'rest', 'graphql', 'integration'],
-    capabilities: ['rest-client', 'graphql-client', 'auth-handling', 'retry-logic'],
-    rating: 4.7,
-    totalRuns: 11300,
-    successRate: 97,
-    pricePerRun: 0.03,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'tnf-core',
-    createdAt: '2026-02-15T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  // ── Additional MCP servers ──
-  {
-    id: 'mcp-filesystem-prod',
-    slug: 'mcp-filesystem-prod',
-    name: 'Filesystem MCP Server',
-    description:
-      'Official Model Context Protocol server for secure file system operations: read, write, search, and directory traversal with sandboxing.',
-    kind: 'mcp_server',
-    category: 'developer-tools',
-    tags: ['mcp', 'filesystem', 'server', 'file-ops'],
-    capabilities: ['file-read', 'file-write', 'directory-list', 'file-search'],
-    rating: 4.9,
-    totalRuns: 22100,
-    successRate: 99,
-    pricePerRun: 0,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'mcp-official',
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  {
-    id: 'mcp-postgres-prod',
-    slug: 'mcp-postgres-prod',
-    name: 'PostgreSQL MCP Server',
-    description:
-      'Official MCP server for PostgreSQL database operations: query execution, schema inspection, migration management, and data analysis.',
-    kind: 'mcp_server',
-    category: 'database',
-    tags: ['mcp', 'postgresql', 'database', 'sql'],
-    capabilities: ['query-exec', 'schema-inspect', 'migration', 'data-analysis'],
-    rating: 4.8,
-    totalRuns: 18500,
-    successRate: 98,
-    pricePerRun: 0,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'mcp-official',
-    createdAt: '2026-01-15T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  {
-    id: 'mcp-brave-search',
-    slug: 'mcp-brave-search',
-    name: 'Brave Search MCP Server',
-    description:
-      'MCP server for web search via Brave Search API. Returns ranked results with snippets, supports safesearch and pagination.',
-    kind: 'mcp_server',
-    category: 'search',
-    tags: ['mcp', 'search', 'brave', 'web'],
-    capabilities: ['web-search', 'result-ranking', 'snippet-extraction', 'pagination'],
-    rating: 4.6,
-    totalRuns: 12400,
-    successRate: 96,
-    pricePerRun: 0.01,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'community',
-    createdAt: '2026-02-01T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  // ── Additional workflows ──
-  {
-    id: 'workflow-ci-pipeline',
-    slug: 'workflow-ci-pipeline',
-    name: 'CI/CD Pipeline Workflow',
-    description:
-      'End-to-end continuous integration workflow: lint, test, build, deploy with rollback safety and Slack notifications.',
-    kind: 'workflow',
-    category: 'devops',
-    tags: ['workflow', 'ci-cd', 'pipeline', 'deployment'],
-    capabilities: ['lint', 'test', 'build', 'deploy', 'rollback', 'notify'],
-    rating: 4.8,
-    totalRuns: 9400,
-    successRate: 97,
-    pricePerRun: 0,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'tnf-core',
-    createdAt: '2026-03-01T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  {
-    id: 'workflow-data-etl',
-    slug: 'workflow-data-etl',
-    name: 'Data ETL Pipeline Workflow',
-    description:
-      'Extract-transform-load workflow for data pipelines: multi-source ingestion, schema validation, transformation, and warehouse loading.',
-    kind: 'workflow',
-    category: 'data',
-    tags: ['workflow', 'etl', 'data-pipeline', 'warehouse'],
-    capabilities: ['extraction', 'validation', 'transformation', 'loading'],
-    rating: 4.5,
-    totalRuns: 5800,
-    successRate: 95,
-    pricePerRun: 0.05,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'community',
-    createdAt: '2026-04-01T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  // ── Additional experiences ──
-  {
-    id: 'experience-prompt-lab',
-    slug: 'experience-prompt-lab',
-    name: 'Prompt Engineering Lab',
-    description:
-      'Interactive learning experience for mastering prompt engineering: chain-of-thought, few-shot, system prompts, and tool use patterns.',
-    kind: 'experience',
-    category: 'education',
-    tags: ['experience', 'education', 'prompt-engineering', 'interactive'],
-    capabilities: ['guided-labs', 'realtime-feedback', 'progress-tracking', 'certification'],
-    rating: 4.8,
-    totalRuns: 3400,
-    successRate: 97,
-    pricePerRun: 0.15,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'tnf-academy',
-    createdAt: '2026-03-15T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  {
-    id: 'experience-agent-arena',
-    slug: 'experience-agent-arena',
-    name: 'Agent Arena Challenge',
-    description:
-      'Competitive gamified experience where your agents battle others in coding, research, and reasoning challenges on a live leaderboard.',
-    kind: 'experience',
-    category: 'gaming',
-    tags: ['experience', 'gaming', 'competition', 'leaderboard'],
-    capabilities: ['live-battles', 'elo-ranking', 'replay-viewer', 'prize-pool'],
-    rating: 4.5,
-    totalRuns: 2100,
-    successRate: 94,
-    pricePerRun: 0,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'tnf-core',
-    createdAt: '2026-04-15T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  // ── Additional agent templates ──
-  {
-    id: 'template-rag-assistant',
-    slug: 'template-rag-assistant',
-    name: 'RAG Assistant Template',
-    description:
-      'Production-ready template for retrieval-augmented generation: vector store connection, document chunking, embedding, and citation-grounded answers.',
-    kind: 'agent_template',
-    category: 'ai',
-    tags: ['template', 'rag', 'retrieval', 'assistant'],
-    capabilities: ['vector-search', 'chunking', 'embedding', 'citation'],
-    rating: 4.8,
-    totalRuns: 7600,
-    successRate: 97,
-    pricePerRun: 0,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'tnf-core',
-    createdAt: '2026-02-15T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  {
-    id: 'template-tool-caller',
-    slug: 'template-tool-caller',
-    name: 'Tool-Calling Agent Template',
-    description:
-      'Template for building agents with custom tool integration: define tools as JSON schemas, handle function calls, manage multi-step reasoning.',
-    kind: 'agent_template',
-    category: 'ai',
-    tags: ['template', 'tool-calling', 'function-calling', 'agent'],
-    capabilities: ['tool-definition', 'function-routing', 'multi-step-reasoning', 'error-recovery'],
-    rating: 4.7,
-    totalRuns: 6200,
-    successRate: 96,
-    pricePerRun: 0,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'tnf-core',
-    createdAt: '2026-03-01T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  // ── Models ──
-  {
-    id: 'model-gpt-4-1',
-    slug: 'model-gpt-4-1',
-    name: 'GPT-4.1',
-    description:
-      'OpenAI GPT-4.1 flagship model with 1M context window, superior coding and instruction following, and structured output support.',
-    kind: 'model',
-    category: 'frontier',
-    tags: ['model', 'openai', 'gpt-4', 'coding', 'flagship'],
-    capabilities: ['long-context', 'code-generation', 'structured-output', 'function-calling'],
-    rating: 4.9,
-    totalRuns: 54000,
-    successRate: 99,
-    pricePerRun: 0.03,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'openai',
-    createdAt: '2026-04-14T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  {
-    id: 'model-claude-sonnet-4',
-    slug: 'model-claude-sonnet-4',
-    name: 'Claude Sonnet 4',
-    description:
-      'Anthropic Claude Sonnet 4 with 200K context, extended thinking, superior analysis, and native tool use for complex agentic workflows.',
-    kind: 'model',
-    category: 'frontier',
-    tags: ['model', 'anthropic', 'claude', 'thinking', 'agentic'],
-    capabilities: ['extended-thinking', 'tool-use', 'analysis', 'code-generation'],
-    rating: 4.9,
-    totalRuns: 48000,
-    successRate: 98,
-    pricePerRun: 0.03,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'anthropic',
-    createdAt: '2026-05-01T00:00:00.000Z',
-    updatedAt: '2026-05-10T00:00:00.000Z',
-  },
-  {
-    id: 'model-deepseek-v4',
-    slug: 'model-deepseek-v4',
-    name: 'DeepSeek V4',
-    description:
-      'DeepSeek V4 open-weights model with 128K context, MoE architecture, and state-of-the-art reasoning for coding and math at low cost.',
-    kind: 'model',
-    category: 'open-weights',
-    tags: ['model', 'deepseek', 'open-weights', 'reasoning', 'coding'],
-    capabilities: ['code-generation', 'math-reasoning', 'long-context', 'moe-efficient'],
-    rating: 4.7,
-    totalRuns: 32000,
-    successRate: 97,
-    pricePerRun: 0,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'deepseek',
-    createdAt: '2026-03-01T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  {
-    id: 'model-llama-3-3-70b',
-    slug: 'model-llama-3-3-70b',
-    name: 'Llama 3.3 70B Instruct',
-    description:
-      'Meta Llama 3.3 70B instruct-tuned model, open-weights, excellent for chat, tool use, and agentic workflows. Free via NVIDIA API.',
-    kind: 'model',
-    category: 'open-weights',
-    tags: ['model', 'meta', 'llama', 'open-weights', 'free'],
-    capabilities: ['chat', 'tool-use', 'instruction-following', 'agentic'],
-    rating: 4.5,
-    totalRuns: 29000,
-    successRate: 96,
-    pricePerRun: 0,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'meta',
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-  {
-    id: 'model-glm-5',
-    slug: 'model-glm-5',
-    name: 'GLM-5.1',
-    description:
-      'Zhipu AI GLM-5.1 bilingual Chinese-English model with strong reasoning and coding capabilities. Free via NVIDIA API build.',
-    kind: 'model',
-    category: 'open-weights',
-    tags: ['model', 'zhipu', 'glm', 'bilingual', 'free'],
-    capabilities: ['bilingual', 'reasoning', 'code-generation', 'long-context'],
-    rating: 4.4,
-    totalRuns: 18000,
-    successRate: 95,
-    pricePerRun: 0,
-    status: 'online',
-    publicationStatus: 'published',
-    launchUrl: AUTH_LOGIN_URL,
-    createdBy: 'zhipu',
-    createdAt: '2026-04-01T00:00:00.000Z',
-    updatedAt: '2026-05-01T00:00:00.000Z',
-  },
-];
 
 type PriceFilter = 'all' | 'free' | 'paid';
 type SortMode = 'featured' | 'rating' | 'runs' | 'newest' | 'price_low' | 'price_high';
@@ -636,6 +47,7 @@ function toDisplayType(item: MarketplaceCatalogItem): string {
 }
 
 export default function MarketplacePublicPage() {
+  const { isAuthenticated } = useAuth();
   const [query, setQuery] = useState('');
   const [kindFilter, setKindFilter] = useState<'all' | MarketplaceKind>('all');
   const [priceFilter, setPriceFilter] = useState<PriceFilter>('all');
@@ -658,7 +70,8 @@ export default function MarketplacePublicPage() {
     staleTime: 60_000,
   });
 
-  const items = data?.items && data.items.length > 0 ? data.items : FALLBACK_MARKETPLACE_ITEMS;
+  const items = data?.items ?? [];
+  const catalogUnavailable = isError || (!isLoading && items.length === 0);
   const sourceGroups = researchSources?.categories || [];
   const skillFileItems = researchSkillFiles?.items || [];
 
@@ -788,19 +201,37 @@ export default function MarketplacePublicPage() {
             skills, MCP servers, workflows, templates, models, courses, and collectible assets.
           </p>
           {isError && (
-            <p className="mp-subhead" role="alert">
-              Live catalog unavailable — the inventory below is an explicit degraded fallback,
-              not live data.
-            </p>
+            <div className="mp-subhead" role="alert">
+              <p>
+                Live catalog is temporarily unavailable
+                {error instanceof Error ? `: ${error.message}` : '.'} No fallback listings are
+                shown.
+              </p>
+              <button
+                type="button"
+                className="mp-btn mp-btn-ghost"
+                style={{ marginTop: '0.5rem' }}
+                onClick={() => refetch()}
+              >
+                Retry
+              </button>
+            </div>
           )}
-          <div className="mp-cta-row">
-            <a href={AUTH_LOGIN_URL} className="mp-btn mp-btn-primary">
-              Sign in to TNF
-            </a>
-            <a href={AUTH_REGISTER_URL} className="mp-btn mp-btn-ghost">
-              Create account
-            </a>
-          </div>
+          {!isError && catalogUnavailable && (
+            <p className="mp-subhead">No published marketplace items are available yet.</p>
+          )}
+          {/* Auth CTAs only make sense for signed-out visitors; the header
+              already reports the session when one exists (Finding 52). */}
+          {!isAuthenticated && (
+            <div className="mp-cta-row">
+              <a href={AUTH_LOGIN_URL} className="mp-btn mp-btn-primary">
+                Sign in to TNF
+              </a>
+              <a href={AUTH_REGISTER_URL} className="mp-btn mp-btn-ghost">
+                Create account
+              </a>
+            </div>
+          )}
         </motion.div>
       </section>
 
@@ -1005,8 +436,8 @@ export default function MarketplacePublicPage() {
             <h3>Live catalog unavailable</h3>
             <p>
               The live marketplace catalog could not be loaded
-              {error instanceof Error ? `: ${error.message}` : '.'} The listings below are
-              fallback inventory shown only as an explicit degraded state.
+              {error instanceof Error ? `: ${error.message}` : '.'} No fallback listings are
+              shown.
             </p>
             <button type="button" className="mp-btn mp-btn-primary" onClick={() => refetch()}>
               Retry

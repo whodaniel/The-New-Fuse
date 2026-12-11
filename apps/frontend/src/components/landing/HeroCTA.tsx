@@ -62,7 +62,7 @@ export const HeroCTA: React.FC<HeroCTAProps> = ({ onGetStarted, onWatchDemo, cla
         size="lg"
         variant="outline"
         onClick={handleWatchDemo}
-        className="group border-2 border-gray-300 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950 transition-all duration-300 text-base px-8 py-6 h-auto"
+        className="group border-2 border-gray-300 text-foreground hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950 transition-all duration-300 text-base px-8 py-6 h-auto"
       >
         <span className="flex items-center gap-2">
           <svg
