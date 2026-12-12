@@ -82,7 +82,7 @@
     {
       "nodeId": "ledger:drive-clnp-alpha",
       "kind": "ledger",
-      "label": "Google Drive CLN Alpha (1c0b_TKOPVs7y3oY-f4tTas5Fl6NQk03y)",
+      "label": "Google Drive CLN Alpha (folder ID supplied via TNF_CLNP_FOLDER_ID)",
       "capabilities": [
         "append-only-ledger",
         "entity-registry",
