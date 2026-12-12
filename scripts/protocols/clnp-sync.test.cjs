@@ -49,7 +49,7 @@ test('verifyAppendOnly rejects truncation or prior-line edits', () => {
 });
 
 test('Founder Firewall blocks secret material before ledger append', () => {
-  const fwClean = scanFoundersFirewall('Safe CLNP entry with Drive ID 1c0b_TKOPVs7y3oY-f4tTas5Fl6NQk03y');
+  const fwClean = scanFoundersFirewall('Safe CLNP entry with Drive ID PLACEHOLDER_FOLDER_ID');
   assert.equal(fwClean.ok, true);
 
   const orig = Buffer.from('## 0001 · 2026-11-15T20:31Z · TNF Muse\n- seeded\n', 'utf8');
