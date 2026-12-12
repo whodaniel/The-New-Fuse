@@ -10,7 +10,7 @@
       "locator": {
         "kind": "gdrive-rclone",
         "uri": "gdrive:TNF Agent Coordination",
-        "folderId": "1c0b_TKOPVs7y3oY-f4tTas5Fl6NQk03y",
+        "folderId": "${TNF_CLNP_FOLDER_ID}",
         "ledgerFile": "LEDGER.md",
         "signalsFile": "SIGNALS.jsonl"
       },

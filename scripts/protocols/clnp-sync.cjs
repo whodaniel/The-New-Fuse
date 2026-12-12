@@ -27,7 +27,7 @@ const { spawnSync } = require('node:child_process');
 const { SECRET_PATTERNS } = require('../security/secret-patterns.cjs');
 
 const DEFAULT_REMOTE = process.env.TNF_CLNP_REMOTE || 'gdrive:TNF Agent Coordination';
-const DEFAULT_FOLDER_ID = process.env.TNF_CLNP_FOLDER_ID || '1c0b_TKOPVs7y3oY-f4tTas5Fl6NQk03y';
+const DEFAULT_FOLDER_ID = process.env.TNF_CLNP_FOLDER_ID || '';
 
 function sha256Buf(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
