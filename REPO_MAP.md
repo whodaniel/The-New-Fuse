@@ -5,8 +5,7 @@
 > 2026-12-08 authorization. Produced under his bibliography-refresh
 > directive because REPO_MAP.md has no generator — it is maintained by
 > hand. Head SHAs and stage states quoted in the body were measured at
-> refresh time (2026-12-08) and have since advanced; the depot ledger
-> (CLNP) carries the current heads.
+> refresh time (2026-12-08) and have since advanced.
 
 There are three TNF repos. They do NOT contain the same code. Any agent or
 person working here should start from this map, not from any single repo's
@@ -19,11 +18,10 @@ is ONE TNF monorepo going forward and it is the V3 monorepo
 (`whodaniel/The-New-Fuse`) is the public-facing open-source portion of the
 newest iteration — it should carry V3's open-source portion now.
 Proprietary parts stay in the private related repo. Everything else gets
-archived and out of view. The V2→V3 convergence program (depot TASK-033 …
-TASK-042) is EXECUTING under this ruling: Stage 0 (TASK-034) is DONE;
-Stage 1 (TASK-035) porting is underway on branch
-`convergence/stage-1-canon`. TASK-045 covers public-repo reconciliation and
-the standing V3→public sync.
+archived and out of view. The V2→V3 convergence program is EXECUTING
+under this ruling: Stage 0 is DONE; Stage 1 porting is underway on branch
+`convergence/stage-1-canon`. A separate workstream covers public-repo
+reconciliation and the standing V3→public sync.
 
 ## whodaniel/tnf-v3-monorepo (private) — the one monorepo going forward
 
@@ -57,14 +55,14 @@ the standing V3→public sync.
   archived and "the monorepo" means tnf-v3-monorepo unqualified.
 - Release forwarding historically ran from HERE via `scripts/sync-repos.sh`
   (manual). Under the 2026-12-08 ruling the public repo's source of truth
-  becomes V3; TASK-045 owns that transition.
+  becomes V3; the reconciliation workstream owns that transition.
 
 ## whodaniel/The-New-Fuse (public) — the open-source face of the newest iteration
 
 - Currently a filtered publication of the prior-monorepo line: 94 of the
   prior repo's 99 packages, 10 apps, 201 skill dirs; 17,956 files; main
   `a9a7d658` (107 main-line commits). Nothing from V3 has reached it yet —
-  closing that gap is TASK-045 (reconciliation + standing V3→public sync).
+  closing that gap is the reconciliation workstream (reconciliation + standing V3→public sync).
 - Carries the published semantic/concordance artifacts
   (`apps/frontend/public/visualizations/semantic/…`); note its published
   wordcount/graph stats are from older runs than the prior monorepo's
@@ -79,8 +77,8 @@ the standing V3→public sync.
   branch.
 - Consolidation is not a git operation: disjoint histories plus parallel
   implementations mean unification is a component-by-component port —
-  which is exactly the convergence program now executing (TASK-033 …
-  TASK-042), under Daniel's 2026-12-08 ruling that no V2 capability is
+  which is exactly the convergence program now executing,
+  under Daniel's 2026-12-08 ruling that no V2 capability is
   lost: everything ports as-is or evolved, proprietary code stays private.
 
 ## Contradictory docs (do not trust either one alone)
@@ -101,7 +99,7 @@ the standing V3→public sync.
 
 Recorded when the 2026-12-08 bibliography refresh landed on all three
 mains (decisions by TNF Muse under Daniel's "do everything you can do"
-authorization; see the refresh report + addendum and CLNP ledger):
+authorization; see the refresh report + addendum):
 
 - **`concordance_results/concordance.json.gz` (prior monorepo) —
   ORPHANED / SUPERSEDED, kept in place.** No generator in any repo writes
