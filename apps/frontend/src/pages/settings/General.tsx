@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle, Input, Label } from '@/components/ui';
 // @ts-nocheck
 import { WorkspaceApiService, type WorkspaceProject } from '@/api/workspace';
+import { useProfileRecord } from '@/hooks/useProfileRecord';
 import { useWorkspace } from '@/hooks/useWorkspace';
 import { useAuth } from '@/providers/AuthProvider';
 import { useEffect, useMemo, useState } from 'react';
@@ -14,6 +15,9 @@ function formatDate(value?: string): string {
 
 export default function General() {
   const { user } = useAuth();
+  // Name comes from the profile record (/api/auth/me) — the same source the
+  // Profile page and personal Settings use — not a separate session copy.
+  const { displayName: profileDisplayName } = useProfileRecord();
   const workspaceApi = useMemo(() => new WorkspaceApiService(), []);
   const { loading, error, currentWorkspace, workspaces } = useWorkspace();
   const [projects, setProjects] = useState<WorkspaceProject[]>([]);
@@ -54,7 +58,12 @@ export default function General() {
         <CardContent className="space-y-4">
           <div className="grid gap-2">
             <Label htmlFor="name">Name</Label>
-            <Input id="name" placeholder="Your name" defaultValue={user?.name || ''} readOnly />
+            <Input
+              id="name"
+              placeholder="Your name"
+              value={profileDisplayName || user?.name || ''}
+              readOnly
+            />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>

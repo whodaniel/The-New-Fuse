@@ -4,6 +4,8 @@ export interface User {
   id: string;
   email: string;
   name: string;
+  /** Profile-record display name (users.name via /api/auth/me); mirrors `name`. */
+  displayName?: string;
   role: string;
   /** Where this identity was verified. Only 'backend' may be displayed as the user. */
   identitySource?: 'backend' | 'supabase' | 'jwt';

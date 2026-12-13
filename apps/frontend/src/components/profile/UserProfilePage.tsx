@@ -290,7 +290,12 @@ const UserProfilePage: React.FC = () => {
             <div className="relative group">
               <div className="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 p-1">
                 <div className="w-full h-full rounded-full bg-slate-800 flex items-center justify-center text-white text-4xl font-bold">
-                  {user?.name?.charAt(0) || user?.email?.charAt(0) || 'U'}
+                  {(
+                    profile?.displayName?.charAt(0) ||
+                    user?.name?.charAt(0) ||
+                    user?.email?.charAt(0) ||
+                    'U'
+                  ).toUpperCase()}
                 </div>
               </div>
               <button
@@ -304,7 +309,9 @@ const UserProfilePage: React.FC = () => {
 
             {/* User Info */}
             <div className="flex-1 text-center md:text-left">
-              <h1 className="text-2xl font-bold text-white mb-1">{user?.name || 'User'}</h1>
+              <h1 className="text-2xl font-bold text-white mb-1">
+                {profile?.displayName || user?.name || 'User'}
+              </h1>
               <p className="text-gray-300 flex items-center gap-2 justify-center md:justify-start">
                 <Mail className="w-4 h-4" />
                 {user?.email || profile?.email}

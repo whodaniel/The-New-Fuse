@@ -8,8 +8,10 @@ import {
   PremiumSelect,
   ToggleSwitch,
 } from '@/components/ui';
+import { useProfileRecord } from '@/hooks/useProfileRecord';
 import { useAuth } from '@/providers/AuthProvider';
 import { useTheme } from '@/providers/ThemeProvider';
+import { detectTimezone, normalizeTimezone, timezoneOptions } from '@/utils/timezones';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Bell,
@@ -28,7 +30,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import BackupRestore from './Admin/BackupRestore';
@@ -91,6 +93,15 @@ const contentVariants = {
 
 export default function Settings() {
   const { user } = useAuth();
+  // Display name, avatar and timezone derive from the profile record
+  // (/api/auth/me) — the same source the Profile page uses. localStorage
+  // ('tnf_settings') is only a legacy fallback/mirror, never the primary store.
+  const {
+    profile,
+    displayName: recordDisplayName,
+    avatarInitial,
+    saveProfile,
+  } = useProfileRecord();
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<TabType>('general');
@@ -98,10 +109,12 @@ export default function Settings() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [displayName, setDisplayName] = useState(user?.displayName || '');
+  const [displayName, setDisplayName] = useState(user?.displayName || user?.name || '');
+  const displayNameTouched = useRef(false);
   const [email, setEmail] = useState(user?.email || '');
   const [language, setLanguage] = useState('english');
-  const [timezone, setTimezone] = useState('utc');
+  const [timezone, setTimezone] = useState<string>(() => detectTimezone());
+  const timezoneTouched = useRef(false);
   const [fontSize, setFontSize] = useState<'small' | 'medium' | 'large'>('medium');
 
   // Toggle states for notifications
@@ -127,7 +140,14 @@ export default function Settings() {
         setApiAccess(parsed.apiAccess ?? true);
         setAutoSave(parsed.autoSave ?? false);
         setLanguage(parsed.language ?? 'english');
-        setTimezone(parsed.timezone ?? 'utc');
+        // Legacy localStorage values may be abbreviations ('est', 'pst', ...)
+        // or a name saved only locally; both are fallbacks behind the record.
+        if (!timezoneTouched.current && parsed.timezone) {
+          setTimezone(normalizeTimezone(parsed.timezone));
+        }
+        if (!displayNameTouched.current && parsed.displayName) {
+          setDisplayName(parsed.displayName);
+        }
         setFontSize(parsed.fontSize ?? 'medium');
       } catch (e) {
         console.error('Failed to parse settings', e);
@@ -158,11 +178,31 @@ export default function Settings() {
     }
   }, [user?.displayName, user?.email]);
 
+  // The profile record wins over every fallback once it loads (unless the
+  // user has already started editing the field).
+  useEffect(() => {
+    if (profile?.displayName && !displayNameTouched.current) {
+      setDisplayName(profile.displayName);
+    }
+    const recordTimezone = profile?.preferences?.timezone;
+    if (typeof recordTimezone === 'string' && recordTimezone && !timezoneTouched.current) {
+      setTimezone(normalizeTimezone(recordTimezone));
+    }
+  }, [profile]);
+
   const handleSave = async () => {
     setSaveError(null);
     setSaveSuccess(false);
     setSaving(true);
     try {
+      // Primary write: the profile record (/api/auth/me), so the Profile page,
+      // this Settings page and Governance Settings all read the same values.
+      // The timezone is stored as a proper IANA name in record preferences.
+      await saveProfile({
+        displayName: displayName.trim(),
+        preferences: { timezone },
+      });
+      // Mirror for local-only preferences (notifications, font size, ...).
       localStorage.setItem(
         'tnf_settings',
         JSON.stringify({
@@ -308,13 +348,11 @@ export default function Settings() {
                         <PremiumSelect
                           id="settings-timezone"
                           value={timezone}
-                          onChange={(e) => setTimezone(e.target.value)}
-                          options={[
-                            { value: 'utc', label: 'UTC (Coordinated Universal Time)' },
-                            { value: 'est', label: 'EST (Eastern Standard Time)' },
-                            { value: 'pst', label: 'PST (Pacific Standard Time)' },
-                            { value: 'gmt', label: 'GMT (Greenwich Mean Time)' },
-                          ]}
+                          onChange={(e) => {
+                            timezoneTouched.current = true;
+                            setTimezone(e.target.value);
+                          }}
+                          options={timezoneOptions()}
                         />
                       </div>
 
@@ -366,12 +404,12 @@ export default function Settings() {
                       <div className="flex items-center gap-4 p-4 bg-black/20 rounded-md border border-white/10">
                         <div className="w-20 h-20 rounded-md bg-gradient-to-br from-purple-500/30 to-blue-500/30 flex items-center justify-center border border-white/10">
                           <span className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">
-                            {user?.displayName?.[0] || 'U'}
+                            {displayName.trim().charAt(0).toUpperCase() || avatarInitial}
                           </span>
                         </div>
                         <div>
                           <p className="text-xl font-semibold text-white">
-                            {user?.displayName || 'Account'}
+                            {displayName || recordDisplayName || 'Account'}
                           </p>
                           <p className="text-gray-400">{user?.email || ''}</p>
                           <div className="flex items-center gap-2 mt-2">
@@ -394,7 +432,10 @@ export default function Settings() {
                           id="settings-display-name"
                           type="text"
                           value={displayName}
-                          onChange={(e) => setDisplayName(e.target.value)}
+                          onChange={(e) => {
+                            displayNameTouched.current = true;
+                            setDisplayName(e.target.value);
+                          }}
                           placeholder="Enter your display name"
                         />
                       </div>
