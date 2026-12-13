@@ -219,18 +219,20 @@ const itemVariants: Variants = {
 export default function SuperAdminControlPanel() {
   const { isSuperAdmin, isBizSynthMasterAdmin } = useAuthorization();
 
-  // Relay URLs
+  // Relay URLs — no localhost fallback: a hosted page must never present a
+  // local-machine address as system status. Without VITE_RELAY_HTTP_URL the
+  // relay is not configured and its surfaces read "Unavailable".
   const relayHttpBase = useMemo(
     () =>
-      (import.meta.env.VITE_RELAY_HTTP_URL as string | undefined)?.replace(/\/$/, '') ||
-      'http://localhost:3000',
+      (import.meta.env.VITE_RELAY_HTTP_URL as string | undefined)?.replace(/\/$/, '') || null,
     []
   );
+  const relayConfigured = relayHttpBase !== null;
 
   const relayWsUrl = useMemo(() => {
     const fromEnv = (import.meta.env.VITE_RELAY_WS_URL as string | undefined)?.trim();
     if (fromEnv) return fromEnv;
-    return `${relayHttpBase.replace(/^http/i, 'ws')}/ws`;
+    return relayHttpBase ? `${relayHttpBase.replace(/^http/i, 'ws')}/ws` : null;
   }, [relayHttpBase]);
 
   // State
@@ -594,6 +596,7 @@ export default function SuperAdminControlPanel() {
   );
 
   const syncRecentActivity = useCallback(async () => {
+    if (!relayHttpBase) return;
     try {
       const payload = await relayGetOptionalJson<{ events?: unknown[] }>(
         relayHttpBase,
@@ -828,6 +831,11 @@ export default function SuperAdminControlPanel() {
   // Load Initial Data
   const loadInitialData = useCallback(async () => {
     setLoading(true);
+    if (!relayHttpBase) {
+      setError('Relay not configured — relay status is unavailable.');
+      setLoading(false);
+      return;
+    }
     try {
       const [healthRes, activityRes, agentsRes, channelsRes] = await Promise.all([
         relayGetOptionalJson<{
@@ -897,6 +905,10 @@ export default function SuperAdminControlPanel() {
   // Connect WebSocket for Live updates
   const connectSocket = useCallback(() => {
     if (wsRef.current?.readyState === WebSocket.OPEN) return;
+    if (!relayWsUrl) {
+      setConnected(false);
+      return;
+    }
 
     try {
       const ws = new WebSocket(relayWsUrl);
@@ -1067,7 +1079,7 @@ export default function SuperAdminControlPanel() {
             <div
               className={`w-2 h-2 rounded-full ${connected ? 'bg-emerald-500 animate-pulse shadow-[0_0_8px_#10b981]' : 'bg-red-500'}`}
             />
-            {connected ? 'Relay Active' : 'Relay Offline'}
+            {!relayConfigured ? 'Relay Unavailable' : connected ? 'Relay Active' : 'Relay Offline'}
           </div>
 
           <PremiumButton variant="secondary" size="sm" onClick={loadInitialData} className="group">

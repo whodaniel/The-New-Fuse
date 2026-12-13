@@ -4,7 +4,6 @@ import axios, { type AxiosRequestConfig } from 'axios';
 import {
   Activity,
   AlertCircle,
-  ArrowUp,
   BarChart3,
   Bot,
   Building,
@@ -32,22 +31,24 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 interface SystemMetrics {
-  totalUsers: number;
-  activeUsers: number;
-  totalWorkspaces: number;
-  activeWorkspaces: number;
-  totalAgents: number;
-  runningAgents: number;
-  systemUptime: string;
-  serverHealth: 'healthy' | 'warning' | 'critical';
-  memoryUsage: number;
-  cpuUsage: number;
-  diskUsage: number;
-  networkTraffic: number;
-  apiRequests: number;
-  apiErrors: number;
-  databaseConnections: number;
-  cacheHitRate: number;
+  // Null means "no live source reported this" and renders as "Unavailable" —
+  // never a fabricated placeholder value.
+  totalUsers: number | null;
+  activeUsers: number | null;
+  totalWorkspaces: number | null;
+  activeWorkspaces: number | null;
+  totalAgents: number | null;
+  runningAgents: number | null;
+  systemUptime: string | null;
+  serverHealth: 'healthy' | 'warning' | 'critical' | 'unavailable';
+  memoryUsage: number | null;
+  cpuUsage: number | null;
+  diskUsage: number | null;
+  networkTraffic: number | null;
+  apiRequests: number | null;
+  apiErrors: number | null;
+  databaseConnections: number | null;
+  cacheHitRate: number | null;
 }
 
 interface RecentActivity {
@@ -131,24 +132,26 @@ type BrokerGateSummary = {
   riskHighOrCritical: number;
 };
 
-const defaultMetrics: SystemMetrics = {
-  totalUsers: 0,
-  activeUsers: 0,
-  totalWorkspaces: 0,
-  activeWorkspaces: 0,
-  totalAgents: 0,
-  runningAgents: 0,
-  systemUptime: '0h',
-  serverHealth: 'critical',
-  memoryUsage: 0,
-  cpuUsage: 0,
-  diskUsage: 0,
-  networkTraffic: 0,
-  apiRequests: 0,
-  apiErrors: 0,
-  databaseConnections: 0,
-  cacheHitRate: 0,
+// Honesty rule: a metric with no live source is null and renders as
+// "Unavailable" — never a fabricated placeholder (zeros, '0h', 'critical').
+// This replaces the former hardcoded defaultMetrics fallback object, which
+// rendered exactly those placeholders as if they were live status.
+const numOrNull = (value: unknown): number | null => {
+  if (value === null || value === undefined) return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
 };
+
+const pctOrNull = (value: unknown): number | null => {
+  const n = numOrNull(value);
+  return n === null ? null : Math.max(0, Math.min(100, Math.round(n)));
+};
+
+const fmtCount = (value: number | null | undefined): string =>
+  value === null || value === undefined ? 'Unavailable' : value.toLocaleString();
+
+const fmtValue = (value: number | null | undefined): string =>
+  value === null || value === undefined ? 'Unavailable' : String(value);
 
 const RelayMetricCard = ({
   title,
@@ -170,16 +173,19 @@ const readCounter = (counters: Record<string, number>, key: string) => Number(co
 
 export default function ComprehensiveAdminDashboard() {
   const { isSuperAdmin, userRole } = useAuthorization();
+  // No localhost fallback: a hosted page must never present a local-machine
+  // address as system status. Without VITE_RELAY_HTTP_URL the relay is not
+  // configured and every relay surface reads "Unavailable".
   const relayHttpBase = useMemo(
     () =>
-      (import.meta.env.VITE_RELAY_HTTP_URL as string | undefined)?.replace(/\/$/, '') ||
-      'http://localhost:3000',
+      (import.meta.env.VITE_RELAY_HTTP_URL as string | undefined)?.replace(/\/$/, '') || null,
     []
   );
+  const relayConfigured = relayHttpBase !== null;
   const relayWsUrl = useMemo(() => {
     const fromEnv = (import.meta.env.VITE_RELAY_WS_URL as string | undefined)?.trim();
     if (fromEnv) return fromEnv;
-    return `${relayHttpBase.replace(/^http/i, 'ws')}/ws`;
+    return relayHttpBase ? `${relayHttpBase.replace(/^http/i, 'ws')}/ws` : null;
   }, [relayHttpBase]);
 
   const [metrics, setMetrics] = useState<SystemMetrics | null>(null);
@@ -275,12 +281,6 @@ export default function ComprehensiveAdminDashboard() {
     };
   }, []);
 
-  const toSafePercent = (value: unknown) => {
-    const n = Number(value);
-    if (!Number.isFinite(n)) return 0;
-    return Math.max(0, Math.min(100, Math.round(n)));
-  };
-
   const getCountByRange = (range: '1h' | '24h' | '7d' | '30d') => {
     if (range === '1h') return 30;
     if (range === '24h') return 100;
@@ -327,7 +327,11 @@ export default function ComprehensiveAdminDashboard() {
 
     try {
       const activityCount = getCountByRange(timeRange);
-      const activityUrl = `${relayHttpBase}/activity/recent?count=${activityCount}${selectedChannelId ? `&channel=${encodeURIComponent(selectedChannelId)}` : ''}`;
+      const activityPath = `/activity/recent?count=${activityCount}${selectedChannelId ? `&channel=${encodeURIComponent(selectedChannelId)}` : ''}`;
+      const relayGet = (path: string) =>
+        relayHttpBase
+          ? axios.get(`${relayHttpBase}${path}`)
+          : Promise.reject(new Error('Relay not configured'));
 
       const [
         healthResult,
@@ -337,10 +341,10 @@ export default function ComprehensiveAdminDashboard() {
         adminMetricsResult,
         federationGateResult,
       ] = await Promise.allSettled([
-        axios.get(`${relayHttpBase}/health`),
-        axios.get(`${relayHttpBase}/channels`),
-        axios.get(`${relayHttpBase}/agents`),
-        axios.get(activityUrl),
+        relayGet('/health'),
+        relayGet('/channels'),
+        relayGet('/agents'),
+        relayGet(activityPath),
         api.get('/api/admin/metrics/dashboard', { _silent: true } as AxiosRequestConfig),
         api.get(
           `/api/admin/metrics/federation-gates?hours=${getHoursByRange(timeRange)}&limit=200`,
@@ -383,50 +387,54 @@ export default function ComprehensiveAdminDashboard() {
         setFederationGateMetrics(null);
       }
 
-      const uptimeSeconds = relayHealth?.uptime;
-      const uptimeHours = Number.isFinite(uptimeSeconds)
-        ? Math.floor((uptimeSeconds as number) / 3600)
-        : 0;
+      const uptimeSeconds = numOrNull(relayHealth?.uptime);
+      const systemUptime =
+        uptimeSeconds === null
+          ? null
+          : uptimeSeconds >= 3600
+            ? `${Math.floor(uptimeSeconds / 3600)}h`
+            : `${Math.floor(uptimeSeconds / 60)}m`;
 
+      // Every field is sourced or null; null renders as "Unavailable".
+      // (activeWorkspaces was previously fabricated as 65% of the workflow
+      // total — there is no such source, so it stays null unless reported.)
       const mergedMetrics: SystemMetrics = {
-        ...defaultMetrics,
-        totalUsers: Number(adminMetrics?.users?.total ?? defaultMetrics.totalUsers),
-        activeUsers: Number(adminMetrics?.users?.active ?? defaultMetrics.activeUsers),
-        totalWorkspaces: Number(adminMetrics?.workflows?.total ?? defaultMetrics.totalWorkspaces),
-        activeWorkspaces: Number(
-          adminMetrics?.workflows?.total
-            ? Math.max(1, Math.floor(adminMetrics.workflows.total * 0.65))
-            : defaultMetrics.activeWorkspaces
+        totalUsers: numOrNull(adminMetrics?.users?.total),
+        activeUsers: numOrNull(adminMetrics?.users?.active),
+        totalWorkspaces: numOrNull(adminMetrics?.workflows?.total),
+        activeWorkspaces: numOrNull(
+          adminMetrics?.workflows?.active ?? adminMetrics?.workspaces?.active
         ),
-        totalAgents: Number(
-          adminMetrics?.agents?.total ?? agents.length ?? defaultMetrics.totalAgents
-        ),
-        runningAgents: Number(
-          adminMetrics?.agents?.active ?? relayHealth?.agents ?? defaultMetrics.runningAgents
-        ),
-        systemUptime: uptimeHours > 0 ? `${uptimeHours}h` : defaultMetrics.systemUptime,
-        serverHealth:
-          relayHealth?.status === 'ok' ? 'healthy' : relayHealth ? 'warning' : 'critical',
-        memoryUsage: toSafePercent(
-          adminMetrics?.system?.memory?.percentage ?? defaultMetrics.memoryUsage
-        ),
-        cpuUsage: toSafePercent(adminMetrics?.system?.cpu?.usage ?? defaultMetrics.cpuUsage),
-        diskUsage: toSafePercent(adminMetrics?.system?.disk?.usage ?? defaultMetrics.diskUsage),
-        networkTraffic: activityEvents.length,
-        apiRequests: Number(adminMetrics?.auditLogs?.total ?? activityEvents.length),
-        apiErrors: activityEvents.filter((e) => {
-          const label = `${e.type || ''} ${e.eventType || ''} ${e.content || ''}`.toLowerCase();
-          return label.includes('error') || label.includes('fail');
-        }).length,
-        databaseConnections: Number(
-          adminMetrics?.system?.database?.connections ?? defaultMetrics.databaseConnections
-        ),
-        cacheHitRate: toSafePercent(
-          adminMetrics?.system?.cache?.hitRate ?? defaultMetrics.cacheHitRate
-        ),
+        totalAgents:
+          numOrNull(adminMetrics?.agents?.total) ??
+          (agentsResult.status === 'fulfilled' ? agents.length : null),
+        runningAgents: numOrNull(adminMetrics?.agents?.active ?? relayHealth?.agents),
+        systemUptime,
+        serverHealth: !relayHealth
+          ? 'unavailable'
+          : relayHealth.status === 'ok'
+            ? 'healthy'
+            : 'warning',
+        memoryUsage: pctOrNull(adminMetrics?.system?.memory?.percentage),
+        cpuUsage: pctOrNull(adminMetrics?.system?.cpu?.usage),
+        diskUsage: pctOrNull(adminMetrics?.system?.disk?.usage),
+        networkTraffic: activityResult.status === 'fulfilled' ? activityEvents.length : null,
+        apiRequests:
+          numOrNull(adminMetrics?.auditLogs?.total) ??
+          (activityResult.status === 'fulfilled' ? activityEvents.length : null),
+        apiErrors:
+          activityResult.status === 'fulfilled'
+            ? activityEvents.filter((e) => {
+                const label =
+                  `${e.type || ''} ${e.eventType || ''} ${e.content || ''}`.toLowerCase();
+                return label.includes('error') || label.includes('fail');
+              }).length
+            : null,
+        databaseConnections: numOrNull(adminMetrics?.system?.database?.connections),
+        cacheHitRate: pctOrNull(adminMetrics?.system?.cache?.hitRate),
       };
 
-      setRelayReachable(!!relayHealth);
+      setRelayReachable(relayConfigured && !!relayHealth);
       setRelayChannels(channels);
       if (!selectedChannelId && channels.length > 0) {
         setSelectedChannelId(channels[0].id);
@@ -438,11 +446,11 @@ export default function ComprehensiveAdminDashboard() {
       setNetworkEventsCount(activityEvents.length);
 
       const derivedAlerts: Alert[] = [];
-      if (!relayHealth) {
+      if (relayConfigured && !relayHealth) {
         derivedAlerts.push({
           id: 'relay-offline',
           level: 'critical',
-          message: `Relay unavailable at ${relayHttpBase}/health`,
+          message: 'Relay health check failed — the configured relay did not respond.',
           timestamp: new Date(),
           resolved: false,
         });
@@ -523,6 +531,10 @@ export default function ComprehensiveAdminDashboard() {
 
   const connectRelaySocket = useCallback(() => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) return;
+    if (!relayWsUrl) {
+      setRelayConnected(false);
+      return;
+    }
 
     try {
       const ws = new WebSocket(relayWsUrl);
@@ -716,7 +728,10 @@ export default function ComprehensiveAdminDashboard() {
           icon: <Users className="h-6 w-6" />,
           link: '/admin/user-management',
           color: 'bg-blue-500',
-          count: adminMetricsAvailable ? metrics?.totalUsers || 0 : '—',
+          count:
+            adminMetricsAvailable && metrics?.totalUsers != null
+              ? metrics.totalUsers
+              : 'Unavailable',
         },
         {
           title: 'Agent Management',
@@ -724,7 +739,10 @@ export default function ComprehensiveAdminDashboard() {
           icon: <Bot className="h-6 w-6" />,
           link: '/admin/agent-management',
           color: 'bg-green-500',
-          count: adminMetricsAvailable ? metrics?.runningAgents || 0 : '—',
+          count:
+            adminMetricsAvailable && metrics?.runningAgents != null
+              ? metrics.runningAgents
+              : 'Unavailable',
         },
         {
           title: 'Feature Flags',
@@ -745,7 +763,10 @@ export default function ComprehensiveAdminDashboard() {
           icon: <BarChart3 className="h-6 w-6" />,
           link: '/admin/system-metrics',
           color: 'bg-purple-500',
-          count: adminMetricsAvailable ? `${metrics?.cpuUsage || 0}%` : '—',
+          count:
+            adminMetricsAvailable && metrics?.cpuUsage != null
+              ? `${metrics.cpuUsage}%`
+              : 'Unavailable',
         },
         {
           title: 'API Analytics',
@@ -753,7 +774,10 @@ export default function ComprehensiveAdminDashboard() {
           icon: <Activity className="h-6 w-6" />,
           link: '/admin/api-analytics',
           color: 'bg-orange-500',
-          count: adminMetricsAvailable ? metrics?.apiRequests || 0 : '—',
+          count:
+            adminMetricsAvailable && metrics?.apiRequests != null
+              ? metrics.apiRequests
+              : 'Unavailable',
         },
         {
           title: 'Audit Logs',
@@ -781,7 +805,10 @@ export default function ComprehensiveAdminDashboard() {
           icon: <Database className="h-6 w-6" />,
           link: '/admin/database',
           color: 'bg-indigo-500',
-          count: adminMetricsAvailable ? metrics?.databaseConnections || 0 : '—',
+          count:
+            adminMetricsAvailable && metrics?.databaseConnections != null
+              ? metrics.databaseConnections
+              : 'Unavailable',
         },
         {
           title: 'Backup & Restore',
@@ -924,11 +951,13 @@ export default function ComprehensiveAdminDashboard() {
                 <TrendingUp className="h-4 w-4 text-emerald-500" />
               </div>
               <div className="text-2xl font-semibold text-slate-900">
-                {metrics.totalUsers.toLocaleString()}
+                {fmtCount(metrics.totalUsers)}
               </div>
               <div className="text-xs text-slate-500">Total Users</div>
               <div className="mt-2 text-xs text-slate-500">
-                {metrics.activeUsers} active right now
+                {metrics.activeUsers === null
+                  ? 'Active count unavailable'
+                  : `${metrics.activeUsers} active right now`}
               </div>
             </div>
             <div className="bg-white rounded-md border border-slate-200/70 p-4 shadow-sm">
@@ -936,9 +965,15 @@ export default function ComprehensiveAdminDashboard() {
                 <Bot className="h-5 w-5 text-emerald-600" />
                 <Activity className="h-4 w-4 text-emerald-500" />
               </div>
-              <div className="text-2xl font-semibold text-slate-900">{metrics.totalAgents}</div>
+              <div className="text-2xl font-semibold text-slate-900">
+                {fmtValue(metrics.totalAgents)}
+              </div>
               <div className="text-xs text-slate-500">Total Agents</div>
-              <div className="mt-2 text-xs text-slate-500">{metrics.runningAgents} running</div>
+              <div className="mt-2 text-xs text-slate-500">
+                {metrics.runningAgents === null
+                  ? 'Running count unavailable'
+                  : `${metrics.runningAgents} running`}
+              </div>
             </div>
             <div className="bg-white rounded-md border border-slate-200/70 p-4 shadow-sm">
               <div className="flex items-center justify-between mb-2">
@@ -946,19 +981,29 @@ export default function ComprehensiveAdminDashboard() {
                 <TrendingUp className="h-4 w-4 text-emerald-500" />
               </div>
               <div className="text-2xl font-semibold text-slate-900">
-                {metrics.apiRequests.toLocaleString()}
+                {fmtCount(metrics.apiRequests)}
               </div>
               <div className="text-xs text-slate-500">API Requests</div>
-              <div className="mt-2 text-xs text-slate-500">{metrics.apiErrors} flagged errors</div>
+              <div className="mt-2 text-xs text-slate-500">
+                {metrics.apiErrors === null
+                  ? 'Error count unavailable'
+                  : `${metrics.apiErrors} flagged errors`}
+              </div>
             </div>
             <div className="bg-white rounded-md border border-slate-200/70 p-4 shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <Building className="h-5 w-5 text-orange-600" />
                 <Activity className="h-4 w-4 text-emerald-500" />
               </div>
-              <div className="text-2xl font-semibold text-slate-900">{metrics.totalWorkspaces}</div>
+              <div className="text-2xl font-semibold text-slate-900">
+                {fmtValue(metrics.totalWorkspaces)}
+              </div>
               <div className="text-xs text-slate-500">Workspaces</div>
-              <div className="mt-2 text-xs text-slate-500">{metrics.activeWorkspaces} active</div>
+              <div className="mt-2 text-xs text-slate-500">
+                {metrics.activeWorkspaces === null
+                  ? 'Active count unavailable'
+                  : `${metrics.activeWorkspaces} active`}
+              </div>
             </div>
           </div>
           <div
@@ -967,7 +1012,9 @@ export default function ComprehensiveAdminDashboard() {
                 ? 'bg-emerald-50 border-emerald-200'
                 : metrics.serverHealth === 'warning'
                   ? 'bg-amber-50 border-amber-200'
-                  : 'bg-rose-50 border-rose-200'
+                  : metrics.serverHealth === 'critical'
+                    ? 'bg-rose-50 border-rose-200'
+                    : 'bg-slate-100 border-slate-200'
             }`}
           >
             <div className="flex items-center gap-3 mb-4">
@@ -975,51 +1022,57 @@ export default function ComprehensiveAdminDashboard() {
                 <Heart className="h-5 w-5 text-emerald-600" />
               ) : metrics.serverHealth === 'warning' ? (
                 <AlertCircle className="h-5 w-5 text-amber-600" />
-              ) : (
+              ) : metrics.serverHealth === 'critical' ? (
                 <XCircle className="h-5 w-5 text-rose-600" />
+              ) : (
+                <AlertCircle className="h-5 w-5 text-slate-400" />
               )}
               <div>
                 <div className="text-sm text-slate-400">System Status</div>
                 <div className="text-lg font-semibold text-slate-900 capitalize">
-                  {metrics.serverHealth}
+                  {metrics.serverHealth === 'unavailable' ? 'Unavailable' : metrics.serverHealth}
                 </div>
               </div>
             </div>
-            <div className="text-xs text-slate-400">Uptime: {metrics.systemUptime}</div>
+            <div className="text-xs text-slate-400">
+              Uptime: {metrics.systemUptime ?? 'Unavailable'}
+            </div>
             <div className="mt-4 space-y-3">
               <div>
                 <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
                   <span>CPU</span>
-                  <span>{metrics.cpuUsage}%</span>
+                  <span>{metrics.cpuUsage === null ? 'Unavailable' : `${metrics.cpuUsage}%`}</span>
                 </div>
                 <div className="h-2 rounded-full bg-slate-800">
                   <div
                     className="h-2 rounded-full bg-indigo-500"
-                    style={{ width: `${metrics.cpuUsage}%` }}
+                    style={{ width: `${metrics.cpuUsage ?? 0}%` }}
                   />
                 </div>
               </div>
               <div>
                 <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
                   <span>Memory</span>
-                  <span>{metrics.memoryUsage}%</span>
+                  <span>
+                    {metrics.memoryUsage === null ? 'Unavailable' : `${metrics.memoryUsage}%`}
+                  </span>
                 </div>
                 <div className="h-2 rounded-full bg-slate-800">
                   <div
                     className="h-2 rounded-full bg-emerald-500"
-                    style={{ width: `${metrics.memoryUsage}%` }}
+                    style={{ width: `${metrics.memoryUsage ?? 0}%` }}
                   />
                 </div>
               </div>
               <div>
                 <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
                   <span>Disk</span>
-                  <span>{metrics.diskUsage}%</span>
+                  <span>{metrics.diskUsage === null ? 'Unavailable' : `${metrics.diskUsage}%`}</span>
                 </div>
                 <div className="h-2 rounded-full bg-slate-800">
                   <div
                     className="h-2 rounded-full bg-amber-500"
-                    style={{ width: `${metrics.diskUsage}%` }}
+                    style={{ width: `${metrics.diskUsage ?? 0}%` }}
                   />
                 </div>
               </div>
@@ -1042,13 +1095,27 @@ export default function ComprehensiveAdminDashboard() {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-4">
             <RelayMetricCard
               title="Relay API"
-              value={relayReachable ? 'Online' : 'Offline'}
-              subtitle={relayReachable ? relayHttpBase : `Unreachable: ${relayHttpBase}`}
+              value={!relayConfigured ? 'Unavailable' : relayReachable ? 'Online' : 'Offline'}
+              subtitle={
+                !relayConfigured
+                  ? 'Relay not configured'
+                  : relayReachable
+                    ? 'Health check OK'
+                    : 'Health check failed'
+              }
             />
             <RelayMetricCard
               title="Relay Socket"
-              value={relayConnected ? 'Connected' : 'Disconnected'}
-              subtitle={relayConnected ? relayWsUrl : 'Open socket to send controls'}
+              value={
+                !relayConfigured ? 'Unavailable' : relayConnected ? 'Connected' : 'Disconnected'
+              }
+              subtitle={
+                !relayConfigured
+                  ? 'Relay not configured'
+                  : relayConnected
+                    ? 'Socket open'
+                    : 'Open socket to send controls'
+              }
             />
             <RelayMetricCard
               title="Activity Stream"
@@ -1062,7 +1129,7 @@ export default function ComprehensiveAdminDashboard() {
             />
             <RelayMetricCard
               title="Agents"
-              value={metrics?.runningAgents || 0}
+              value={metrics?.runningAgents ?? 'Unavailable'}
               subtitle="Observed active agents"
             />
             <RelayMetricCard
@@ -1108,7 +1175,8 @@ export default function ComprehensiveAdminDashboard() {
             <div className="flex gap-2 flex-wrap">
               <button
                 onClick={relayConnected ? disconnectRelaySocket : connectRelaySocket}
-                className={`px-3 py-2 rounded-md text-white flex items-center ${relayConnected ? 'bg-slate-700 hover:bg-slate-800' : 'bg-indigo-600 hover:bg-indigo-700'}`}
+                disabled={!relayConfigured}
+                className={`px-3 py-2 rounded-md text-white flex items-center disabled:opacity-50 ${relayConnected ? 'bg-slate-700 hover:bg-slate-800' : 'bg-indigo-600 hover:bg-indigo-700'}`}
               >
                 {relayConnected ? (
                   <WifiOff className="h-4 w-4 mr-2" />
@@ -1148,9 +1216,10 @@ export default function ComprehensiveAdminDashboard() {
               </button>
             </div>
 
-            <div className="flex flex-col gap-2 text-xs text-slate-400">
-              <div className="flex items-center justify-between gap-2">
-                <span>Relay HTTP</span>
+            {relayConfigured && relayHttpBase && relayWsUrl && (
+              <div className="flex flex-col gap-2 text-xs text-slate-400">
+                <div className="flex items-center justify-between gap-2">
+                  <span>Relay HTTP</span>
                 <button
                   onClick={() => void copyToClipboard(relayHttpBase, 'Relay HTTP')}
                   className="text-blue-600 hover:text-blue-700"
@@ -1160,14 +1229,15 @@ export default function ComprehensiveAdminDashboard() {
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span>Relay WS</span>
-                <button
-                  onClick={() => void copyToClipboard(relayWsUrl, 'Relay WS')}
-                  className="text-blue-600 hover:text-blue-700"
-                >
-                  Copy
-                </button>
+                  <button
+                    onClick={() => void copyToClipboard(relayWsUrl, 'Relay WS')}
+                    className="text-blue-600 hover:text-blue-700"
+                  >
+                    Copy
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
 
@@ -1395,22 +1465,32 @@ export default function ComprehensiveAdminDashboard() {
           <h3 className="text-lg font-semibold text-slate-900 mb-4">System Totals</h3>
           <div className="grid grid-cols-2 gap-4 text-center">
             <div>
-              <div className="text-2xl font-semibold text-slate-900">{metrics?.systemUptime}</div>
+              <div className="text-2xl font-semibold text-slate-900">
+                {metrics?.systemUptime ?? 'Unavailable'}
+              </div>
               <div className="text-xs text-slate-400">System Uptime</div>
             </div>
             <div>
               <div className="text-2xl font-semibold text-slate-900">
-                {metrics?.databaseConnections}
+                {fmtValue(metrics?.databaseConnections)}
               </div>
               <div className="text-xs text-slate-400">DB Connections</div>
             </div>
             <div>
-              <div className="text-2xl font-semibold text-slate-900">{metrics?.cacheHitRate}%</div>
+              <div className="text-2xl font-semibold text-slate-900">
+                {metrics?.cacheHitRate === null || metrics?.cacheHitRate === undefined
+                  ? 'Unavailable'
+                  : `${metrics.cacheHitRate}%`}
+              </div>
               <div className="text-xs text-slate-400">Cache Hit Rate</div>
             </div>
             <div>
               <div className="text-2xl font-semibold text-slate-900">
-                {(((metrics?.apiErrors || 0) / (metrics?.apiRequests || 1)) * 100).toFixed(2)}%
+                {metrics?.apiErrors === null ||
+                metrics?.apiErrors === undefined ||
+                !metrics?.apiRequests
+                  ? 'Unavailable'
+                  : `${((metrics.apiErrors / metrics.apiRequests) * 100).toFixed(2)}%`}
               </div>
               <div className="text-xs text-slate-400">Error Rate</div>
             </div>
@@ -1424,7 +1504,7 @@ export default function ComprehensiveAdminDashboard() {
           <p className="text-sm">
             Platform metrics are unavailable — the admin metrics endpoint did not respond, so
             user, workspace, and agent totals cannot be shown right now. They are displayed as
-            “—” instead of 0 until the API responds.
+            “Unavailable” instead of 0 until the API responds.
           </p>
         </div>
       )}
@@ -1480,13 +1560,12 @@ export default function ComprehensiveAdminDashboard() {
               <Users className="h-8 w-8 text-blue-500" />
               <TrendingUp className="h-5 w-5 text-green-500" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">
-              {adminMetricsAvailable ? metrics.totalUsers.toLocaleString() : '—'}
-            </div>
+            <div className="text-2xl font-bold text-gray-900">{fmtCount(metrics.totalUsers)}</div>
             <div className="text-sm text-slate-500">Total Users</div>
-            <div className="mt-2 text-xs text-green-600 flex items-center">
-              <ArrowUp className="h-3 w-3 mr-1" />
-              12% from last month
+            <div className="mt-2 text-xs text-slate-500">
+              {metrics.activeUsers === null
+                ? 'Active count unavailable'
+                : `${metrics.activeUsers} active right now`}
             </div>
           </div>
 
@@ -1495,10 +1574,12 @@ export default function ComprehensiveAdminDashboard() {
               <Bot className="h-8 w-8 text-green-500" />
               <Activity className="h-5 w-5 text-green-500" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{metrics.totalAgents}</div>
+            <div className="text-2xl font-bold text-gray-900">{fmtValue(metrics.totalAgents)}</div>
             <div className="text-sm text-slate-500">Total Agents</div>
             <div className="mt-2 text-xs text-slate-500">
-              {metrics.runningAgents} currently active
+              {metrics.runningAgents === null
+                ? 'Active count unavailable'
+                : `${metrics.runningAgents} currently active`}
             </div>
           </div>
 
@@ -1507,12 +1588,12 @@ export default function ComprehensiveAdminDashboard() {
               <BarChart3 className="h-8 w-8 text-purple-500" />
               <TrendingUp className="h-5 w-5 text-green-500" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">
-              {metrics.apiRequests.toLocaleString()}
-            </div>
+            <div className="text-2xl font-bold text-gray-900">{fmtCount(metrics.apiRequests)}</div>
             <div className="text-sm text-slate-500">Network Events</div>
             <div className="mt-2 text-xs text-red-600 flex items-center">
-              {metrics.apiErrors} flagged errors
+              {metrics.apiErrors === null
+                ? 'Error count unavailable'
+                : `${metrics.apiErrors} flagged errors`}
             </div>
           </div>
 
@@ -1522,10 +1603,14 @@ export default function ComprehensiveAdminDashboard() {
               <Activity className="h-5 w-5 text-green-500" />
             </div>
             <div className="text-2xl font-bold text-gray-900">
-              {adminMetricsAvailable ? metrics.totalWorkspaces : '—'}
+              {fmtValue(metrics.totalWorkspaces)}
             </div>
             <div className="text-sm text-slate-500">Workspaces</div>
-            <div className="mt-2 text-xs text-slate-500">{metrics.activeWorkspaces} active</div>
+            <div className="mt-2 text-xs text-slate-500">
+              {metrics.activeWorkspaces === null
+                ? 'Active count unavailable'
+                : `${metrics.activeWorkspaces} active`}
+            </div>
           </div>
         </div>
       )}

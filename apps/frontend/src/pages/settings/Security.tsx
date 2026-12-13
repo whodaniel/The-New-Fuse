@@ -15,6 +15,8 @@ import {
   WorkspaceSubAccessMember,
 } from '@/api/workspace';
 import { useWorkspace } from '@/hooks/useWorkspace';
+import { useAuthorization } from '@/hooks/useAuthorization';
+import { useAuth } from '@/providers/AuthProvider';
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 
@@ -23,6 +25,14 @@ const ACCESS_ROLES: WorkspaceManageableRole[] = ['admin', 'member', 'viewer'];
 export default function Security() {
   const workspaceApi = useMemo(() => new WorkspaceApiService(), []);
   const { currentWorkspace } = useWorkspace();
+  const { isAdmin } = useAuthorization();
+  const { user } = useAuth();
+  const [twoFactorAdvisoryDismissed, setTwoFactorAdvisoryDismissed] = useState(false);
+  // Advisory only — this page changes no account settings. The runtime user
+  // record carries isMFAEnabled when the backend provides it; absent a
+  // positive flag, 2FA is treated as off (matching the toggle below).
+  const twoFactorEnabled = Boolean((user as any)?.isMFAEnabled);
+  const showTwoFactorAdvisory = isAdmin && !twoFactorEnabled && !twoFactorAdvisoryDismissed;
   const [subAccessMembers, setSubAccessMembers] = useState<WorkspaceSubAccessMember[]>([]);
   const [loadingSubAccess, setLoadingSubAccess] = useState(false);
   const [savingSubAccess, setSavingSubAccess] = useState(false);
@@ -136,6 +146,26 @@ export default function Security() {
           <Button>Update Password</Button>
         </CardContent>
       </Card>
+
+      {showTwoFactorAdvisory && (
+        <div
+          role="alert"
+          className="flex items-start justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-4 text-amber-900"
+        >
+          <p className="text-sm">
+            <strong>Two-factor authentication is off for this admin account.</strong> Admin
+            accounts can manage all workspaces and users, so enabling 2FA below is strongly
+            recommended to protect this account.
+          </p>
+          <button
+            type="button"
+            onClick={() => setTwoFactorAdvisoryDismissed(true)}
+            className="shrink-0 text-xs font-medium text-amber-800 underline hover:text-amber-950"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <Card>
         <CardHeader>
