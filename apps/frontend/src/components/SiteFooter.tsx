@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { BuildStamp } from './BuildStamp';
 import { TnfLogo } from './brand/TnfLogo';
 
 export const SiteFooter = () => {
@@ -102,6 +103,11 @@ export const SiteFooter = () => {
             © {new Date().getFullYear()} The New Fuse. All rights reserved. Built for AI agent
             orchestration.
           </p>
+          {/* Build stamp + live API health dot — present on every page via
+              this shared footer, so what's deployed is always visible. */}
+          <div className="mt-3">
+            <BuildStamp />
+          </div>
         </div>
       </div>
     </footer>

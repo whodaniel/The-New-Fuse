@@ -128,6 +128,19 @@ export default defineConfig(({ mode }) => {
     Object.entries(env).filter(([key]) => key.startsWith('VITE_'))
   );
 
+  // Build stamp (same pattern as the poker app's buildFreshness): the
+  // commit SHA and build time are baked into the bundle via `define`
+  // below and rendered in the footer (src/lib/buildInfo.ts), so any page
+  // can be matched to the exact build that produced it. Sources, in
+  // order: VITE_BUILD_SHA / VITE_BUILD_TIME (exported by the deploy
+  // workflow's stamp step), then GITHUB_SHA — which GitHub Actions sets
+  // on every run — so CI builds are stamped even without the workflow
+  // step. Unstamped local builds fall back to 'dev' / build start time.
+  const buildSha =
+    env.VITE_BUILD_SHA || process.env.VITE_BUILD_SHA || process.env.GITHUB_SHA || 'dev';
+  const buildTime =
+    env.VITE_BUILD_TIME || process.env.VITE_BUILD_TIME || new Date().toISOString();
+
   // Smart host detection for HMR
   const getHMRConfig = () => {
     // In development, try to detect the actual host
@@ -339,6 +352,9 @@ export default defineConfig(({ mode }) => {
       },
     },
     define: {
+      // Build stamp — see the buildSha/buildTime note above.
+      __APP_BUILD_SHA__: JSON.stringify(buildSha),
+      __APP_BUILD_TIME__: JSON.stringify(buildTime),
       // Inject environment variables at build time
       __DEPLOYMENT_CONFIG__: JSON.stringify({
         mode,
