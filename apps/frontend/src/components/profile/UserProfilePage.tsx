@@ -3,6 +3,7 @@ import { Bell, Camera, Globe, Lock, Mail, Palette, Save, Shield, User, Zap } fro
 import React, { FormEvent, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { AuthService } from '../../core/services/AuthService';
+import PersonaSection from './PersonaSection';
 import { useAuthorization } from '../../hooks/useAuthorization';
 import { useAuth } from '../../providers/AuthProvider';
 
@@ -448,6 +449,16 @@ const UserProfilePage: React.FC = () => {
               </div>
             </div>
           </div>
+
+          {/* Personas Section — profile-seeded trait customizations the user
+              can forge into agents (see utils/persona for the shared module) */}
+          <PersonaSection
+            ownerKey={profile?.id || user?.id || profile?.email || user?.email || 'anonymous'}
+            displayName={profile?.displayName || user?.name || ''}
+            email={profile?.email || user?.email || ''}
+            bio={profile?.bio || ''}
+            preferences={(profile?.preferences as Record<string, unknown>) ?? null}
+          />
 
           {/* Preferences Section */}
           <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-md shadow-none p-4 fade-in animation-delay-100">

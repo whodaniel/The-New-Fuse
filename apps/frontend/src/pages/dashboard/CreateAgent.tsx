@@ -12,6 +12,7 @@ import {
 import { AGENT_CATALOG } from '@/data/agentCatalog';
 import { useToast } from '@/hooks/useToast';
 import { agentService, type AgentTemplate } from '@/services/AgentService';
+import { takeForgeSeed } from '@/utils/persona';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -458,6 +459,30 @@ const CreateAgent: React.FC = () => {
     });
   };
 
+  // Persona forge handoff: the Profile page's Personas section stashes a
+  // persona seed (name + trait customization) and sends the user here.
+  // Forging a persona IS creating an agent — the seed pre-fills the same
+  // canonical fields a template does; nothing is created until the user
+  // reviews and submits the wizard.
+  useEffect(() => {
+    const seed = takeForgeSeed();
+    if (!seed) return;
+    setConfig((prev) => ({
+      ...prev,
+      name: prev.name || seed.name,
+      systemPrompt: prev.systemPrompt || seed.systemPrompt,
+      soulPrompt: prev.soulPrompt || seed.soul,
+      personalityTraits: prev.personalityTraits.length
+        ? prev.personalityTraits
+        : [...seed.traits],
+    }));
+    toast({
+      title: 'Persona Seed Loaded',
+      description: `Pre-filled from your persona "${seed.name}". Review and create when ready.`,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const templateId = params.get('templateId');
@@ -625,9 +650,14 @@ const CreateAgent: React.FC = () => {
         systemPrompt: config.systemPrompt,
         config: runtimeConfig,
         configuration: runtimeConfig,
+        // Persona content has exactly two canonical homes: the top-level
+        // systemPrompt (→ agents.system_prompt) and config.prompts.soul
+        // (→ agents.config.prompts.soul, inside runtimeConfig above).
+        // Trait customization is canonical in config.traits. The legacy
+        // mirrors (profile.personality, metadata.soulMd, metadata trait
+        // copies) had no readers anywhere and are no longer written.
         profile: {
           about: config.about || config.description,
-          personality: config.personalityTraits.join(', '),
           avatar: config.avatarUrl || undefined,
           emoji: config.avatarEmoji || undefined,
           tags: mergedTags,
@@ -637,13 +667,9 @@ const CreateAgent: React.FC = () => {
         },
         metadata: {
           pfpUrl: config.avatarUrl || undefined,
-          soulMd: config.soulPrompt || undefined,
           skills: config.skills,
           tools: config.tools,
           tags: mergedTags,
-          communicationStyle: config.communicationStyle,
-          personalityTraits: config.personalityTraits,
-          expertiseAreas: config.expertiseAreas,
           createdBy: config.creator || 'user',
           deployment: config.deployment,
           version: config.version,

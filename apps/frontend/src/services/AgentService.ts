@@ -15,6 +15,8 @@ export interface Agent {
   model?: string;
   provider?: string;
   systemPrompt?: string;
+  /** Canonical soul/persona markdown (agents.config.prompts.soul). */
+  soul?: string;
   profile?: Record<string, any>;
   config?: Record<string, any>;
   configuration: Record<string, any>;
@@ -434,6 +436,10 @@ class AgentService {
       model: apiAgent.model || configuration?.llm?.primary?.model,
       provider: apiAgent.provider || configuration?.llm?.primary?.provider,
       systemPrompt: apiAgent.systemPrompt || configuration?.prompts?.system,
+      // Canonical home is config.prompts.soul; metadata.soulMd is the legacy
+      // mirror (no longer written by the creation wizard) kept as a
+      // read-only fallback for agents created before the unification.
+      soul: configuration?.prompts?.soul || apiAgent.metadata?.soulMd,
       config: configuration,
       configuration,
       profile,

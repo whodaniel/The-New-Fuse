@@ -28,6 +28,7 @@ import {
   Play,
   RefreshCw,
   Settings,
+  Sparkles,
   Trash2,
   Zap,
 } from 'lucide-react';
@@ -130,6 +131,12 @@ const AgentDetail: React.FC = () => {
   const [isFetching, setIsFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [agent, setAgent] = useState<AgentDetails | null>(null);
+  // Persona (trait customization) read/edit state — canonical homes are
+  // agents.system_prompt and agents.config.prompts.soul (see utils/persona).
+  const [rawAgent, setRawAgent] = useState<Agent | null>(null);
+  const [personaSystemPrompt, setPersonaSystemPrompt] = useState('');
+  const [personaSoul, setPersonaSoul] = useState('');
+  const [isSavingPersona, setIsSavingPersona] = useState(false);
 
   // Fetch agent from API
   useEffect(() => {
@@ -140,6 +147,9 @@ const AgentDetail: React.FC = () => {
         setIsFetching(true);
         setError(null);
         const fetchedAgent = await agentService.getAgent(id);
+        setRawAgent(fetchedAgent);
+        setPersonaSystemPrompt(fetchedAgent.systemPrompt || '');
+        setPersonaSoul(fetchedAgent.soul || '');
         setAgent(transformAgentToDetails(fetchedAgent));
       } catch (err) {
         console.error('Error fetching agent:', err);
@@ -262,6 +272,49 @@ const AgentDetail: React.FC = () => {
       minute: 'numeric',
       hour12: true,
     });
+  };
+
+  const soulCameFromLegacyMirror = Boolean(
+    rawAgent &&
+      !rawAgent.configuration?.prompts?.soul &&
+      rawAgent.metadata?.soulMd &&
+      personaSoul === rawAgent.metadata?.soulMd
+  );
+
+  const handleSavePersona = async () => {
+    if (!rawAgent || !agent) return;
+    setIsSavingPersona(true);
+    try {
+      const nextConfig = {
+        ...(rawAgent.configuration || {}),
+        prompts: {
+          ...(rawAgent.configuration?.prompts || {}),
+          system: personaSystemPrompt,
+          soul: personaSoul,
+        },
+      };
+      const updated = await agentService.updateAgent(agent.id, {
+        systemPrompt: personaSystemPrompt,
+        config: nextConfig,
+        configuration: nextConfig,
+      });
+      setRawAgent(updated);
+      setPersonaSystemPrompt(updated.systemPrompt || '');
+      setPersonaSoul(updated.soul || '');
+      toast({
+        title: 'Persona Saved',
+        description: 'System prompt and soul now live in their canonical homes.',
+      });
+    } catch (err) {
+      console.error('Failed to save persona:', err);
+      toast({
+        title: 'Error',
+        description: 'Failed to save persona. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSavingPersona(false);
+    }
   };
 
   // Handle agent actions
@@ -499,6 +552,13 @@ const AgentDetail: React.FC = () => {
                 Settings
               </TabsTrigger>
               <TabsTrigger
+                value="persona"
+                className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-blue-500 data-[state=active]:text-white rounded-md px-4 py-2 text-gray-400 transition-all"
+              >
+                <Sparkles className="w-4 h-4 mr-2" />
+                Persona
+              </TabsTrigger>
+              <TabsTrigger
                 value="identity"
                 className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-blue-500 data-[state=active]:text-white rounded-md px-4 py-2 text-gray-400 transition-all"
               >
@@ -721,6 +781,64 @@ const AgentDetail: React.FC = () => {
                       onClick={() => navigate(`/agents/${id}/edit`)}
                     >
                       Edit Configuration
+                    </PremiumButton>
+                  </div>
+                </GlassCard>
+              </motion.div>
+            </TabsContent>
+
+            {/* Persona Tab — the agent's trait customization, read from and
+                written to its canonical homes (system_prompt + config.prompts.soul) */}
+            <TabsContent value="persona" className="space-y-6">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+              >
+                <GlassCard
+                  icon={Sparkles}
+                  title="Persona"
+                  subtitle="Trait customization — system prompt and soul"
+                  gradient="purple"
+                >
+                  <div className="p-4 space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-1">
+                        System Prompt
+                      </label>
+                      <textarea
+                        value={personaSystemPrompt}
+                        onChange={(e) => setPersonaSystemPrompt(e.target.value)}
+                        rows={6}
+                        className="w-full rounded-md bg-black/30 border border-white/10 p-3 text-sm text-gray-100"
+                        placeholder="Define the agent's behavior and instructions..."
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-1">
+                        Soul (Persona Markdown)
+                      </label>
+                      <textarea
+                        value={personaSoul}
+                        onChange={(e) => setPersonaSoul(e.target.value)}
+                        rows={10}
+                        className="w-full rounded-md bg-black/30 border border-white/10 p-3 text-sm text-gray-100 font-mono"
+                        placeholder="# SOUL&#10;- Archetype: ..."
+                      />
+                      {soulCameFromLegacyMirror && (
+                        <p className="text-xs text-amber-300 mt-1">
+                          This soul was written before persona unification and is being read
+                          from its legacy metadata mirror. Saving writes it to the canonical
+                          home (config.prompts.soul).
+                        </p>
+                      )}
+                    </div>
+                    <PremiumButton
+                      variant="gradient"
+                      onClick={handleSavePersona}
+                      disabled={isSavingPersona}
+                    >
+                      {isSavingPersona ? 'Saving...' : 'Save Persona'}
                     </PremiumButton>
                   </div>
                 </GlassCard>
