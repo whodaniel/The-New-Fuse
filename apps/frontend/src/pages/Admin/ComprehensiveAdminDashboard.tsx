@@ -801,6 +801,13 @@ export default function ComprehensiveAdminDashboard() {
           link: '/admin/visualizers',
           color: 'bg-cyan-500',
         },
+        {
+          title: 'Edge Components',
+          description: 'Hub-registered installations and their registration state',
+          icon: <Server className="h-6 w-6" />,
+          link: '/admin/edge-components',
+          color: 'bg-emerald-500',
+        },
       ],
     },
     {

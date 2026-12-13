@@ -147,6 +147,7 @@ const BackupRestore = lazy(() => import('./pages/Admin/BackupRestore'));
 const HarnessCredentials = lazy(() => import('./pages/Admin/HarnessCredentials'));
 const SuperAdminControlPanel = lazy(() => import('./pages/Admin/SuperAdminControlPanel'));
 const VisualizersAdmin = lazy(() => import('./pages/Admin/VisualizersAdmin'));
+const EdgeComponents = lazy(() => import('./pages/Admin/EdgeComponents'));
 const NexusVisualizer = lazy(() => import('./pages/SynapticNexus'));
 const GoogleEcosystemHub = lazy(() => import('./pages/GoogleEcosystemHub'));
 const DynamicUISynthesizer = lazy(() => import('./pages/DynamicUISynthesizer'));
@@ -1242,6 +1243,14 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 element={
                   <RequirePermission roles={['SUPER_ADMIN']}>
                     <VisualizersAdmin />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/admin/edge-components"
+                element={
+                  <RequirePermission roles={['ADMIN', 'SUPER_ADMIN']}>
+                    <EdgeComponents />
                   </RequirePermission>
                 }
               />
