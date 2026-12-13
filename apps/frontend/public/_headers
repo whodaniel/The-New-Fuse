@@ -31,3 +31,7 @@
 
 /favicon.ico
   Cache-Control: public, max-age=86400
+
+/.well-known/tnf-agent-onboarding
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate

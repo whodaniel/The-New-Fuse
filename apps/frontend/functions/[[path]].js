@@ -15,7 +15,12 @@ export async function onRequest(context) {
     });
   }
 
-  if (path === '/robots.txt' || path === '/sitemap.xml' || path === '/.well-known/security.txt') {
+  if (
+    path === '/robots.txt' ||
+    path === '/sitemap.xml' ||
+    path === '/.well-known/security.txt' ||
+    path === '/.well-known/tnf-agent-onboarding'
+  ) {
     return context.env.ASSETS.fetch(context.request);
   }
 
