@@ -15,6 +15,7 @@ import { detectTimezone, normalizeTimezone, timezoneOptions } from '@/utils/time
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Bell,
+  Download,
   Globe,
   HardDrive,
   Key,
@@ -33,7 +34,6 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
-import BackupRestore from './Admin/BackupRestore';
 
 type TabType = 'general' | 'account' | 'appearance' | 'notifications' | 'api' | 'data_storage';
 
@@ -50,7 +50,7 @@ const navItems: NavItem[] = [
     id: 'data_storage',
     label: 'Data & Backups',
     icon: HardDrive,
-    description: 'Storage locations & automated cron',
+    description: 'Your data, preferences & backups',
   },
   { id: 'account', label: 'Account', icon: User, description: 'Profile and security' },
   { id: 'appearance', label: 'Appearance', icon: Palette, description: 'Theme and display' },
@@ -91,7 +91,7 @@ const contentVariants = {
   },
 };
 
-export default function Settings() {
+export default function Settings({ initialTab = 'general' }: { initialTab?: TabType } = {}) {
   const { user } = useAuth();
   // Display name, avatar and timezone derive from the profile record
   // (/api/auth/me) — the same source the Profile page uses. localStorage
@@ -104,7 +104,7 @@ export default function Settings() {
   } = useProfileRecord();
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<TabType>('general');
+  const [activeTab, setActiveTab] = useState<TabType>(initialTab);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -189,6 +189,41 @@ export default function Settings() {
       setTimezone(normalizeTimezone(recordTimezone));
     }
   }, [profile]);
+  const handleExportPreferences = () => {
+    try {
+      const raw = localStorage.getItem('tnf_settings');
+      let preferences: unknown = null;
+      if (raw) {
+        try {
+          preferences = JSON.parse(raw);
+        } catch {
+          preferences = raw;
+        }
+      }
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        account: {
+          displayName: user?.displayName || displayName || null,
+          email: user?.email || email || null,
+        },
+        preferences,
+        fontSize: localStorage.getItem('tnf_font_size'),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'tnf-preferences-export.json';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      toast.success('Preferences downloaded');
+    } catch (error) {
+      console.error('Failed to export preferences', error);
+      toast.error('Could not create the download. Please try again.');
+    }
+  };
 
   const handleSave = async () => {
     setSaveError(null);
@@ -697,7 +732,48 @@ export default function Settings() {
                   animate="visible"
                   exit="exit"
                 >
-                  <BackupRestore />
+                  <GlassCard
+                    icon={HardDrive}
+                    title="Data & Backups"
+                    subtitle="Where your data lives and what you can take with you"
+                    gradient="blue"
+                  >
+                    <div className="space-y-6 mt-6">
+                      <div className="p-4 bg-black/20 rounded-md border border-white/10">
+                        <p className="font-medium text-white">Your workspace data</p>
+                        <p className="text-sm text-gray-400 mt-1">
+                          Projects, prompts, and files in your workspace are stored in TNF&apos;s
+                          cloud database, tied to your account
+                          {user?.email ? ` (${user.email})` : ''}. They are not stored in this
+                          browser and are not part of the preferences download below.
+                        </p>
+                      </div>
+
+                      <div className="p-4 bg-black/20 rounded-md border border-white/10">
+                        <p className="font-medium text-white">Preferences stored in this browser</p>
+                        <p className="text-sm text-gray-400 mt-1">
+                          The settings on the other tabs — language, timezone, notifications,
+                          appearance — are saved in this browser&apos;s local storage. You can
+                          download a copy of them as JSON.
+                        </p>
+                        <div className="pt-4">
+                          <PremiumButton onClick={handleExportPreferences} icon={Download}>
+                            Download my preferences (JSON)
+                          </PremiumButton>
+                        </div>
+                      </div>
+
+                      <div className="p-4 bg-black/20 rounded-md border border-white/10">
+                        <p className="font-medium text-white">Server backups</p>
+                        <p className="text-sm text-gray-400 mt-1">
+                          TNF&apos;s servers are backed up by platform operations. A self-serve
+                          backup or snapshot feature for personal accounts is not available yet —
+                          when it ships, it will appear on this page. There is nothing to configure
+                          here in the meantime.
+                        </p>
+                      </div>
+                    </div>
+                  </GlassCard>
                 </motion.div>
               )}
             </AnimatePresence>

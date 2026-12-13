@@ -1467,6 +1467,14 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 }
               />
               <Route
+                path="/settings/data"
+                element={
+                  <RequireMemberAccess>
+                    <Settings initialTab="data_storage" />
+                  </RequireMemberAccess>
+                }
+              />
+              <Route
                 path="/settings/general"
                 element={
                   <RequireMemberAccess>
