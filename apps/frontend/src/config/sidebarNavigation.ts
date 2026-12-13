@@ -7,84 +7,96 @@ import {
   Brain,
   Briefcase,
   Bug,
-  Building2,
   ClipboardList,
   Clock,
   Compass,
   Cpu,
   CreditCard,
+  Database,
   Eye,
   Gamepad2,
-  Gauge,
   Globe,
+  Grip,
   LayoutDashboard,
   Library,
   Lightbulb,
   MessageSquare,
+  Network,
   Package,
-  Power,
-  Scale,
   ScrollText,
   Settings,
-  Shapes,
   Shield,
-  Sparkles,
   Users,
-  Wand2,
   Workflow,
   Zap,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 
-export interface SidebarNavBadge {
-  text: string;
-  variant?: 'beta' | 'admin' | 'new' | 'experimental';
-}
-
 export interface SidebarNavChildItem {
   name: string;
   href: string;
   icon: ComponentType<{ className?: string }>;
-  section?: 'core' | 'operations' | 'build' | 'advanced';
+  section?: 'dashboard' | 'workspace' | 'forge' | 'nexus' | 'apex' | 'advanced';
   access?: 'public' | 'authenticated';
   requiredRoles?: string[];
-  badge?: SidebarNavBadge;
 }
 
 export interface SidebarNavItem {
   name: string;
   href: string;
   icon: ComponentType<{ className?: string }>;
-  section: 'core' | 'operations' | 'build' | 'advanced';
+  section: 'dashboard' | 'workspace' | 'forge' | 'nexus' | 'apex' | 'advanced';
   access?: 'public' | 'authenticated';
   requiredRoles?: string[];
   children?: SidebarNavChildItem[];
-  badge?: SidebarNavBadge;
 }
 
-// Canonical sidebar — Reorganized for navigation clarity and critical ops visibility (2026-09-17)
-// Sections: Core (daily work), Operations (governance/ops), Build & Ecosystem (agents/tools), Advanced (power features)
-const SIDEBAR_NAVIGATION_ITEMS: SidebarNavItem[] = [
-  // ===== CORE: Daily execution and collaboration =====
+// Canonical sidebar source of truth for PremiumLayout surfaces.
+// IA: Dashboard (overview), Workspace (day-to-day), Forge (build/AI), Nexus (ecosystem), Apex (governance).
+export const SIDEBAR_NAVIGATION: SidebarNavItem[] = [
+  // DASHBOARD: Overview & Trends
   {
     name: 'Home',
     href: '/dashboard',
     icon: LayoutDashboard,
-    section: 'core',
+    section: 'dashboard',
     access: 'authenticated',
   },
+  {
+    name: 'Personal Intelligence',
+    href: '/platform',
+    icon: Brain,
+    section: 'dashboard',
+    access: 'authenticated',
+  },
+  {
+    name: 'Timeline',
+    href: '/timeline',
+    icon: Activity,
+    section: 'advanced',
+    access: 'authenticated',
+  },
+  {
+    name: 'Analytics',
+    href: '/analytics',
+    icon: BarChart3,
+    section: 'advanced',
+    access: 'authenticated',
+  },
+
+  // WORKSPACE: Daily Operations
   {
     name: 'Chat',
     href: '/chat',
     icon: MessageSquare,
-    section: 'core',
+    section: 'workspace',
     access: 'authenticated',
   },
   {
     name: 'Workspace',
     href: '/workspace/overview',
     icon: Briefcase,
-    section: 'core',
+    section: 'workspace',
     access: 'authenticated',
     children: [
       {
@@ -116,85 +128,205 @@ const SIDEBAR_NAVIGATION_ITEMS: SidebarNavItem[] = [
   {
     name: 'Projects & Threads',
     href: '/workspace/projects',
-    icon: Briefcase,
-    section: 'core',
+    icon: Users,
+    section: 'workspace',
     access: 'authenticated',
   },
   {
     name: 'Tasks',
     href: '/tasks',
     icon: ClipboardList,
-    section: 'core',
+    section: 'workspace',
+    access: 'authenticated',
+  },
+  {
+    name: 'Suggestions',
+    href: '/suggestions',
+    icon: Lightbulb,
+    section: 'advanced',
     access: 'authenticated',
   },
 
-  // ===== OPERATIONS: Fleet control, audit, system health, admin, and settings =====
+  // WORKSPACE: Daily Operations
   {
-    name: 'Live Operations',
-    href: '/dashboard/live-ops',
-    icon: Activity,
-    section: 'operations',
+    name: 'AI Portal',
+    href: '/ai-portal',
+    icon: Cpu,
+    section: 'forge',
+    access: 'authenticated',
+  },
+  { name: 'Agent Fleet', href: '/agents', icon: Bot, section: 'forge', access: 'authenticated' },
+  { name: 'Games & Arena', href: '/games', icon: Gamepad2, section: 'forge', access: 'authenticated' },
+  {
+    name: 'Computer Use',
+    href: '/computer-use',
+    icon: Globe,
+    section: 'forge',
     access: 'authenticated',
   },
   {
-    name: 'Fleet Control',
+    name: 'Workflows',
+    href: '/workflows',
+    icon: Workflow,
+    section: 'forge',
+    access: 'authenticated',
+  },
+  {
+    name: 'Durable Tasks',
+    href: '/durable-tasks',
+    icon: Zap,
+    section: 'forge',
+    access: 'authenticated',
+  },
+  {
+    name: 'Durable Runs',
+    href: '/runs',
+    icon: Activity,
+    section: 'forge',
+    access: 'authenticated',
+  },
+  {
+    name: 'Schedules',
+    href: '/schedules',
+    icon: Clock,
+    section: 'forge',
+    access: 'authenticated',
+  },
+
+  // NEXUS: Ecosystem & Knowledge
+  {
+    name: 'Synaptic Nexus',
+    href: '/workflows/nexus',
+    icon: Network,
+    section: 'nexus',
+    access: 'authenticated',
+  },
+  {
+    name: 'System Lexicon',
+    href: '/workflows/nexus?layer=lexicon',
+    icon: BookOpen,
+    section: 'nexus',
+    access: 'authenticated',
+  },
+
+  {
+    name: 'Marketplace',
+    href: '/marketplace',
+    icon: Package,
+    section: 'nexus',
+    access: 'public',
+  },
+  {
+    name: 'Sovereign Memory',
+    href: '/workflows/nexus?layer=memory',
+    icon: Database,
+    section: 'nexus',
+    access: 'authenticated',
+  },
+  { name: 'MCP Hub', href: '/mcp-hub', icon: Boxes, section: 'nexus', access: 'authenticated' },
+  { name: 'Docs', href: '/docs', icon: Library, section: 'nexus', access: 'public' },
+
+  // APEX: Governance & Control
+  {
+    name: 'Command Core',
     href: '/command-center',
-    icon: Power,
-    section: 'operations',
+    icon: Zap,
+    section: 'apex',
     access: 'authenticated',
     requiredRoles: ['SUPER_ADMIN'],
-    badge: { text: 'Admin-only', variant: 'admin' },
   },
   {
-    name: 'System Audit',
+    name: 'Observatory',
+    href: '/workflows/nexus?layer=topology&from=observatory',
+    icon: Eye,
+    section: 'apex',
+    access: 'authenticated',
+  },
+  {
+    name: 'Audit Logs',
     href: '/admin/audit-logs',
     icon: ScrollText,
-    section: 'operations',
+    section: 'apex',
     access: 'authenticated',
-    requiredRoles: ['SUPER_ADMIN'],
-    badge: { text: 'Admin-only', variant: 'admin' },
-  },
-  {
-    name: 'System Health',
-    href: '/admin/system-health',
-    icon: Activity,
-    section: 'operations',
-    access: 'authenticated',
-    requiredRoles: ['SUPER_ADMIN'],
-    badge: { text: 'Admin-only', variant: 'admin' },
-  },
-  {
-    name: 'Agency',
-    href: '/agency/dashboard',
-    icon: Building2,
-    section: 'operations',
-    access: 'authenticated',
-    requiredRoles: ['SUPER_ADMIN', 'ADMIN', 'AGENCY_OWNER', 'AGENCY_ADMIN', 'AGENCY_MANAGER'],
-    children: [
-      {
-        name: 'Agency Dashboard',
-        href: '/agency/dashboard',
-        icon: LayoutDashboard,
-        access: 'authenticated',
-        requiredRoles: ['SUPER_ADMIN', 'ADMIN', 'AGENCY_OWNER', 'AGENCY_ADMIN', 'AGENCY_MANAGER'],
-      },
-      {
-        name: 'Agency Onboarding',
-        href: '/agency/onboard',
-        icon: Sparkles,
-        access: 'authenticated',
-      },
-    ],
   },
   {
     name: 'Admin',
     href: '/admin',
     icon: Shield,
-    section: 'operations',
+    section: 'apex',
     access: 'authenticated',
     requiredRoles: ['SUPER_ADMIN', 'ADMIN', 'AGENCY_OWNER', 'AGENCY_ADMIN'],
-    badge: { text: 'Admin-only', variant: 'admin' },
     children: [
+      {
+        name: 'Command Center',
+        href: '/command-center',
+        icon: Zap,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN', 'ADMIN', 'AGENCY_OWNER', 'AGENCY_ADMIN'],
+      },
+      {
+        name: 'Observatory',
+        href: '/workflows/nexus?layer=topology&from=observatory',
+        icon: Eye,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN'],
+      },
+      {
+        name: 'Audit Logs',
+        href: '/admin/audit-logs',
+        icon: ScrollText,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN'],
+      },
+      {
+        name: 'System Health',
+        href: '/admin/system-health',
+        icon: Activity,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN'],
+      },
+      {
+        name: 'System Metrics',
+        href: '/admin/system-metrics',
+        icon: BarChart3,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN'],
+      },
+      {
+        name: 'Live View',
+        href: '/live-view',
+        icon: Eye,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN'],
+      },
+      {
+        name: 'AI Command Center',
+        href: '/command-center?tab=streams',
+        icon: Cpu,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN'],
+      },
+      {
+        name: 'Platform Parity',
+        href: '/platform-parity',
+        icon: Grip,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN', 'ADMIN'],
+      },
+      {
+        name: 'Admin Dashboard',
+        href: '/admin',
+        icon: Shield,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN', 'ADMIN', 'AGENCY_OWNER', 'AGENCY_ADMIN'],
+      },
+      {
+        name: 'Super Admin Panel',
+        href: '/admin/control-panel',
+        icon: Shield,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN'],
+      },
       {
         name: 'Users',
         href: '/admin/users',
@@ -203,16 +335,58 @@ const SIDEBAR_NAVIGATION_ITEMS: SidebarNavItem[] = [
         requiredRoles: ['SUPER_ADMIN', 'ADMIN', 'AGENCY_OWNER', 'AGENCY_ADMIN'],
       },
       {
+        name: 'User Management (Full)',
+        href: '/admin/user-management',
+        icon: Users,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN'],
+      },
+      {
         name: 'Workspaces',
         href: '/admin/workspaces',
-        icon: Briefcase,
+        icon: Users,
         access: 'authenticated',
         requiredRoles: ['SUPER_ADMIN', 'ADMIN', 'AGENCY_OWNER', 'AGENCY_ADMIN'],
+      },
+      {
+        name: 'Admin Marketplace',
+        href: '/admin/marketplace',
+        icon: Package,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN'],
       },
       {
         name: 'Agent Management',
         href: '/admin/agent-management',
         icon: Bot,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN', 'ADMIN'],
+      },
+      {
+        name: 'Agent Skills',
+        href: '/admin/agents/skills',
+        icon: Zap,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN'],
+      },
+      {
+        name: 'Web Search Providers',
+        href: '/admin/agents/web-search',
+        icon: Globe,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN'],
+      },
+      {
+        name: 'Database',
+        href: '/admin/database',
+        icon: Database,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN', 'ADMIN'],
+      },
+      {
+        name: 'API Analytics',
+        href: '/admin/api-analytics',
+        icon: BarChart3,
         access: 'authenticated',
         requiredRoles: ['SUPER_ADMIN', 'ADMIN'],
       },
@@ -224,267 +398,131 @@ const SIDEBAR_NAVIGATION_ITEMS: SidebarNavItem[] = [
         requiredRoles: ['SUPER_ADMIN', 'ADMIN'],
       },
       {
+        name: 'Admin Settings',
+        href: '/admin/settings',
+        icon: Settings,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN', 'ADMIN'],
+      },
+      {
+        name: 'Admin Layout',
+        href: '/admin/layout',
+        icon: LayoutDashboard,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN'],
+      },
+      {
+        name: 'Backup & Restore',
+        href: '/admin/backup-restore',
+        icon: ScrollText,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN', 'ADMIN'],
+      },
+      {
+        name: 'Harness credentials',
+        href: '/admin/harness-credentials',
+        icon: Shield,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN', 'ADMIN'],
+      },
+      {
         name: 'Feature Flags',
         href: '/admin/feature-flags',
         icon: Zap,
         access: 'authenticated',
         requiredRoles: ['SUPER_ADMIN', 'ADMIN', 'AGENCY_OWNER', 'AGENCY_ADMIN'],
-        badge: { text: 'Experimental', variant: 'experimental' },
       },
       {
-        name: 'Marketplace (Admin)',
-        href: '/admin/marketplace',
-        icon: Package,
+        name: 'Port Management',
+        href: '/admin/port-management',
+        icon: Database,
         access: 'authenticated',
-        requiredRoles: ['SUPER_ADMIN'],
+        requiredRoles: ['SUPER_ADMIN', 'ADMIN'],
       },
     ],
   },
+
+  // ─────────────────────────── SETTINGS ───────────────────────────
   {
     name: 'Settings',
     href: '/settings',
     icon: Settings,
-    section: 'operations',
+    section: 'apex',
     access: 'authenticated',
     children: [
       { name: 'General', href: '/settings', icon: Settings, access: 'authenticated' },
+      {
+        name: 'General Settings',
+        href: '/general-settings',
+        icon: Settings,
+        access: 'authenticated',
+      },
       { name: 'Appearance', href: '/settings/appearance', icon: Compass, access: 'authenticated' },
+      {
+        name: 'Notifications',
+        href: '/settings/notifications',
+        icon: Activity,
+        access: 'authenticated',
+      },
       { name: 'Security', href: '/settings/security', icon: Shield, access: 'authenticated' },
       { name: 'API Keys', href: '/settings/api', icon: Zap, access: 'authenticated' },
       { name: 'Billing', href: '/billing', icon: CreditCard, access: 'authenticated' },
       { name: 'Profile', href: '/user/profile', icon: Users, access: 'authenticated' },
       {
-        name: 'Feedback & Suggestions',
-        href: '/suggestions',
-        icon: Lightbulb,
-        access: 'authenticated',
-      },
-      {
         name: 'LLM Selection',
-        href: '/workspace/settings?tab=chat-model',
+        href: '/workspace-settings/llm-selection',
         icon: Cpu,
         access: 'authenticated',
       },
-    ],
-  },
-
-  // ===== BUILD & ECOSYSTEM: Agent fleet, workflows, tooling, marketplace =====
-  { name: 'Agent Fleet', href: '/agents', icon: Bot, section: 'build', access: 'authenticated' },
-  {
-    name: 'Agent Portal',
-    href: '/agents/portal',
-    icon: Bot,
-    section: 'build',
-    access: 'authenticated',
-  },
-  {
-    name: 'Computer Use',
-    href: '/computer-use',
-    icon: Globe,
-    section: 'build',
-    access: 'authenticated',
-    children: [
-      { name: 'Overview', href: '/computer-use', icon: Globe, access: 'authenticated' },
-      { name: 'Watch Together', href: '/watch-together', icon: Eye, access: 'authenticated' },
-    ],
-  },
-  {
-    name: 'Workflows',
-    href: '/workflows',
-    icon: Workflow,
-    section: 'build',
-    access: 'authenticated',
-    children: [
       {
-        name: 'Builder',
-        href: '/workflows/builder',
-        icon: Wand2,
+        name: 'Debug',
+        href: '/debug',
+        icon: Bug,
         access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN'],
       },
       {
-        name: 'Workflow runs',
-        href: '/workflows',
-        icon: Activity,
+        name: 'Build Info',
+        href: '/build-info',
+        icon: ScrollText,
         access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN'],
       },
       {
-        name: 'Durable Tasks',
-        href: '/durable-tasks',
-        icon: Zap,
+        name: 'Surface Map',
+        href: '/all-pages',
+        icon: Library,
         access: 'authenticated',
-      },
-      {
-        name: 'Cloud Runs',
-        href: '/runs',
-        icon: Activity,
-        access: 'authenticated',
-      },
-      {
-        name: 'Schedules',
-        href: '/schedules',
-        icon: Clock,
-        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN'],
       },
     ],
-  },
-  {
-    name: 'Pattern Studio',
-    href: '/patterns',
-    icon: Shapes,
-    section: 'build',
-    access: 'authenticated',
-    badge: { text: 'New', variant: 'new' },
-  },
-  {
-    name: 'Marketplace',
-    href: '/marketplace',
-    icon: Package,
-    section: 'build',
-    access: 'public',
-  },
-  {
-    name: 'Games & Arena',
-    href: '/games',
-    icon: Gamepad2,
-    section: 'build',
-    access: 'authenticated',
-  },
-  {
-    name: 'MCP Hub',
-    href: '/mcp-hub',
-    icon: Boxes,
-    section: 'build',
-    access: 'authenticated',
-  },
-  {
-    name: 'Dynamic UI',
-    href: '/dynamic-ui',
-    icon: Sparkles,
-    section: 'build',
-    access: 'authenticated',
-    badge: { text: 'Experimental', variant: 'experimental' },
-  },
-  {
-    name: 'Google Ecosystem Hub',
-    href: '/google-hub',
-    icon: Sparkles,
-    section: 'build',
-    access: 'authenticated',
-    badge: { text: 'Gemini', variant: 'new' },
-  },
-
-  // ===== ADVANCED: Power features, visibility, and diagnostics =====
-  {
-    name: 'Truth & Attribution',
-    href: '/truth-attribution',
-    icon: Scale,
-    section: 'advanced',
-    access: 'authenticated',
-    badge: { text: 'Veritas', variant: 'new' },
-  },
-  {
-    name: 'LiveView',
-    href: '/live-view',
-    icon: Eye,
-    section: 'advanced',
-    access: 'authenticated',
-    requiredRoles: ['SUPER_ADMIN'],
-    badge: { text: 'Beta', variant: 'beta' },
-  },
-  {
-    name: 'Timeline',
-    href: '/timeline',
-    icon: Activity,
-    section: 'advanced',
-    access: 'authenticated',
-  },
-  {
-    name: 'Analytics',
-    href: '/analytics',
-    icon: BarChart3,
-    section: 'advanced',
-    access: 'authenticated',
-  },
-  {
-    name: 'Personal Intel (Local)',
-    href: '/platform',
-    icon: Brain,
-    section: 'advanced',
-    access: 'authenticated',
-  },
-  {
-    name: 'Concordance',
-    href: '/visualizations/concordance',
-    icon: BookOpen,
-    section: 'advanced',
-    access: 'authenticated',
-  },
-  {
-    // pages/Visualizations.tsx — Master Clock / cron-ring / fleet telemetry.
-    // It was only reachable via routes/core.routes.tsx, a module with zero
-    // importers, so the surface existed but no user could navigate to it.
-    name: 'Fleet Telemetry',
-    href: '/visualizations/telemetry',
-    icon: Gauge,
-    section: 'advanced',
-    access: 'authenticated',
-    badge: { text: 'Beta', variant: 'beta' },
-  },
-  {
-    name: 'Debug',
-    href: '/debug',
-    icon: Bug,
-    section: 'advanced',
-    access: 'authenticated',
-    requiredRoles: ['SUPER_ADMIN'],
-    badge: { text: 'Admin-only', variant: 'admin' },
-  },
-  {
-    name: 'Docs',
-    href: '/docs',
-    icon: Library,
-    section: 'advanced',
-    access: 'public',
   },
 ];
 
-// `/debug` only exists when import.meta.env.DEV (see ComprehensiveRouter).
-export const SIDEBAR_NAVIGATION: SidebarNavItem[] = import.meta.env.DEV
-  ? SIDEBAR_NAVIGATION_ITEMS
-  : SIDEBAR_NAVIGATION_ITEMS.filter((item) => item.href !== '/debug');
-
 export interface SidebarSectionGroup {
-  id: 'core' | 'operations' | 'build' | 'advanced';
+  id: 'core' | 'build' | 'ops';
   label: string;
   description: string;
   sections: SidebarNavItem['section'][];
-  collapsible?: boolean;
 }
 
 export const SIDEBAR_SECTION_GROUPS: SidebarSectionGroup[] = [
   {
     id: 'core',
-    label: 'Core',
+    label: 'Workspace',
     description: 'Daily execution and collaboration',
-    sections: ['core'],
-  },
-  {
-    id: 'operations',
-    label: 'Operations',
-    description: 'Fleet control, audit, system health, admin controls, and settings',
-    sections: ['operations'],
+    sections: ['workspace'],
   },
   {
     id: 'build',
-    label: 'Build & Ecosystem',
-    description: 'Agents, workflows, computer use, marketplace, and tooling',
-    sections: ['build'],
+    label: 'Build + Knowledge',
+    description: 'Build systems and navigate network intelligence',
+    sections: ['forge', 'nexus'],
   },
   {
-    id: 'advanced',
-    label: 'Advanced',
-    description: 'LiveView, timeline, analytics, concordance, and diagnostics',
-    sections: ['advanced'],
-    collapsible: true,
+    id: 'ops',
+    label: 'Operations',
+    description: 'Agency, governance, admin controls, and diagnostics',
+    sections: ['apex', 'advanced'],
   },
 ];

@@ -1,20 +1,16 @@
-import { Suspense, lazy, useEffect, type ReactNode } from 'react';
+import { Suspense, lazy, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { isFairtableFeatureEnabled } from './config/featureFlags';
 import { LEGACY_REDIRECTS } from './config/legacyRedirects';
-// Canonical route -> surface classification. Shared with AppShell so a canvas
-// route is declared once and both the layout choice and the shell's padding
-// follow from it. See config/surfaceLayout.ts for the incident history.
-import { hasOwnLayout as routeHasOwnLayout } from './config/surfaceLayout';
-import { useAuth } from './hooks/useAuth';
 // Lazy load layouts for code splitting
+const PerpetualStatus = lazy(() => import('./pages/PerpetualStatus'));
 const SystemStatus = lazy(() => import('./pages/SystemStatus'));
-const AppShell = lazy(() => import('./layouts/AppShell').then((m) => ({ default: m.AppShell })));
+const LaunchpadDashboard = lazy(() => import('./pages/LaunchpadDashboard'));
+const PremiumLayout = lazy(() => import('./layouts/PremiumLayout'));
 const PublicLayout = lazy(() => import('./layouts/PublicLayout'));
 const FullscreenBrandLayout = lazy(() => import('./layouts/FullscreenBrandLayout'));
 
 // Core components (keep loaded)
-import AuthHandoffPage from './pages/auth/AuthHandoff';
 import LoginPage from './pages/auth/Login';
 import RegisterPage from './pages/auth/Register';
 import TestPage from './pages/Test';
@@ -23,10 +19,11 @@ import TestPage from './pages/Test';
 const DocsPage = lazy(() => import('./pages/Docs'));
 
 import { AgentTruthLayer } from './components/AgentTruthLayer';
-import RequireMembership, { MemberTier } from './components/auth/RequireMembership';
+import RequireMembership from './components/auth/RequireMembership';
 import RequirePermission from './components/auth/RequirePermission';
 import ErrorBoundary from './components/ErrorBoundary';
 import RequireAuth from './components/RequireAuth';
+import { useAuth } from './hooks/useAuth';
 
 // Lazy load heavy components for better performance
 const WorkspaceAnalytics = lazy(() => import('./pages/workspace/WorkspaceAnalytics'));
@@ -37,21 +34,24 @@ const GraphDemo = lazy(() =>
   import('./pages/graph-demo').then((module) => ({ default: module.GraphDemo }))
 );
 const TasksPage = lazy(() => import('./pages/Tasks/TasksPage'));
-const DurableCompute = lazy(() => import('./pages/DurableCompute'));
 const DurableTasksPage = lazy(() => import('./pages/durable-tasks/DurableTasksPage'));
-const RunsPage = lazy(() => import('./pages/durable-tasks/RunsPage'));
-const RunDetailPage = lazy(() => import('./pages/durable-tasks/RunDetailPage'));
-const SchedulesPage = lazy(() => import('./pages/durable-tasks/SchedulesPage'));
-const GoogleEcosystemHub = lazy(() => import('./pages/GoogleEcosystemHub'));
-const TruthAttributionPage = lazy(() => import('./pages/TruthAttributionPage'));
+const DurableRunsPage = lazy(() => import('./pages/durable-tasks/RunsPage'));
+const DurableRunDetailPage = lazy(() => import('./pages/durable-tasks/RunDetailPage'));
+const DurableSchedulesPage = lazy(() => import('./pages/durable-tasks/SchedulesPage'));
 const AgencyDashboard = lazy(() => import('./pages/Agency/AgencyDashboard'));
-
 const AgencyOnboarding = lazy(() => import('./pages/Agency/AgencyOnboarding'));
 const MCPHub = lazy(() => import('./pages/mcp/MCPHub'));
 const A2AControl = lazy(() => import('./pages/A2AControl'));
 const ExecutionConsole = lazy(() => import('./pages/workflow-pages/ExecutionConsole'));
 const AgentIdentity = lazy(() => import('./pages/Agents/AgentIdentity'));
+const SystemObservatory = lazy(() => import('./pages/SystemObservatory'));
 const ConcordanceViewerPage = lazy(() => import('./pages/ConcordanceViewer'));
+const KnowledgeHubPage = lazy(() =>
+  import('./pages/KnowledgeHub').then((m) => ({ default: m.KnowledgeHub }))
+);
+const SophisticatedTNFHub = lazy(() =>
+  import('./pages/Hub/SophisticatedTNFHub').then((m) => ({ default: m.SophisticatedTNFHub }))
+);
 const LLMRankingsDashboard = lazy(() => import('./pages/LLMRankingsDashboard'));
 const CommandCore = lazy(() => import('./pages/CommandCore'));
 const SystemHealth = lazy(() => import('./pages/Admin/SystemHealth'));
@@ -62,20 +62,18 @@ const AgentsPage = lazy(() => import('./pages/AgentsRevolution')); // REVOLUTION
 const AgentDetail = lazy(() => import('./pages/Agents/Detail'));
 const Workflows = lazy(() => import('./pages/Workflows.tsx'));
 const WorkflowBuilder = lazy(() => import('./pages/workflow-pages/Builder'));
-const Analytics = lazy(() => import('./pages/dashboard/AnalyticsWrapper'));
+const WorkflowNexus = lazy(() => import('./pages/SynapticNexus'));
+const Analytics = lazy(() => import('./pages/dashboard/Analytics'));
 const Dashboard = lazy(() => import('./pages/dashboard/TNFConsoleDashboard'));
-const LiveOpsPage = lazy(() => import('./pages/dashboard/LiveOpsPage'));
 const ComputerUsePage = lazy(() => import('./pages/ComputerUsePage'));
-const WatchTogetherPage = lazy(() => import('./pages/WatchTogetherPage'));
-const Settings = lazy(() => import('./pages/settings/index'));
+const Settings = lazy(() => import('./pages/Settings'));
 const SettingsGeneral = lazy(() => import('./pages/settings/General'));
 const SettingsAppearance = lazy(() => import('./pages/settings/Appearance'));
+const SettingsNotifications = lazy(() => import('./pages/settings/Notifications'));
 const SettingsSecurity = lazy(() => import('./pages/settings/Security'));
 const SettingsAPI = lazy(() => import('./pages/settings/API'));
-const SettingsCredentials = lazy(() => import('./pages/settings/Credentials'));
 const WorkspaceOverview = lazy(() => import('./pages/workspace/Overview'));
 const ProjectView = lazy(() => import('./pages/Projects/ProjectView'));
-const ProjectDetail = lazy(() => import('./pages/Projects/ProjectDetail'));
 const WorkspaceMembers = lazy(() => import('./pages/workspace/Members'));
 const NFTMarketplacePage = lazy(() => import('./pages/Agents/NFTMarketplacePage'));
 const RevenueDashboardPage = lazy(() => import('./pages/Agents/RevenueDashboardPage'));
@@ -90,6 +88,7 @@ const DatasetsWorkbenchPage = lazy(() => import('./pages/Datasets/DatasetsWorkbe
 const HostingControlCenterPage = lazy(() => import('./pages/Hosting/HostingControlCenter'));
 const MarketplaceDashboard = lazy(() => import('./pages/Marketplace'));
 const MarketplacePublicPage = lazy(() => import('./pages/Marketplace/MarketplacePublicPage'));
+const GamesHub = lazy(() => import('./pages/GamesHub'));
 
 const VirtualLibrary = lazy(() => import('./pages/VirtualLibrary/VirtualLibraryPage'));
 
@@ -124,6 +123,8 @@ const PlanDetailPage = lazy(() => import('./pages/Plans/Detail'));
 
 // Timeline components
 const TimelinePage = lazy(() => import('./pages/Timeline'));
+const MacroTimelinePage = lazy(() => import('./pages/Timeline/MacroTimelinePage'));
+const TimelineModulePage = lazy(() => import('./pages/Timeline/TimelineModulePage'));
 
 // Additional Admin components
 const AdminUserManagement = lazy(() => import('./pages/Admin/UserManagement'));
@@ -137,14 +138,14 @@ const SystemMetricsDashboard = lazy(() => import('./pages/Admin/SystemMetricsDas
 const AgentManagementFull = lazy(() => import('./pages/Admin/AgentManagementFull'));
 const DatabaseAdminPanel = lazy(() => import('./pages/Admin/DatabaseAdminPanel'));
 const APIAnalyticsFull = lazy(() => import('./pages/Admin/APIAnalyticsFull'));
-const FinOpsDashboard = lazy(() => import('./pages/Admin/FinOpsDashboard'));
 const ConfigurationManagement = lazy(() => import('./pages/Admin/ConfigurationManagement'));
 const AuditLogViewer = lazy(() => import('./pages/Admin/AuditLogViewer'));
 const BackupRestore = lazy(() => import('./pages/Admin/BackupRestore'));
 const HarnessCredentials = lazy(() => import('./pages/Admin/HarnessCredentials'));
 const SuperAdminControlPanel = lazy(() => import('./pages/Admin/SuperAdminControlPanel'));
+const NexusVisualizer = lazy(() => import('./pages/SynapticNexus'));
+const GoogleEcosystemHub = lazy(() => import('./pages/GoogleEcosystemHub'));
 const DynamicUISynthesizer = lazy(() => import('./pages/DynamicUISynthesizer'));
-const AIModelObservatoryPage = lazy(() => import('./pages/AIModelObservatory'));
 
 // Unified / scheduler surfaces
 const ScheduleBuilderPage = lazy(() =>
@@ -170,13 +171,9 @@ const ConnectExtensionPage = lazy(() => import('./pages/ConnectExtension'));
 const Pricing = lazy(() => import('./pages/Pricing'));
 const Features = lazy(() => import('./pages/Features'));
 const MasterGraphPage = lazy(() => import('./pages/MasterGraph'));
+const VisualizationsPage = lazy(() => import('./pages/Visualizations'));
 const VisualizationSurfaceViewerPage = lazy(() => import('./pages/VisualizationSurfaceViewer'));
 const TerminalGraphPage = lazy(() => import('./pages/TerminalGraph'));
-// The Master Clock / cron-ring / telemetry engine. It was fully written but
-// unreachable: `/visualizations` hard-redirected to concordance and nothing
-// else mapped here, so the whole surface was dead code. Revived at
-// /visualizations/telemetry (aliased from /telemetry).
-const VisualizationsPage = lazy(() => import('./pages/Visualizations'));
 const TerminalMirrorPage = lazy(() => import('./pages/TerminalMirrorPage'));
 const CodebaseMapPage = lazy(() => import('./pages/CodebaseMap'));
 
@@ -191,8 +188,6 @@ const AIAgentOnboardingPage = lazy(() =>
 
 // Agent Self-Registration Page - For both humans and AI agents to onboard
 const AgentOnboardPage = lazy(() => import('./pages/Agents/Onboard'));
-// Agent Portal - temporal AGENT-account self-service surface
-const AgentPortalPage = lazy(() => import('./pages/Agents/Portal'));
 
 // Workspace components
 
@@ -218,41 +213,53 @@ const TermsOfServicePage = lazy(() => import('./pages/legal/TermsOfService'));
 
 // Additional component pages
 
-// Workflow detail pages (enhanced builder folded into /workflows/builder)
+// Enhanced workflow pages
+const WorkflowsEnhancedPage = lazy(() => import('./pages/WorkflowsEnhanced'));
 const WorkflowDetailPage = lazy(() => import('./pages/workflow-pages/Detail'));
 const WorkflowExecutionPage = lazy(() => import('./pages/workflow-pages/Execution'));
 const WorkflowTemplatesPage = lazy(() => import('./pages/workflow-pages/Templates'));
-
-// AI Agent Orchestration Pattern Studio (packet K) — a Forge surface.
-const PatternsPage = lazy(() => import('./pages/Patterns'));
+const WorkflowBuilderEnhancedPage = lazy(
+  () => import('./pages/workflow-pages/WorkflowBuilderEnhanced')
+);
 
 // Preview pages
 const OnboardingPreviewPage = lazy(() => import('./pages/preview/OnboardingPreview'));
-const CommunityHubPage = lazy(() => import('./pages/Community/CommunityHub'));
-const SupportPage = lazy(() => import('./pages/Support'));
-const MembershipPage = lazy(() => import('./pages/Membership'));
-const OnboardingFlowPage = lazy(() => import('./pages/OnboardingFlow'));
 
 // Remaining specialized settings routes
+const WorkspaceLLMSelectionPage = lazy(
+  () => import('./pages/WorkspaceSettings/ChatSettings/WorkspaceLLMSelection')
+);
+const AgentModelSelectionPage = lazy(
+  () => import('./pages/WorkspaceSettings/AgentConfig/AgentModelSelection')
+);
+
+// Admin tools routes
 const AdminAgentSkillsPage = lazy(() => import('./pages/Admin/Agents/skills'));
 
 // Web Search Selection component
 const WebSearchSelection = lazy(() => import('./pages/Admin/Agents/WebSearchSelection'));
 
 // Additional missing routes from audit
+const GeneralSettingsEmbeddingPage = lazy(
+  () => import('./pages/GeneralSettings/EmbeddingPreference')
+);
+const GeneralSettings = lazy(() => import('./pages/GeneralSettings'));
 const AdminSettings = lazy(() => import('./pages/Admin/AdminSettings'));
 const WorkspaceManagement = lazy(() => import('./pages/Admin/WorkspaceManagement'));
 const AgentDashboard = lazy(() => import('./pages/dashboard/AgentDashboard'));
 const LayoutExamples = lazy(() => import('./pages/Layout/LayoutExamples'));
+const AIAgentDashboard = lazy(() => import('./pages/AIAgentDashboard'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const UserProfilePage = lazy(() => import('./components/profile/UserProfilePage'));
+
+// Main workspace page
+const MainPage = lazy(() => import('./pages/Main'));
 
 // Live View - Real-time AI browser activity viewer
 const LiveViewPage = lazy(() => import('./pages/LiveView'));
 
 // Restored Critical Components from Orphan Audit
 const FairtableDashboard = lazy(() => import('./pages/fairtable/FairtableDashboard'));
-const GamesHub = lazy(() => import('./pages/GamesHub'));
 const AgentTemplatesBrowser = lazy(() => import('./pages/Resources/AgentTemplatesBrowser'));
 const SkillsBrowser = lazy(() => import('./pages/Resources/SkillsBrowser'));
 const WorkflowBrowser = lazy(() => import('./pages/Resources/WorkflowBrowser'));
@@ -263,8 +270,19 @@ const CreateAgent = lazy(() => import('./pages/dashboard/CreateAgent'));
 const BillingPage = lazy(() => import('./pages/Billing'));
 const AdminLayoutConfigurator = lazy(() => import('./pages/Admin/AdminLayoutConfigurator'));
 const LandingPage = lazy(() => import('./pages/Landing'));
+const OnboardingFlowPage = lazy(() => import('./pages/OnboardingFlow'));
 
 // Archived or redundant components removed to resolve duplicates
+
+// Create fallback components for pages that might have import issues
+const LazyPage = ({ name, path }: { name: string; path: string }) => (
+  <div className="p-8 max-w-4xl mx-auto">
+    <h1 className="text-3xl font-bold mb-6">🚀 {name}</h1>
+    <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+      <p className="text-lg mb-4">This is the {name} page.</p>
+    </div>
+  </div>
+);
 
 // Orphan audit router - reachable via specific debug paths
 
@@ -327,6 +345,7 @@ const getIsAppHost = () => {
     host === 'app.thenewfuse.com' ||
     host.startsWith('app.') ||
     host.includes('localhost') ||
+    host === '127.0.0.1' ||
     host.includes('pages.dev')
   );
 };
@@ -393,21 +412,11 @@ const MarketplaceRootRoute = () => {
 
   return <RedirectToStatic to="/" />;
 };
-const RequireMemberAccess = ({
-  children,
-  tiers,
-}: {
-  children: ReactNode;
-  tiers?: MemberTier[];
-}) => (
+const RequireMemberAccess = ({ children }: { children: ReactNode }) => (
   <RequireAuth>
-    <RequireMembership allowedTiers={tiers}>{children}</RequireMembership>
+    <RequireMembership>{children}</RequireMembership>
   </RequireAuth>
 );
-
-// Route surfaces the AGENT temporally-registered identity may access. Everything
-// else keeps the default (AGENT excluded) and bounces agents to the portal.
-const AGENT_ALLOWED_TIERS: MemberTier[] = ['AGENT', 'STARTER', 'PRO', 'ENTERPRISE'];
 
 const WorkspaceScopedOverviewRedirect = () => {
   const { workspaceId } = useParams<{ workspaceId: string }>();
@@ -420,153 +429,8 @@ const WorkspaceScopedOverviewRedirect = () => {
 };
 
 // Remove the old ComprehensiveNavigation component and replace with SmartNavigation
-// M5 (audit site-audit-2026-09-08): route -> document.title resolution.
-// Exported for direct unit verification. Returns null for unmapped routes so
-// static shells and landing pages keep their own titles.
-export const resolveRouteTitle = (pathname: string): string | null => {
-  const routeTitles: Record<string, string> = {
-    // Core Routes
-    '/dashboard': 'Dashboard · The New Fuse',
-    '/dashboard/live-ops': 'Live Operations · The New Fuse',
-    '/live': 'Live Operations · The New Fuse',
-    '/dashboard/agents': 'Agent Dashboard · The New Fuse',
-    '/dashboard/agents/new': 'Create Agent · The New Fuse',
-    '/dashboard/analytics': 'Dashboard Analytics · The New Fuse',
-    '/dashboard/files': 'Files · The New Fuse',
-    '/dashboard/datasets': 'Datasets · The New Fuse',
-    '/chat': 'Chat Hub · The New Fuse',
-    '/chat-page': 'Chat · The New Fuse',
-    '/chats': 'Chats · The New Fuse',
-    '/workspace/overview': 'Workspace Overview · The New Fuse',
-    '/workspace/members': 'Workspace Members · The New Fuse',
-    '/workspace/analytics': 'Workspace Analytics · The New Fuse',
-    '/workspace/settings': 'Workspace Settings · The New Fuse',
-    '/workspace/projects': 'Projects & Threads · The New Fuse',
-    '/tasks': 'Tasks · The New Fuse',
-    '/tasks/new': 'New Task · The New Fuse',
-
-    // Operations Routes
-    '/command-center': 'Fleet Control · The New Fuse',
-    '/admin': 'Admin Console · The New Fuse',
-    '/admin/users': 'User Management · The New Fuse',
-    '/admin/workspaces': 'Workspace Management · The New Fuse',
-    '/admin/agent-management': 'Agent Management · The New Fuse',
-    '/admin/system-health': 'System Health · The New Fuse',
-    '/admin/finops': 'Cost & FinOps · The New Fuse',
-    '/admin/audit-logs': 'Audit Logs · The New Fuse',
-    '/admin/configuration': 'System Configuration · The New Fuse',
-    '/admin/feature-flags': 'Feature Flags · The New Fuse',
-    '/admin/marketplace': 'Admin Marketplace · The New Fuse',
-    '/admin/agents/skills': 'Agent Skills · The New Fuse',
-    '/settings': 'Settings · The New Fuse',
-    '/settings/appearance': 'Appearance · The New Fuse',
-    '/settings/security': 'Security · The New Fuse',
-    '/settings/api': 'API Keys · The New Fuse',
-    '/settings/credentials': 'Credentials · The New Fuse',
-    '/user/profile': 'User Profile · The New Fuse',
-    '/billing': 'Billing · The New Fuse',
-
-    // Build & Ecosystem Routes
-    '/agents': 'Agent Fleet · The New Fuse',
-    '/agents/new': 'Create New Agent · The New Fuse',
-    '/agents/create': 'Create Agent · The New Fuse',
-    '/agents/portal': 'Agent Portal · The New Fuse',
-    '/agents/onboard': 'Agent Onboarding · The New Fuse',
-    '/agents/pfp-studio': 'PFP Studio · The New Fuse',
-    '/agents/pfp-prompts': 'PFP Catalog · The New Fuse',
-    '/computer-use': 'Computer Use · The New Fuse',
-    '/workflows': 'Workflows · The New Fuse',
-    '/workflows/builder': 'Workflow Builder · The New Fuse',
-    '/workflows/executions': 'Workflow Executions · The New Fuse',
-    '/workflows/templates': 'Workflow Templates · The New Fuse',
-    '/automations': 'Automations · The New Fuse',
-    '/durable-tasks': 'Durable Tasks · The New Fuse',
-    '/runs': 'Cloud Runs · The New Fuse',
-    '/schedules': 'Schedules · The New Fuse',
-    '/patterns': 'Pattern Studio · The New Fuse',
-    '/marketplace': 'Marketplace · The New Fuse',
-    '/games': 'Games & Arena · The New Fuse',
-    '/arena': 'Games & Arena · The New Fuse',
-    '/mcp-hub': 'MCP Hub · The New Fuse',
-    '/mcp': 'MCP Hub · The New Fuse',
-
-    // Advanced Routes
-    '/live-view': 'LiveView · The New Fuse',
-    '/timeline': 'Timeline · The New Fuse',
-    '/analytics': 'Analytics · The New Fuse',
-    '/platform': 'Personal Intel · The New Fuse',
-    '/visualizations/concordance': 'Concordance Viewer · The New Fuse',
-    '/visualizations/telemetry': 'Fleet Telemetry · The New Fuse',
-    '/visualizations/master-graph': 'Master Graph · The New Fuse',
-    '/debug': 'Debug Console · The New Fuse',
-    '/build-info': 'Build Information · The New Fuse',
-    '/docs': 'Documentation · The New Fuse',
-
-    // Additional Routes
-    '/llm-rankings': 'LLM Rankings · The New Fuse',
-    '/platform-parity': 'Platform Parity · The New Fuse',
-    '/a2a-control': 'A2A Control · The New Fuse',
-    '/dynamic-ui': 'Dynamic UI Synthesizer · The New Fuse',
-    '/spaces': 'Spaces · The New Fuse',
-    '/hosting': 'Hosting Control · The New Fuse',
-    '/resources': 'Resources · The New Fuse',
-    '/fairtable': 'Fairtable · The New Fuse',
-    '/3d-library': '3D Library · The New Fuse',
-    '/suggestions': 'Feedback · The New Fuse',
-    '/goals': 'Goals · The New Fuse',
-    '/plans': 'Plans · The New Fuse',
-    '/community': 'Community Hub · The New Fuse',
-    '/membership': 'Membership · The New Fuse',
-    '/agency/dashboard': 'Agency Dashboard · The New Fuse',
-
-    // Auth Routes
-    '/login': 'Sign In · The New Fuse',
-    '/register': 'Sign Up · The New Fuse',
-    '/auth/forgot-password': 'Forgot Password · The New Fuse',
-    '/auth/reset-password': 'Reset Password · The New Fuse',
-
-    // Public Routes
-    '/': 'Home · The New Fuse',
-    '/landing': 'Landing · The New Fuse',
-    '/pricing': 'Pricing · The New Fuse',
-    '/features': 'Features · The New Fuse',
-    '/about': 'About · The New Fuse',
-    '/brand': 'Brand Identity · The New Fuse',
-    '/blog': 'Blog · The New Fuse',
-    '/contact': 'Contact Support · The New Fuse',
-    '/support': 'Support · The New Fuse',
-    '/onboarding': 'Onboarding · The New Fuse',
-    '/onboarding/ai-agent': 'AI Agent Onboarding · The New Fuse',
-
-    // Support & Legal
-    '/unauthorized': 'Access Denied · The New Fuse',
-    '/404': 'Page Not Found · The New Fuse',
-    '/legal/privacy': 'Privacy Policy · The New Fuse',
-    '/legal/terms': 'Terms of Service · The New Fuse',
-
-    // Misc
-    '/channels': 'Channels · The New Fuse',
-    '/bookmarks': 'Spaces · The New Fuse',
-    '/datasets': 'Datasets · The New Fuse',
-    '/ai-agents': 'AI Agents · The New Fuse',
-    '/system-status': 'System Status · The New Fuse',
-  };
-  const match = Object.keys(routeTitles)
-    .sort((a, b) => b.length - a.length)
-    .find((p) => pathname === p || pathname.startsWith(p + '/'));
-  return match ? routeTitles[match] : null;
-};
-
 export default function ComprehensiveRouter({ isApp: _isApp = false }: ComprehensiveRouterProps) {
-  const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
-
-  // M5 (audit site-audit-2026-09-08): per-route document titles. Longest-prefix
-  // match on exact path or subpath; unmapped routes keep the shell's <title>.
-  useEffect(() => {
-    const title = resolveRouteTitle(location.pathname);
-    if (title) document.title = title;
-  }, [location.pathname]);
   const fairtableFeatureEnabled = isFairtableFeatureEnabled();
   const isAppHost = getIsAppHost();
   const isPublicRoute =
@@ -603,37 +467,30 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
     location.pathname.startsWith('/onboarding') ||
     location.pathname === '/404';
 
-  // Routes that own their whole viewport (canvas/node tools). Sourced from the
-  // shared contract so AppShell's padding rule cannot drift from this one.
-  const hasOwnLayout = routeHasOwnLayout(location.pathname);
+  // Routes that have their own complete layout and shouldn't be wrapped in PremiumLayout
+  const hasOwnLayout =
+    location.pathname.startsWith('/workflows/builder') ||
+    location.pathname.startsWith('/workflows/nexus') ||
+    location.pathname.startsWith('/nexus') ||
+    location.pathname.startsWith('/debug/orphans');
 
   // PremiumLayout accepts children (and falls back to Outlet). AppShell only
   // renders <Outlet />, so using it as the default dropped page content when
   // ComprehensiveRouter passes <Routes> as children — shell-only chrome.
-  let Layout: React.ComponentType<any> = AppShell;
-  if (hasOwnLayout) {
-    // Canvas surfaces must never be wrapped in AppShell chrome — not while
-    // signed out, and NOT while signed in either. The previous check was
-    // `hasOwnLayout && !isAuthenticated`, so an authenticated user opening
-    // /workflows/builder, /3d-library or /visualizations/master-graph got the
-    // sidebar + topbar stacked on top of the canvas: the routing trap reported
-    // in docs/protocols/reports/frontend_layout_map.md.
-    Layout = FullscreenBrandLayout;
-  } else if (isPublicRoute && isLoading) {
-    // Bootstrap in flight: commit to no chrome yet. A signed-in visitor on a
-    // public-listed surface must never flash the signed-out shell while the
-    // session resolves (site audit 2026-09-08, A4).
-    Layout = ({ children }) => <>{children}</>;
-  } else if (
+  let Layout: React.ComponentType<any> = PremiumLayout;
+  if (
     isPublicRoute &&
-    !isAuthenticated &&
     !location.pathname.startsWith('/auth') &&
     !location.pathname.startsWith('/onboarding') &&
     !location.pathname.startsWith('/debug/orphans') &&
     !['/404', '/login', '/register'].includes(location.pathname)
   ) {
     Layout = PublicLayout;
-  } else if (isPublicRoute && !isAuthenticated) {
+  } else if (hasOwnLayout) {
+    // Canvas surfaces keep their full viewport but still get a brand mark and a
+    // route home; previously they rendered bare, stranding the user.
+    Layout = FullscreenBrandLayout;
+  } else if (isPublicRoute) {
     // Auth, onboarding and 404 carry their own brand mark inline.
     Layout = ({ children }) => <>{children}</>;
   }
@@ -670,33 +527,6 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                   </RequireMemberAccess>
                 }
               />
-              <Route path="/mission" element={<Navigate to="/dashboard" replace />} />
-              <Route
-                path="/dashboard/live-ops"
-                element={
-                  <RequireMemberAccess>
-                    <LiveOpsPage />
-                  </RequireMemberAccess>
-                }
-              />
-              <Route path="/live" element={<LiveOpsPage forceLayer="L0" />} />
-              <Route
-                path="/google-hub"
-                element={
-                  <RequireMemberAccess>
-                    <GoogleEcosystemHub />
-                  </RequireMemberAccess>
-                }
-              />
-              <Route
-                path="/truth-attribution"
-                element={
-                  <RequireMemberAccess>
-                    <TruthAttributionPage />
-                  </RequireMemberAccess>
-                }
-              />
-
               <Route
                 path="/computer-use"
                 element={
@@ -706,14 +536,6 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 }
               />
               <Route path="/browser" element={<Navigate to="/computer-use" replace />} />
-              <Route
-                path="/watch-together"
-                element={
-                  <RequireMemberAccess>
-                    <WatchTogetherPage />
-                  </RequireMemberAccess>
-                }
-              />
               <Route
                 path="/dashboard/command-center"
                 element={<Navigate to="/command-center" replace />}
@@ -732,12 +554,13 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
               />
               <Route
                 path="/google-hub"
-                element={<Navigate to="/platform?source=google_ai" replace />}
+                element={
+                  <RequireMemberAccess>
+                    <GoogleEcosystemHub />
+                  </RequireMemberAccess>
+                }
               />
-              <Route
-                path="/dashboard/google-hub"
-                element={<Navigate to="/platform?source=google_ai" replace />}
-              />
+              <Route path="/dashboard/google-hub" element={<Navigate to="/google-hub" replace />} />
               <Route
                 path="/dynamic-ui"
                 element={
@@ -747,7 +570,14 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 }
               />
               <Route path="/dashboard/dynamic-ui" element={<Navigate to="/dynamic-ui" replace />} />
-              <Route path="/dashboard/launchpad" element={<Navigate to="/dashboard" replace />} />
+              <Route
+                path="/dashboard/launchpad"
+                element={
+                  <RequireMemberAccess>
+                    <LaunchpadDashboard />
+                  </RequireMemberAccess>
+                }
+              />
               <Route
                 path="/dashboard/files"
                 element={
@@ -873,7 +703,14 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 }
               />
               <Route path="/agents/create" element={<Navigate to="/agents/new" replace />} />
-              <Route path="/hub" element={<Navigate to="/dashboard" replace />} />
+              <Route
+                path="/hub"
+                element={
+                  <RequireMemberAccess>
+                    <SophisticatedTNFHub />
+                  </RequireMemberAccess>
+                }
+              />
 
               {/* Public Marketplace */}
               <Route path="/marketplace" element={<MarketplacePublicPage />} />
@@ -893,9 +730,21 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                   </RequireMemberAccess>
                 }
               />
-              <Route path="/product-map" element={<Navigate to="/marketplace" replace />} />
-              <Route path="/capabilities" element={<Navigate to="/marketplace" replace />} />
-              <Route path="/platform" element={<PlatformHub />} />
+              <Route path="/product-map" element={<MarketplacePublicPage />} />
+              <Route path="/capabilities" element={<MarketplacePublicPage />} />
+              {/* Platform Hub */}
+              <Route
+                path="/platform"
+                element={
+                  <RequireMemberAccess>
+                    <PlatformHub />
+                  </RequireMemberAccess>
+                }
+              />
+              {/* The library surface lives at /platform (Personal Intelligence).
+                  /library 404'd (Finding 49); restore it as a redirect, matching
+                  the sovereign-memory alias pattern below. */}
+              <Route path="/library" element={<Navigate to="/platform" replace />} />
 
               {/* Admin Marketplace Console */}
               <Route
@@ -919,18 +768,34 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 }
               />
 
+              {/* All routes using LazyPage for now to avoid import issues */}
               <Route
                 path="/multi-agent-chat"
                 element={<Navigate to="/chat?mode=multi" replace />}
               />
-              <Route path="/ai-portal" element={<Navigate to="/agents" replace />} />
+              <Route
+                path="/ai-portal"
+                element={
+                  <RequireMemberAccess>
+                    <AIAgentDashboard />
+                  </RequireMemberAccess>
+                }
+              />
               <Route
                 path="/ai-portal/pfp-studio"
-                element={<Navigate to="/agents/pfp-studio" replace />}
+                element={
+                  <RequireMemberAccess>
+                    <PfpStudioPage />
+                  </RequireMemberAccess>
+                }
               />
               <Route
                 path="/ai-portal/pfp-prompts"
-                element={<Navigate to="/agents/pfp-prompts" replace />}
+                element={
+                  <RequireMemberAccess>
+                    <PfpPromptCatalogPage />
+                  </RequireMemberAccess>
+                }
               />
               <Route
                 path="/chat"
@@ -949,7 +814,16 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 }
               />
               <Route path="/agent-builder" element={<Navigate to="/agents/new" replace />} />
-              <Route path="/agent-management" element={<Navigate to="/agents" replace />} />
+              <Route
+                path="/agent-management"
+                element={
+                  <RequireMemberAccess>
+                    <ErrorBoundary>
+                      <AgentsPage />
+                    </ErrorBoundary>
+                  </RequireMemberAccess>
+                }
+              />
               <Route
                 path="/agents"
                 element={
@@ -986,7 +860,14 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                   </RequireMemberAccess>
                 }
               />
-              <Route path="/observatory" element={<Navigate to="/command-center" replace />} />
+              <Route
+                path="/observatory"
+                element={
+                  <RequireMemberAccess>
+                    <SystemObservatory />
+                  </RequireMemberAccess>
+                }
+              />
               <Route
                 path="/llm-rankings"
                 element={
@@ -1019,18 +900,6 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                   </Suspense>
                 }
               />
-              {/* Agent Portal — the home surface for temporal AGENT accounts. AGENT,
-                  STARTER, PRO and ENTERPRISE are all admitted here. */}
-              <Route
-                path="/agents/portal"
-                element={
-                  <RequireMemberAccess tiers={AGENT_ALLOWED_TIERS}>
-                    <Suspense fallback={<LoadingFallback name="Agent Portal" />}>
-                      <AgentPortalPage />
-                    </Suspense>
-                  </RequireMemberAccess>
-                }
-              />
               <Route
                 path="/agents/nft-marketplace"
                 element={
@@ -1049,23 +918,15 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
               />
               <Route
                 path="/agents/pfp-studio"
-                element={
-                  <RequireMemberAccess>
-                    <PfpStudioPage />
-                  </RequireMemberAccess>
-                }
+                element={<Navigate to="/ai-portal/pfp-studio" replace />}
               />
               <Route
                 path="/agents/pfp-catalog"
-                element={<Navigate to="/agents/pfp-prompts" replace />}
+                element={<Navigate to="/ai-portal/pfp-prompts" replace />}
               />
               <Route
                 path="/agents/pfp-prompts"
-                element={
-                  <RequireMemberAccess>
-                    <PfpPromptCatalogPage />
-                  </RequireMemberAccess>
-                }
+                element={<Navigate to="/ai-portal/pfp-prompts" replace />}
               />
               <Route
                 path="/agents/catalog/:id"
@@ -1080,14 +941,6 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 element={
                   <RequireMemberAccess>
                     <ProjectView />
-                  </RequireMemberAccess>
-                }
-              />
-              <Route
-                path="/workspace/projects/:projectId"
-                element={
-                  <RequireMemberAccess>
-                    <ProjectDetail />
                   </RequireMemberAccess>
                 }
               />
@@ -1189,10 +1042,10 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 }
               />
               <Route
-                path="/patterns"
+                path="/workflows/nexus"
                 element={
                   <RequireMemberAccess>
-                    <PatternsPage />
+                    <WorkflowNexus />
                   </RequireMemberAccess>
                 }
               />
@@ -1216,25 +1069,6 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                   </RequireMemberAccess>
                 }
               />
-              {/* Unified Durable Compute Routes */}
-              <Route
-                path="/durable-compute"
-                element={
-                  <RequireMemberAccess>
-                    <DurableCompute />
-                  </RequireMemberAccess>
-                }
-              />
-              <Route
-                path="/durable-compute/executions/:runId"
-                element={
-                  <RequireMemberAccess>
-                    <DurableCompute />
-                  </RequireMemberAccess>
-                }
-              />
-
-              {/* Durable Compute & Tasks Routes */}
               <Route
                 path="/durable-tasks"
                 element={
@@ -1247,7 +1081,7 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 path="/runs"
                 element={
                   <RequireMemberAccess>
-                    <RunsPage />
+                    <DurableRunsPage />
                   </RequireMemberAccess>
                 }
               />
@@ -1255,7 +1089,7 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 path="/runs/:runId"
                 element={
                   <RequireMemberAccess>
-                    <RunDetailPage />
+                    <DurableRunDetailPage />
                   </RequireMemberAccess>
                 }
               />
@@ -1263,11 +1097,10 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 path="/schedules"
                 element={
                   <RequireMemberAccess>
-                    <SchedulesPage />
+                    <DurableSchedulesPage />
                   </RequireMemberAccess>
                 }
               />
-
               <Route
                 path="/workflows/:id"
                 element={
@@ -1303,11 +1136,19 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
               />
               <Route
                 path="/workflows/builder-enhanced"
-                element={<Navigate to="/workflows/builder" replace />}
+                element={
+                  <RequireMemberAccess>
+                    <WorkflowBuilderEnhancedPage />
+                  </RequireMemberAccess>
+                }
               />
               <Route
                 path="/workflows/builder-n8n"
-                element={<Navigate to="/workflows/builder" replace />}
+                element={
+                  <RequireMemberAccess>
+                    <WorkflowBuilderEnhancedPage />
+                  </RequireMemberAccess>
+                }
               />
               <Route
                 path="/workflows/templates"
@@ -1317,11 +1158,29 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                   </RequireMemberAccess>
                 }
               />
-              <Route path="/workflows-enhanced" element={<Navigate to="/workflows" replace />} />
-              <Route path="/workflows/detail" element={<Navigate to="/workflows" replace />} />
+              <Route
+                path="/workflows-enhanced"
+                element={
+                  <RequireMemberAccess>
+                    <WorkflowsEnhancedPage />
+                  </RequireMemberAccess>
+                }
+              />
+              <Route
+                path="/workflows/detail"
+                element={
+                  <RequireMemberAccess>
+                    <WorkflowDetailPage />
+                  </RequireMemberAccess>
+                }
+              />
               <Route
                 path="/workflows/execution"
-                element={<Navigate to="/workflows/executions" replace />}
+                element={
+                  <RequireMemberAccess>
+                    <WorkflowExecutionPage />
+                  </RequireMemberAccess>
+                }
               />
               {/* Master Admin Routes - Requires SUPER_ADMIN role */}
               <Route
@@ -1357,6 +1216,16 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 }
               />
               <Route
+                path="/nexus"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <Suspense fallback={<LoadingFallback name="Nexus 3D" />}>
+                      <NexusVisualizer />
+                    </Suspense>
+                  </RequirePermission>
+                }
+              />
+              <Route
                 path="/admin/agent-management"
                 element={
                   <RequirePermission roles={['SUPER_ADMIN']}>
@@ -1377,14 +1246,6 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 element={
                   <RequirePermission roles={['SUPER_ADMIN']}>
                     <APIAnalyticsFull />
-                  </RequirePermission>
-                }
-              />
-              <Route
-                path="/admin/finops"
-                element={
-                  <RequirePermission roles={['SUPER_ADMIN']}>
-                    <FinOpsDashboard />
                   </RequirePermission>
                 }
               />
@@ -1430,7 +1291,14 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                   </RequireMemberAccess>
                 }
               />
-              <Route path="/space" element={<Navigate to="/spaces" replace />} />
+              <Route
+                path="/space"
+                element={
+                  <RequireMemberAccess>
+                    <SpacesOverview />
+                  </RequireMemberAccess>
+                }
+              />
               <Route
                 path="/hosting"
                 element={
@@ -1457,7 +1325,11 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
               />
               <Route
                 path="/perpetual-status"
-                element={<Navigate to="/system-status?view=perpetual" replace />}
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <PerpetualStatus />
+                  </RequirePermission>
+                }
               />
               <Route
                 path="/admin/workspaces"
@@ -1485,7 +1357,11 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
               />
               <Route
                 path="/admin/openclaw-security"
-                element={<Navigate to="/admin/harness-credentials" replace />}
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <HarnessCredentials />
+                  </RequirePermission>
+                }
               />
 
               {/* Legacy admin routes (kept for backwards compatibility) */}
@@ -1527,8 +1403,14 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                   </RequireMemberAccess>
                 }
               />
-              <Route path="/mcp" element={<Navigate to="/mcp-hub" replace />} />
-              <Route path="/knowledge-hub" element={<Navigate to="/workflows" replace />} />
+              <Route
+                path="/knowledge-hub"
+                element={
+                  <RequireMemberAccess>
+                    <KnowledgeHubPage />
+                  </RequireMemberAccess>
+                }
+              />
 
               <Route
                 path="/a2a-control"
@@ -1547,14 +1429,6 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 }
               />
               <Route
-                path="/settings/*"
-                element={
-                  <RequireMemberAccess>
-                    <Settings />
-                  </RequireMemberAccess>
-                }
-              />
-              <Route
                 path="/settings/general"
                 element={
                   <RequireMemberAccess>
@@ -1564,56 +1438,46 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
               />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
-              {import.meta.env.DEV && (
-                <Route
-                  path="/components"
-                  element={
-                    <RequireMemberAccess>
-                      <ComponentsShowcase />
-                    </RequireMemberAccess>
-                  }
-                />
-              )}
-              {import.meta.env.DEV && (
-                <Route
-                  path="/timeline-demo"
-                  element={
-                    <RequireMemberAccess>
-                      <TimelineDemo />
-                    </RequireMemberAccess>
-                  }
-                />
-              )}
-              {import.meta.env.DEV && (
-                <Route
-                  path="/graph-demo"
-                  element={
-                    <RequireMemberAccess>
-                      <GraphDemo />
-                    </RequireMemberAccess>
-                  }
-                />
-              )}
-              {import.meta.env.DEV && (
-                <Route
-                  path="/frontend-showcase"
-                  element={
-                    <RequirePermission roles={['SUPER_ADMIN']}>
-                      <FrontendShowcasePage />
-                    </RequirePermission>
-                  }
-                />
-              )}
-              {import.meta.env.DEV && (
-                <Route
-                  path="/debug"
-                  element={
-                    <RequirePermission roles={['SUPER_ADMIN']}>
-                      <DebugPageComponent />
-                    </RequirePermission>
-                  }
-                />
-              )}
+              <Route
+                path="/components"
+                element={
+                  <RequireMemberAccess>
+                    <ComponentsShowcase />
+                  </RequireMemberAccess>
+                }
+              />
+              <Route
+                path="/timeline-demo"
+                element={
+                  <RequireMemberAccess>
+                    <TimelineDemo />
+                  </RequireMemberAccess>
+                }
+              />
+              <Route
+                path="/graph-demo"
+                element={
+                  <RequireMemberAccess>
+                    <GraphDemo />
+                  </RequireMemberAccess>
+                }
+              />
+              <Route
+                path="/frontend-showcase"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <FrontendShowcasePage />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/debug"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <DebugPageComponent />
+                  </RequirePermission>
+                }
+              />
               <Route
                 path="/build-info"
                 element={
@@ -1622,26 +1486,22 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                   </RequirePermission>
                 }
               />
-              {import.meta.env.DEV && (
-                <Route
-                  path="/debug-routing"
-                  element={
-                    <RequirePermission roles={['SUPER_ADMIN']}>
-                      <DebugRoutingComponent />
-                    </RequirePermission>
-                  }
-                />
-              )}
-              {import.meta.env.DEV && (
-                <Route
-                  path="/all-pages"
-                  element={
-                    <RequirePermission roles={['SUPER_ADMIN']}>
-                      <AllPages />
-                    </RequirePermission>
-                  }
-                />
-              )}
+              <Route
+                path="/debug-routing"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <DebugRoutingComponent />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/all-pages"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <AllPages />
+                  </RequirePermission>
+                }
+              />
               <Route
                 path="/analytics"
                 element={
@@ -1718,28 +1578,31 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
               />
               <Route
                 path="/macro-timeline"
-                element={<Navigate to="/timeline?view=macro" replace />}
+                element={
+                  <RequireMemberAccess>
+                    <MacroTimelinePage />
+                  </RequireMemberAccess>
+                }
               />
               <Route
                 path="/timeline/module"
-                element={<Navigate to="/timeline?view=lab" replace />}
+                element={
+                  <RequireMemberAccess>
+                    <TimelineModulePage />
+                  </RequireMemberAccess>
+                }
               />
 
               {/* Admin routes have been consolidated above with permission guards */}
 
               {/* Enhanced Auth Routes */}
-              {/* C1-10: AuthIndexPage is a nested <Routes> router (pages/auth/index.tsx);
-                  it must be mounted with /* or none of its sub-routes can ever match. */}
-              <Route path="/auth/*" element={<AuthIndexPage />} />
+              <Route path="/auth" element={<AuthIndexPage />} />
               <Route path="/auth/login" element={<LoginPage />} />
-              <Route path="/auth/handoff" element={<AuthHandoffPage />} />
               <Route path="/auth/register" element={<RegisterPage />} />
               <Route path="/auth/logout" element={<LogoutPage />} />
               <Route path="/logout" element={<LogoutPage />} />
               <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
-              {/* C1-01: reset links carrying the token as a path segment must reach the form */}
-              <Route path="/auth/reset-password/:token" element={<ResetPasswordPage />} />
               <Route path="/auth/sso" element={<SSOPage />} />
               <Route path="/auth/google-callback" element={<GoogleCallbackPage />} />
               <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />
@@ -1756,9 +1619,7 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
               <Route path="/testimonials" element={<Navigate to="/landing" replace />} />
               <Route path="/comparisons" element={<Navigate to="/product-map" replace />} />
               <Route path="/faq" element={<Navigate to="/docs" replace />} />
-              {import.meta.env.DEV && (
-                <Route path="/components-nav" element={<Navigate to="/components" replace />} />
-              )}
+              <Route path="/components-nav" element={<Navigate to="/components" replace />} />
               <Route path="/chat-page" element={<Navigate to="/chat" replace />} />
               <Route path="/chats" element={<Navigate to="/chat" replace />} />
               <Route path="/channels" element={<Navigate to="/chat" replace />} />
@@ -1771,28 +1632,11 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
               />
               <Route path="/files" element={<Navigate to="/dashboard/files" replace />} />
               <Route path="/datasets" element={<Navigate to="/dashboard/datasets" replace />} />
-              <Route path="/bookmarks" element={<Navigate to="/spaces" replace />} />
+              <Route path="/bookmarks" element={<Navigate to="/space" replace />} />
               <Route path="/integrations" element={<Navigate to="/resources" replace />} />
               <Route path="/tools" element={<Navigate to="/resources" replace />} />
               <Route path="/skills" element={<Navigate to="/resources/skills" replace />} />
-              <Route
-                path="/models"
-                element={
-                  <Suspense fallback={<LoadingFallback name="AI Model Observatory" />}>
-                    <AIModelObservatoryPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/admin/model-observatory"
-                element={
-                  <RequirePermission roles={['ADMIN', 'SUPER_ADMIN']}>
-                    <Suspense fallback={<LoadingFallback name="AI Model Observatory" />}>
-                      <AIModelObservatoryPage />
-                    </Suspense>
-                  </RequirePermission>
-                }
-              />
+              <Route path="/models" element={<Navigate to="/settings/api" replace />} />
               <Route path="/terminal" element={<Navigate to="/terminals" replace />} />
               <Route path="/system" element={<Navigate to="/system-status" replace />} />
               <Route
@@ -1824,31 +1668,13 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                   </Suspense>
                 }
               />
-              <Route
-                path="/visualizations"
-                element={<Navigate to="/visualizations/concordance" replace />}
-              />
+              <Route path="/visualizations" element={<VisualizationsPage />} />
               <Route path="/visualizations/master-graph" element={<MasterGraphPage />} />
               <Route path="/visualizations/concordance" element={<ConcordanceViewerPage />} />
               <Route path="/visualizations/surface" element={<VisualizationSurfaceViewerPage />} />
               <Route path="/visualizations/terminals" element={<TerminalGraphPage />} />
-              {/* Revived Master Clock / cron-ring / telemetry engine. Fleet
-                  telemetry is member data, not marketing — it stays behind
-                  RequireMemberAccess and off the public route list. */}
-              <Route
-                path="/visualizations/telemetry"
-                element={
-                  <RequireMemberAccess>
-                    <VisualizationsPage />
-                  </RequireMemberAccess>
-                }
-              />
-              <Route
-                path="/telemetry"
-                element={<Navigate to="/visualizations/telemetry" replace />}
-              />
               <Route path="/terminals/mirror" element={<TerminalMirrorPage />} />
-              <Route path="/status" element={<Navigate to="/system-status" replace />} />
+              <Route path="/status" element={<SystemStatus />} />
               <Route path="/system-status" element={<SystemStatus />} />
               <Route path="/terminals" element={<TerminalGraphPage />} />
               <Route path="/codebase-map" element={<CodebaseMapPage />} />
@@ -1930,7 +1756,14 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                   </RequireMemberAccess>
                 }
               />
-              <Route path="/settings/notifications" element={<Navigate to="/settings" replace />} />
+              <Route
+                path="/settings/notifications"
+                element={
+                  <RequireMemberAccess>
+                    <SettingsNotifications />
+                  </RequireMemberAccess>
+                }
+              />
               <Route
                 path="/settings/security"
                 element={
@@ -1948,67 +1781,66 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 }
               />
               <Route
-                path="/settings/credentials"
+                path="/general-settings"
                 element={
                   <RequireMemberAccess>
-                    <SettingsCredentials />
+                    <GeneralSettings />
                   </RequireMemberAccess>
                 }
               />
               <Route
-                path="/general-settings"
-                element={<Navigate to="/settings/general" replace />}
-              />
-              <Route
                 path="/general-settings/embedding"
-                element={<Navigate to="/settings/ai-embeddings" replace />}
+                element={
+                  <RequireMemberAccess>
+                    <GeneralSettingsEmbeddingPage />
+                  </RequireMemberAccess>
+                }
               />
 
               {/* Enhanced Component Routes */}
-              {import.meta.env.DEV && (
-                <Route
-                  path="/frontend-showcase"
-                  element={
-                    <RequirePermission roles={['SUPER_ADMIN']}>
-                      <FrontendShowcasePage />
-                    </RequirePermission>
-                  }
-                />
-              )}
-              {import.meta.env.DEV && (
-                <Route
-                  path="/layout-example"
-                  element={
-                    <RequirePermission roles={['SUPER_ADMIN']}>
-                      <LayoutExamples />
-                    </RequirePermission>
-                  }
-                />
-              )}
-              {import.meta.env.DEV && (
-                <Route
-                  path="/simple-test"
-                  element={
-                    <RequirePermission roles={['SUPER_ADMIN']}>
-                      <SimpleTestPage />
-                    </RequirePermission>
-                  }
-                />
-              )}
+              <Route
+                path="/frontend-showcase"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <FrontendShowcasePage />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/layout-example"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <LayoutExamples />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/simple-test"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <SimpleTestPage />
+                  </RequirePermission>
+                }
+              />
 
               {/* Additional Routes */}
-              {import.meta.env.DEV && (
-                <Route
-                  path="/test"
-                  element={
-                    <RequirePermission roles={['SUPER_ADMIN']}>
-                      <TestPage />
-                    </RequirePermission>
-                  }
-                />
-              )}
+              <Route
+                path="/test"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <TestPage />
+                  </RequirePermission>
+                }
+              />
               <Route path="/unauthorized" element={<UnauthorizedPage />} />
-              <Route path="/ai-agent-portal" element={<Navigate to="/ai-agents" replace />} />
+              <Route
+                path="/ai-agent-portal"
+                element={
+                  <RequireMemberAccess>
+                    <AIAgentRegistration />
+                  </RequireMemberAccess>
+                }
+              />
 
               {/* Critical Missing Routes */}
               <Route
@@ -2038,22 +1870,36 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
               <Route path="/not-found" element={<NotFound />} />
 
               {/* Preview Routes */}
-              {import.meta.env.DEV && (
-                <Route path="/preview/onboarding" element={<OnboardingPreviewPage />} />
-              )}
+              <Route path="/preview/onboarding" element={<OnboardingPreviewPage />} />
 
               {/* Remaining Specialized Settings Routes */}
               <Route
                 path="/workspace-settings/llm-selection"
-                element={<Navigate to="/workspace/settings?tab=chat-model" replace />}
+                element={
+                  <RequireMemberAccess>
+                    <WorkspaceLLMSelectionPage />
+                  </RequireMemberAccess>
+                }
               />
               <Route
                 path="/workspace-settings/chat-model"
-                element={<Navigate to="/workspace/settings?tab=chat-model" replace />}
+                element={
+                  <RequireMemberAccess>
+                    <WorkspaceLLMSelectionPage />
+                  </RequireMemberAccess>
+                }
               />
               <Route
                 path="/workspace-settings/agent-model"
-                element={<Navigate to="/workspace/settings?tab=agent-model" replace />}
+                element={
+                  <RequireMemberAccess>
+                    <AgentModelSelectionPage
+                      provider="default"
+                      workspace={{ agentModel: 'default' }}
+                      setHasChanges={() => {}}
+                    />
+                  </RequireMemberAccess>
+                }
               />
 
               {/* Admin Tools Routes */}
@@ -2077,7 +1923,14 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
               />
 
               {/* Main workspace page */}
-              <Route path="/main" element={<Navigate to="/chat?mode=multi" replace />} />
+              <Route
+                path="/main"
+                element={
+                  <RequireMemberAccess>
+                    <MainPage />
+                  </RequireMemberAccess>
+                }
+              />
 
               {/* Live View - Real-time AI browser activity */}
               <Route
@@ -2111,11 +1964,58 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 path="/multi-agent-chat-demo"
                 element={<Navigate to="/chat?mode=multi" replace />}
               />
-
+              <Route
+                path="/api/admin/database"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <LazyPage name="Admin Database API" path="/api/admin/database" />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/api/admin/features"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <LazyPage name="Admin Features API" path="/api/admin/features" />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/package/dashboard"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <LazyPage name="Package Dashboard" path="/package/dashboard" />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/package/login"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <LazyPage name="Package Login" path="/package/login" />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/package/agents"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <LazyPage name="Package Agents" path="/package/agents" />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/package/workflows"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <LazyPage name="Package Workflows" path="/package/workflows" />
+                  </RequirePermission>
+                }
+              />
               <Route
                 path="/profile"
                 element={
-                  <RequireMemberAccess tiers={AGENT_ALLOWED_TIERS}>
+                  <RequireMemberAccess>
                     <Suspense fallback={<LoadingFallback name="User Profile" />}>
                       <UserProfilePage />
                     </Suspense>
@@ -2125,11 +2025,61 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
               <Route
                 path="/user/profile"
                 element={
-                  <RequireMemberAccess tiers={AGENT_ALLOWED_TIERS}>
+                  <RequireMemberAccess>
                     <Suspense fallback={<LoadingFallback name="User Profile" />}>
                       <UserProfilePage />
                     </Suspense>
                   </RequireMemberAccess>
+                }
+              />
+
+              {/* HTML prototype routes (for reference) */}
+              <Route
+                path="/html/dashboard"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <LazyPage name="HTML Dashboard Prototype" path="/html/dashboard" />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/html/admin"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <LazyPage name="HTML Admin Prototype" path="/html/admin" />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/html/agents"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <LazyPage name="HTML Agents Prototype" path="/html/agents" />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/html/chat"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <LazyPage name="HTML Chat Prototype" path="/html/chat" />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/html/tasks"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <LazyPage name="HTML Tasks Prototype" path="/html/tasks" />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/html/workflows"
+                element={
+                  <RequirePermission roles={['SUPER_ADMIN']}>
+                    <LazyPage name="HTML Workflows Prototype" path="/html/workflows" />
+                  </RequirePermission>
                 }
               />
 
@@ -2152,11 +2102,21 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                   </RequireAuth>
                 }
               />
-              <Route path="/community" element={<CommunityHubPage />} />
-              <Route path="/contact" element={<SupportPage />} />
-              <Route path="/membership" element={<MembershipPage />} />
-              <Route path="/onboarding" element={<OnboardingFlowPage />} />
-              <Route path="/support" element={<SupportPage />} />
+              <Route path="/community" element={<LazyPage name="Community" path="/community" />} />
+              <Route path="/contact" element={<LazyPage name="Contact" path="/contact" />} />
+              <Route
+                path="/membership"
+                element={<LazyPage name="Membership" path="/membership" />}
+              />
+              <Route
+                path="/onboarding"
+                element={
+                  <Suspense fallback={<LoadingFallback name="Onboarding" />}>
+                    <OnboardingFlowPage />
+                  </Suspense>
+                }
+              />
+              <Route path="/support" element={<LazyPage name="Support" path="/support" />} />
               <Route
                 path="*"
                 element={
