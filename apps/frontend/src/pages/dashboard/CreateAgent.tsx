@@ -1,4 +1,7 @@
 // @ts-nocheck
+import { ForgePortrait, PortraitPreview } from '@/components/agents/ForgePortrait';
+import { forgePortraitFields, isPortraitUrl, type PortraitSelection } from '@/data/agentPortraits';
+import { syncForgePortrait } from '@/services/forgePortrait';
 import TalkToAIFormAssist from '@/components/forms/TalkToAIFormAssist';
 import {
   Badge,
@@ -11,7 +14,8 @@ import {
 } from '@/components/ui';
 import { AGENT_CATALOG } from '@/data/agentCatalog';
 import { useToast } from '@/hooks/useToast';
-import { agentService } from '@/services/AgentService';
+import { agentService, type AgentTemplate } from '@/services/AgentService';
+import { loadCatalog, type CatalogProvider, type ResolvedCatalog } from '@the-new-fuse/llm-catalog';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -58,8 +62,7 @@ interface AgentConfig {
   tools: string[];
   systemPrompt: string;
   soulPrompt: string;
-  avatarUrl: string;
-  avatarEmoji: string;
+  portrait?: PortraitSelection;
   creator: string;
   communicationStyle: 'formal' | 'balanced' | 'casual';
   personalityTraits: string[];
@@ -93,13 +96,6 @@ interface AgentType {
   gradient: string;
 }
 
-interface Model {
-  id: string;
-  name: string;
-  provider: string;
-  description: string;
-}
-
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -117,63 +113,132 @@ const itemVariants = {
   },
 };
 
+const DEFAULT_AGENT_CONFIG: AgentConfig = {
+  name: '',
+  description: '',
+  type: 'conversational',
+  backendTypeOverride: '',
+  // Canonical ids from @the-new-fuse/llm-catalog
+  // (data/providers/catalog.json → openai.defaultModel / anthropic.defaultModel).
+  provider: 'openai',
+  model: 'gpt-5.6-sol',
+  fallbackProvider: 'anthropic',
+  fallbackModel: 'claude-sonnet-5',
+  deployment: 'cloud',
+  capabilities: [],
+  skills: [],
+  tools: [],
+  systemPrompt: '',
+  soulPrompt: '',
+  creator: '',
+  communicationStyle: 'balanced',
+  personalityTraits: [],
+  expertiseAreas: [],
+  about: '',
+  temperature: 0.7,
+  maxTokens: 2048,
+  topP: 1.0,
+  frequencyPenalty: 0.0,
+  presencePenalty: 0.0,
+  tags: [],
+  isPublic: false,
+  enableLogging: true,
+  enableMetrics: true,
+  rateLimitPerMinute: 60,
+  timeoutSeconds: 30,
+  version: '1.0.0',
+};
+
+// Wizard draft persistence (GAP 5): without this, the wizard kept its state
+// only in useState, so any in-app navigation away from /agents/new reset it
+// to an empty Step 1. The draft is stored with the same localStorage pattern
+// the app's settings pages and aiAssistPreferences use.
+const CREATE_AGENT_DRAFT_KEY = 'tnf_create_agent_draft';
+
+interface CreateAgentDraft {
+  config: Partial<AgentConfig>;
+  currentStep: number;
+}
+
+function loadCreateAgentDraft(): CreateAgentDraft | null {
+  try {
+    const raw = localStorage.getItem(CREATE_AGENT_DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    return parsed as CreateAgentDraft;
+  } catch {
+    return null;
+  }
+}
+
+function clearCreateAgentDraft() {
+  try {
+    localStorage.removeItem(CREATE_AGENT_DRAFT_KEY);
+  } catch {
+    // Storage unavailable — nothing to clear.
+  }
+}
+
 const CreateAgent: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(() => {
+    const step = loadCreateAgentDraft()?.currentStep;
+    return typeof step === 'number' && step >= 1 && step <= 5 ? step : 1;
+  });
+  const [portraitBusy, setPortraitBusy] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [tagInput, setTagInput] = useState('');
   const [skillInput, setSkillInput] = useState('');
   const [toolInput, setToolInput] = useState('');
   const [traitInput, setTraitInput] = useState('');
   const [expertiseInput, setExpertiseInput] = useState('');
+  // Canonical LLM provider/model catalog — single source of truth shared by
+  // every TNF edge surface (web panel, desktop, CLI, extensions).
+  const [catalog, setCatalog] = useState<ResolvedCatalog | null>(null);
   const [templateCategory, setTemplateCategory] = useState('All');
   const [templateSearch, setTemplateSearch] = useState('');
   const [selectedTemplateId, setSelectedTemplateId] = useState('');
+  // Set when the wizard was opened from the Agents library (Forge) with a
+  // bank template that is not part of the built-in AGENT_CATALOG picker.
+  const [librarySource, setLibrarySource] = useState<{
+    name: string;
+    bank: string;
+    filename: string;
+  } | null>(null);
   const soulFileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [config, setConfig] = useState<AgentConfig>({
-    name: '',
-    description: '',
-    type: 'conversational',
-    backendTypeOverride: '',
-    provider: 'openai',
-    model: 'gpt-4',
-    fallbackProvider: 'anthropic',
-    fallbackModel: 'claude-3-sonnet',
-    deployment: 'cloud',
-    capabilities: [],
-    skills: [],
-    tools: [],
-    systemPrompt: '',
-    soulPrompt: '',
-    avatarUrl: '',
-    avatarEmoji: '🤖',
-    creator: '',
-    communicationStyle: 'balanced',
-    personalityTraits: [],
-    expertiseAreas: [],
-    about: '',
-    temperature: 0.7,
-    maxTokens: 2048,
-    topP: 1.0,
-    frequencyPenalty: 0.0,
-    presencePenalty: 0.0,
-    tags: [],
-    isPublic: false,
-    enableLogging: true,
-    enableMetrics: true,
-    rateLimitPerMinute: 60,
-    timeoutSeconds: 30,
-    version: '1.0.0',
+  const [config, setConfig] = useState<AgentConfig>(() => {
+    const draftConfig = loadCreateAgentDraft()?.config;
+    const { avatarUrl, avatarEmoji, ...fields } = draftConfig || {};
+    return {
+      ...DEFAULT_AGENT_CONFIG,
+      ...fields,
+      portrait: fields.portrait || (avatarUrl ? { kind: 'url', imageUrl: avatarUrl } : undefined),
+    };
   });
+
+  // Persist the in-progress draft on every change so leaving and returning
+  // to /agents/new restores the wizard instead of resetting it (GAP 5).
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        CREATE_AGENT_DRAFT_KEY,
+        JSON.stringify({ config, currentStep } satisfies CreateAgentDraft)
+      );
+    } catch {
+      // Storage unavailable/full — the wizard still works without a draft.
+    }
+  }, [config, currentStep]);
 
   const steps: Step[] = [
     { id: 1, name: 'Basic Info', icon: Info },
     { id: 2, name: 'Configuration', icon: Cog },
     { id: 3, name: 'Capabilities', icon: Cpu },
-    { id: 4, name: 'Advanced', icon: Code },
+    { id: 4, name: 'Portrait & setup', icon: Code },
     { id: 5, name: 'Review', icon: Check },
   ];
 
@@ -205,34 +270,6 @@ const CreateAgent: React.FC = () => {
       description: 'Agents for creating content, writing, and creative tasks',
       icon: Pencil,
       gradient: 'from-orange-500 to-amber-500',
-    },
-  ];
-
-  const availableModels: Model[] = [
-    { id: 'gpt-4', name: 'GPT-4', provider: 'OpenAI', description: 'Most capable model' },
-    {
-      id: 'gpt-3.5-turbo',
-      name: 'GPT-3.5 Turbo',
-      provider: 'OpenAI',
-      description: 'Fast and efficient',
-    },
-    {
-      id: 'claude-3-opus',
-      name: 'Claude 3 Opus',
-      provider: 'Anthropic',
-      description: 'Excellent reasoning',
-    },
-    {
-      id: 'claude-3-sonnet',
-      name: 'Claude 3 Sonnet',
-      provider: 'Anthropic',
-      description: 'Balanced performance',
-    },
-    {
-      id: 'gemini-pro',
-      name: 'Gemini Pro',
-      provider: 'Google',
-      description: 'Multimodal capabilities',
     },
   ];
 
@@ -288,6 +325,70 @@ const CreateAgent: React.FC = () => {
       return haystack.includes(search);
     }).slice(0, 150);
   }, [templateCategory, templateSearch]);
+
+  // ── Canonical catalog-driven provider/model data (Step 2) ────────────────
+  const catalogProviders: CatalogProvider[] = useMemo(
+    () => (catalog?.providers ?? []).filter((p) => p.enabled !== false),
+    [catalog]
+  );
+
+  const providerSelectOptions = (currentValue: string) => {
+    const options = catalogProviders.map((p) => ({ value: p.id, label: p.name || p.id }));
+    if (currentValue && !options.some((o) => o.value === currentValue)) {
+      options.unshift({ value: currentValue, label: currentValue });
+    }
+    return options;
+  };
+
+  const modelsForProvider = (providerId: string): string[] => {
+    const row = catalogProviders.find((p) => p.id === providerId);
+    if (row?.models && row.models.length > 0) return row.models;
+    return row?.defaultModel ? [row.defaultModel] : [];
+  };
+
+  const modelLabel = (id: string) => catalog?.overviews?.[id]?.name || id;
+
+  const modelDescription = (id: string) => {
+    const overview = catalog?.overviews?.[id];
+    if (overview?.overview && !overview.overview.startsWith('No published overview')) {
+      const context = overview.contextLength
+        ? ` • ${(overview.contextLength as number).toLocaleString()} tokens`
+        : '';
+      return `${overview.overview.slice(0, 140)}${context}`;
+    }
+    // No overview: return a useful differentiator, NOT the provider name —
+    // the JSX already prefixes "{provider.name} •", so echoing it here
+    // produces "OpenAI • OpenAI" duplications.
+    const providerRow = selectedProviderRow;
+    if (overview?.provider && providerRow && overview.provider !== providerRow.name) {
+      return overview.provider;
+    }
+    if (overview?.contextLength) {
+      return `${(overview.contextLength as number).toLocaleString()} tokens`;
+    }
+    return 'Catalog model';
+  };
+
+  const selectedProviderRow = catalogProviders.find((p) => p.id === config.provider);
+  const selectedProviderModelIds = modelsForProvider(config.provider);
+
+  const handlePrimaryProviderChange = (providerId: string) => {
+    const models = modelsForProvider(providerId);
+    const row = catalogProviders.find((p) => p.id === providerId);
+    const nextModel = models.includes(config.model)
+      ? config.model
+      : row?.defaultModel || models[0] || config.model;
+    setConfig({ ...config, provider: providerId, model: nextModel });
+  };
+
+  const handleFallbackProviderChange = (providerId: string) => {
+    const models = modelsForProvider(providerId);
+    const row = catalogProviders.find((p) => p.id === providerId);
+    const nextModel = models.includes(config.fallbackModel)
+      ? config.fallbackModel
+      : row?.defaultModel || models[0] || config.fallbackModel;
+    setConfig({ ...config, fallbackProvider: providerId, fallbackModel: nextModel });
+  };
 
   const handleCapabilityToggle = (capability: string) => {
     setConfig((prev) => ({
@@ -412,14 +513,120 @@ const CreateAgent: React.FC = () => {
     applyTemplateFromCatalog(selectedTemplateId);
   };
 
+  /**
+   * Hydrate the form from an agent-bank library template (the Agents page
+   * Library tab's Forge action). Bank templates live in the agent bank
+   * (AgentService), NOT in the built-in AGENT_CATALOG picker — resolving
+   * them only against AGENT_CATALOG silently left the wizard at its empty
+   * defaults with the picker showing an unrelated first entry.
+   */
+  const applyLibraryTemplate = (template: AgentTemplate) => {
+    const tags = [template.category, template.bank ? `${template.bank} bank` : '']
+      .map((tag) => String(tag || '').trim())
+      .filter(Boolean);
+    const templatePrompt = [
+      `You are ${template.name}.`,
+      template.description || '',
+      'Follow TNF standards, use explicit verification loops, and keep outputs actionable.',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    setConfig((prev) => ({
+      ...prev,
+      name: prev.name || template.name,
+      description: prev.description || template.description || '',
+      about: prev.about || template.description || '',
+      tags: Array.from(new Set([...(prev.tags || []), ...tags])),
+      skills: Array.from(new Set([...(prev.skills || []), ...tags])),
+      expertiseAreas: Array.from(new Set([...(prev.expertiseAreas || []), ...tags])),
+      systemPrompt: prev.systemPrompt || templatePrompt,
+      soulPrompt:
+        prev.soulPrompt ||
+        `# SOUL\n- Archetype: ${template.name}\n- Category: ${template.category || 'Library'}\n- Mission: ${template.description || ''}`,
+    }));
+    setLibrarySource({
+      name: template.name,
+      bank: template.bank || 'tnf',
+      filename: template.filename || template.id,
+    });
+  };
+
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const templateId = params.get('templateId');
     if (!templateId) return;
 
-    setSelectedTemplateId(templateId);
-    applyTemplateFromCatalog(templateId);
+    // Built-in catalog template: ids match AGENT_CATALOG exactly.
+    if (AGENT_CATALOG.some((entry) => entry.id === templateId)) {
+      setSelectedTemplateId(templateId);
+      applyTemplateFromCatalog(templateId);
+      return;
+    }
+
+    // Agent-bank library template: resolve against the bank by full id
+    // (`tnf:<file>.md`), bare filename, or filename slug.
+    let cancelled = false;
+    (async () => {
+      const bankParam = params.get('bank');
+      const bank = bankParam === 'claude' || bankParam === 'tnf' ? bankParam : 'all';
+      const templates = await agentService.getLibraryTemplates(bank).catch(() => []);
+      if (cancelled) return;
+      const bare = templateId.replace(/^(tnf|claude):/, '');
+      const match = templates.find(
+        (t) => t.id === templateId || t.filename === templateId || t.filename === bare
+      );
+      if (match) {
+        applyLibraryTemplate(match);
+        return;
+      }
+      // Last resort: the library passes the agent's real name through —
+      // hydrate at least that instead of leaving the form blank.
+      const nameParam = params.get('name');
+      if (nameParam) {
+        setConfig((prev) => ({ ...prev, name: prev.name || nameParam }));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.search]);
+
+  // Load the canonical provider/model catalog once on mount.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const cat = await loadCatalog();
+        if (!cancelled) setCatalog(cat);
+      } catch {
+        // Catalog unavailable — the form stays usable with free-text model IDs.
+        if (!cancelled) setCatalog(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Migrate legacy hard-coded model ids (pre-catalog era) to the provider's
+  // canonical defaultModel once the catalog arrives.
+  useEffect(() => {
+    if (!catalog) return;
+    const legacyIds = ['gpt-4', 'gpt-3.5-turbo', 'claude-3-opus', 'claude-3-sonnet', 'gemini-pro'];
+    setConfig((prev) => {
+      const primaryRow = catalog.providers.find((p) => p.id === prev.provider);
+      const fallbackRow = catalog.providers.find((p) => p.id === prev.fallbackProvider);
+      return {
+        ...prev,
+        model: legacyIds.includes(prev.model) ? primaryRow?.defaultModel || prev.model : prev.model,
+        fallbackModel: legacyIds.includes(prev.fallbackModel)
+          ? fallbackRow?.defaultModel || prev.fallbackModel
+          : prev.fallbackModel,
+      };
+    });
+  }, [catalog]);
 
   const mapAgentType = (type: AgentConfig['type']) => {
     switch (type) {
@@ -437,6 +644,32 @@ const CreateAgent: React.FC = () => {
 
   const normalizeCapability = (capability: string) =>
     capability.toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+
+  // ── Human labels for the Review step (GAP 4) ─────────────────────────────
+  // Review must show the same labels the earlier steps display, not the raw
+  // stored values (provider/model ids, enum keys, snake_case capabilities).
+  const humanizeEnumKey = (value: string) =>
+    value
+      .replace(/[_-]+/g, ' ')
+      .trim()
+      .toLowerCase()
+      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+
+  const providerLabel = (providerId: string) =>
+    catalogProviders.find((p) => p.id === providerId)?.name || providerId;
+
+  const deploymentLabels: Record<AgentConfig['deployment'], string> = {
+    cloud: 'Cloud',
+    local: 'Local',
+    hybrid: 'Hybrid',
+  };
+
+  const capabilityLabel = (capability: string) => {
+    if (availableCapabilities.includes(capability)) return capability;
+    const normalized = normalizeCapability(capability);
+    const match = availableCapabilities.find((label) => normalizeCapability(label) === normalized);
+    return match ?? humanizeEnumKey(capability);
+  };
 
   const exportSoulFile = async () => {
     const soul = config.soulPrompt?.trim();
@@ -487,6 +720,7 @@ const CreateAgent: React.FC = () => {
 
   const handleSave = async () => {
     setSaving(true);
+    setSubmitError(null);
     try {
       const mergedTags = Array.from(
         new Set([...config.tags, ...config.skills, ...config.expertiseAreas])
@@ -536,6 +770,7 @@ const CreateAgent: React.FC = () => {
         ? config.backendTypeOverride.trim().toUpperCase()
         : mapAgentType(config.type);
 
+      const portrait = forgePortraitFields(config.portrait);
       const created = await agentService.createAgent({
         name: config.name,
         description: config.description,
@@ -550,15 +785,14 @@ const CreateAgent: React.FC = () => {
         profile: {
           about: config.about || config.description,
           personality: config.personalityTraits.join(', '),
-          avatar: config.avatarUrl || undefined,
-          emoji: config.avatarEmoji || undefined,
+          ...portrait,
           tags: mergedTags,
           creator: config.creator || undefined,
           version: config.version,
           lastUpdated: new Date().toISOString(),
         },
         metadata: {
-          pfpUrl: config.avatarUrl || undefined,
+          pfpUrl: portrait.avatar?.startsWith('data:') ? undefined : portrait.avatar,
           soulMd: config.soulPrompt || undefined,
           skills: config.skills,
           tools: config.tools,
@@ -572,17 +806,28 @@ const CreateAgent: React.FC = () => {
         },
       } as any);
 
+      // The agent exists now — the draft has served its purpose (GAP 5).
+      clearCreateAgentDraft();
+      const synced = await syncForgePortrait(created.id, config.portrait);
       toast({
         title: 'Agent Created',
-        description: `${config.name} is ready with full configuration metadata.`,
+        description: synced
+          ? `${config.name} is ready with full configuration metadata.`
+          : 'Portrait saved with agent. PFP Studio sync was incomplete.',
       });
       navigate(`/agents/${created.id}`);
     } catch (error) {
       console.error('Failed to create agent:', error);
+      const message =
+        error instanceof Error ? error.message : 'Failed to deploy agent. Please try again.';
+      // Surface the failure inline on the Review step as well as by toast —
+      // a toast alone is easy to miss, and a silent revert of the Deploy
+      // button reads as "nothing happened" (GAP 6). Same error-state
+      // pattern the app's other forms use (e.g. Login).
+      setSubmitError(message);
       toast({
         title: 'Error',
-        description:
-          error instanceof Error ? error.message : 'Failed to deploy agent. Please try again.',
+        description: message,
         variant: 'destructive',
       });
     } finally {
@@ -597,9 +842,13 @@ const CreateAgent: React.FC = () => {
       case 2:
         return Boolean(config.provider && config.model && config.deployment);
       case 3:
+        return true;
       case 4:
       case 5:
-        return true;
+        return (
+          !portraitBusy &&
+          (config.portrait?.kind !== 'url' || isPortraitUrl(config.portrait.imageUrl))
+        );
       default:
         return false;
     }
@@ -709,6 +958,16 @@ const CreateAgent: React.FC = () => {
                 Start from an existing TNF definition and auto-hydrate core fields.
               </p>
 
+              {librarySource ? (
+                <div className="mb-4 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-200">
+                  Forging from library template{' '}
+                  <span className="font-semibold text-white">{librarySource.name}</span> (
+                  {librarySource.bank.toUpperCase()} bank · {librarySource.filename}) — name,
+                  description and prompts were pre-filled from that definition. You can still
+                  apply a built-in template from the picker below, or edit the fields directly.
+                </div>
+              ) : null}
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <PremiumSelect
                   label="Template Category"
@@ -773,15 +1032,23 @@ const CreateAgent: React.FC = () => {
                 <Cpu className="w-4 h-4 inline mr-2" />
                 Language Model *
               </label>
-              <div className="space-y-3">
-                {availableModels.map((model) => {
-                  const isSelected = config.model === model.id;
+              <p className="text-sm text-gray-400 mb-3">
+                Providers and models stream live from the canonical TNF LLM catalog
+                (@the-new-fuse/llm-catalog) — the same registry the API gateway, CLI, and desktop
+                app use, so this menu never drifts.
+              </p>
+              <div className="max-h-96 overflow-y-auto space-y-3 pr-1">
+                {(selectedProviderModelIds.includes(config.model)
+                  ? selectedProviderModelIds
+                  : [config.model, ...selectedProviderModelIds].filter(Boolean)
+                ).map((modelId) => {
+                  const isSelected = config.model === modelId;
                   return (
                     <motion.div
-                      key={model.id}
+                      key={modelId}
                       whileHover={{ scale: 1.01 }}
                       whileTap={{ scale: 0.99 }}
-                      onClick={() => setConfig({ ...config, model: model.id })}
+                      onClick={() => setConfig({ ...config, model: modelId })}
                       className={`p-4 rounded-md border-2 cursor-pointer transition-all duration-200 ${
                         isSelected
                           ? 'border-blue-500 bg-blue-500/10'
@@ -790,9 +1057,10 @@ const CreateAgent: React.FC = () => {
                     >
                       <div className="flex items-center justify-between">
                         <div>
-                          <h3 className="text-lg font-medium text-white">{model.name}</h3>
+                          <h3 className="text-lg font-medium text-white">{modelLabel(modelId)}</h3>
                           <p className="text-sm text-gray-400">
-                            {model.provider} • {model.description}
+                            {selectedProviderRow?.name || config.provider} •{' '}
+                            {modelDescription(modelId)}
                           </p>
                         </div>
                         {isSelected && (
@@ -804,6 +1072,11 @@ const CreateAgent: React.FC = () => {
                     </motion.div>
                   );
                 })}
+                {selectedProviderModelIds.length === 0 && (
+                  <p className="text-sm text-gray-500">
+                    No catalog models listed for this provider yet — enter a model ID below.
+                  </p>
+                )}
               </div>
             </motion.div>
 
@@ -813,15 +1086,9 @@ const CreateAgent: React.FC = () => {
                   label="Primary Provider"
                   value={config.provider}
                   onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                    setConfig({ ...config, provider: e.target.value })
+                    handlePrimaryProviderChange(e.target.value)
                   }
-                  options={[
-                    { value: 'openai', label: 'OpenAI' },
-                    { value: 'anthropic', label: 'Anthropic' },
-                    { value: 'google', label: 'Google' },
-                    { value: 'kilocode', label: 'KiloCode' },
-                    { value: 'local', label: 'Local Runtime' },
-                  ]}
+                  options={providerSelectOptions(config.provider)}
                 />
                 <PremiumInput
                   label="Model ID"
@@ -829,7 +1096,7 @@ const CreateAgent: React.FC = () => {
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                     setConfig({ ...config, model: e.target.value })
                   }
-                  placeholder="e.g. gpt-4o-mini, claude-3-5-sonnet"
+                  placeholder="e.g. gpt-5.6-sol, claude-sonnet-5"
                 />
               </div>
 
@@ -838,14 +1105,9 @@ const CreateAgent: React.FC = () => {
                   label="Fallback Provider"
                   value={config.fallbackProvider}
                   onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                    setConfig({ ...config, fallbackProvider: e.target.value })
+                    handleFallbackProviderChange(e.target.value)
                   }
-                  options={[
-                    { value: 'anthropic', label: 'Anthropic' },
-                    { value: 'openai', label: 'OpenAI' },
-                    { value: 'google', label: 'Google' },
-                    { value: 'local', label: 'Local Runtime' },
-                  ]}
+                  options={providerSelectOptions(config.fallbackProvider)}
                 />
                 <PremiumInput
                   label="Fallback Model"
@@ -853,7 +1115,7 @@ const CreateAgent: React.FC = () => {
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                     setConfig({ ...config, fallbackModel: e.target.value })
                   }
-                  placeholder="e.g. claude-3-haiku"
+                  placeholder="e.g. claude-sonnet-5"
                 />
               </div>
             </motion.div>
@@ -891,68 +1153,6 @@ const CreateAgent: React.FC = () => {
                   );
                 })}
               </div>
-            </motion.div>
-
-            <motion.div variants={itemVariants}>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                <User className="w-4 h-4 inline mr-2" />
-                System Prompt
-              </label>
-              <PremiumTextarea
-                value={config.systemPrompt}
-                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                  setConfig({ ...config, systemPrompt: e.target.value })
-                }
-                placeholder="Define the agent's behavior, personality, and instructions..."
-                rows={4}
-              />
-            </motion.div>
-
-            <motion.div variants={itemVariants}>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                <Sparkles className="w-4 h-4 inline mr-2" />
-                `SOUL.md` Prompt
-              </label>
-              <div className="flex flex-wrap gap-2 mb-2">
-                <PremiumButton
-                  type="button"
-                  variant="glass"
-                  size="sm"
-                  onClick={() => soulFileInputRef.current?.click()}
-                >
-                  Import `.md`
-                </PremiumButton>
-                <PremiumButton type="button" variant="glass" size="sm" onClick={exportSoulFile}>
-                  Export `.md`
-                </PremiumButton>
-                <PremiumButton
-                  type="button"
-                  variant="glass"
-                  size="sm"
-                  onClick={async () => {
-                    if (!config.soulPrompt?.trim()) return;
-                    await navigator.clipboard.writeText(config.soulPrompt);
-                    toast({ title: 'Copied', description: 'SOUL prompt copied to clipboard.' });
-                  }}
-                >
-                  Copy
-                </PremiumButton>
-              </div>
-              <PremiumTextarea
-                value={config.soulPrompt}
-                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                  setConfig({ ...config, soulPrompt: e.target.value })
-                }
-                placeholder="Optional: long-form soul/persona definition in markdown."
-                rows={6}
-              />
-              <input
-                ref={soulFileInputRef}
-                type="file"
-                accept=".md,text/markdown,text/plain"
-                className="hidden"
-                onChange={importSoulFile}
-              />
             </motion.div>
           </motion.div>
         );
@@ -1184,6 +1384,75 @@ const CreateAgent: React.FC = () => {
             animate="visible"
             className="space-y-6"
           >
+            <ForgePortrait
+              name={config.name}
+              value={config.portrait}
+              onChange={(portrait) => setConfig((prev) => ({ ...prev, portrait }))}
+              busy={portraitBusy}
+              setBusy={setPortraitBusy}
+            />
+            <motion.div variants={itemVariants}>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                <User className="w-4 h-4 inline mr-2" />
+                System Prompt
+              </label>
+              <PremiumTextarea
+                value={config.systemPrompt}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                  setConfig({ ...config, systemPrompt: e.target.value })
+                }
+                placeholder="Define the agent's behavior, personality, and instructions..."
+                rows={4}
+              />
+            </motion.div>
+
+            <motion.div variants={itemVariants}>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                <Sparkles className="w-4 h-4 inline mr-2" />
+                `SOUL.md` Prompt
+              </label>
+              <div className="flex flex-wrap gap-2 mb-2">
+                <PremiumButton
+                  type="button"
+                  variant="glass"
+                  size="sm"
+                  onClick={() => soulFileInputRef.current?.click()}
+                >
+                  Import `.md`
+                </PremiumButton>
+                <PremiumButton type="button" variant="glass" size="sm" onClick={exportSoulFile}>
+                  Export `.md`
+                </PremiumButton>
+                <PremiumButton
+                  type="button"
+                  variant="glass"
+                  size="sm"
+                  onClick={async () => {
+                    if (!config.soulPrompt?.trim()) return;
+                    await navigator.clipboard.writeText(config.soulPrompt);
+                    toast({ title: 'Copied', description: 'SOUL prompt copied to clipboard.' });
+                  }}
+                >
+                  Copy
+                </PremiumButton>
+              </div>
+              <PremiumTextarea
+                value={config.soulPrompt}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                  setConfig({ ...config, soulPrompt: e.target.value })
+                }
+                placeholder="Optional: long-form soul/persona definition in markdown."
+                rows={6}
+              />
+              <input
+                ref={soulFileInputRef}
+                type="file"
+                accept=".md,text/markdown,text/plain"
+                className="hidden"
+                onChange={importSoulFile}
+              />
+            </motion.div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <motion.div variants={itemVariants}>
                 <label className="block text-sm font-medium text-gray-300 mb-2">
@@ -1198,7 +1467,7 @@ const CreateAgent: React.FC = () => {
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                     setConfig({ ...config, temperature: parseFloat(e.target.value) })
                   }
-                  className="w-full h-2 bg-white/10 rounded-md appearance-none cursor-pointer accent-purple-500"
+                  className="w-full h-2 bg-transparent/10 rounded-md appearance-none cursor-pointer accent-purple-500"
                 />
                 <div className="flex justify-between text-xs text-muted-foreground mt-1">
                   <span>Focused</span>
@@ -1232,7 +1501,7 @@ const CreateAgent: React.FC = () => {
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                     setConfig({ ...config, topP: parseFloat(e.target.value) })
                   }
-                  className="w-full h-2 bg-white/10 rounded-md appearance-none cursor-pointer accent-purple-500"
+                  className="w-full h-2 bg-transparent/10 rounded-md appearance-none cursor-pointer accent-purple-500"
                 />
               </motion.div>
 
@@ -1253,22 +1522,6 @@ const CreateAgent: React.FC = () => {
             </div>
 
             <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <PremiumInput
-                label="Avatar URL (PFP)"
-                value={config.avatarUrl}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  setConfig({ ...config, avatarUrl: e.target.value })
-                }
-                placeholder="https://..."
-              />
-              <PremiumInput
-                label="Avatar Emoji"
-                value={config.avatarEmoji}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  setConfig({ ...config, avatarEmoji: e.target.value })
-                }
-                placeholder="🤖"
-              />
               <PremiumInput
                 label="Creator / Owner"
                 value={config.creator}
@@ -1451,6 +1704,15 @@ const CreateAgent: React.FC = () => {
             animate="visible"
             className="space-y-6"
           >
+            {submitError && (
+              <div
+                role="alert"
+                className="rounded-md border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+              >
+                <span className="font-semibold">Deploy failed. </span>
+                {submitError}
+              </div>
+            )}
             <GlassCard gradient="purple">
               <div className="p-4">
                 <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
@@ -1468,27 +1730,40 @@ const CreateAgent: React.FC = () => {
                       </div>
                       <div className="flex justify-between">
                         <dt className="text-muted-foreground">Type:</dt>
-                        <dd className="text-white capitalize">{config.type.replace('-', ' ')}</dd>
+                        <dd className="text-white">
+                          {agentTypes.find((t) => t.id === config.type)?.name || config.type}
+                        </dd>
                       </div>
                       <div className="flex justify-between">
                         <dt className="text-muted-foreground">Persisted Type:</dt>
                         <dd className="text-white">
-                          {config.backendTypeOverride.trim()
-                            ? config.backendTypeOverride.trim().toUpperCase()
-                            : mapAgentType(config.type)}
+                          {humanizeEnumKey(
+                            config.backendTypeOverride.trim()
+                              ? config.backendTypeOverride.trim().toUpperCase()
+                              : mapAgentType(config.type)
+                          )}{' '}
+                          <span className="text-gray-400 text-xs">
+                            (
+                            {config.backendTypeOverride.trim()
+                              ? config.backendTypeOverride.trim().toUpperCase()
+                              : mapAgentType(config.type)}
+                            )
+                          </span>
                         </dd>
                       </div>
                       <div className="flex justify-between">
                         <dt className="text-muted-foreground">Model:</dt>
-                        <dd className="text-white">{config.model}</dd>
+                        <dd className="text-white">{modelLabel(config.model)}</dd>
                       </div>
                       <div className="flex justify-between">
                         <dt className="text-muted-foreground">Provider:</dt>
-                        <dd className="text-white">{config.provider}</dd>
+                        <dd className="text-white">{providerLabel(config.provider)}</dd>
                       </div>
                       <div className="flex justify-between">
                         <dt className="text-muted-foreground">Deployment:</dt>
-                        <dd className="text-white capitalize">{config.deployment}</dd>
+                        <dd className="text-white">
+                          {deploymentLabels[config.deployment] || config.deployment}
+                        </dd>
                       </div>
                     </dl>
                   </div>
@@ -1525,7 +1800,7 @@ const CreateAgent: React.FC = () => {
                           key={capability}
                           className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
                         >
-                          {capability}
+                          {capabilityLabel(capability)}
                         </Badge>
                       ))}
                     </div>
@@ -1580,26 +1855,15 @@ const CreateAgent: React.FC = () => {
                   </div>
                 )}
 
-                {(config.avatarUrl || config.avatarEmoji || config.about) && (
-                  <div className="mt-4 space-y-2 text-sm">
-                    <h4 className="font-medium text-gray-300">Profile</h4>
-                    {config.avatarUrl && (
-                      <div className="text-gray-300">
-                        Avatar URL: <span className="text-white break-all">{config.avatarUrl}</span>
-                      </div>
-                    )}
-                    {config.avatarEmoji && (
-                      <div className="text-gray-300">
-                        Avatar Emoji: <span className="text-white">{config.avatarEmoji}</span>
-                      </div>
-                    )}
-                    {config.about && (
-                      <div className="text-gray-300">
-                        About: <span className="text-white">{config.about}</span>
-                      </div>
-                    )}
-                  </div>
-                )}
+                <div className="mt-4 space-y-2 text-sm">
+                  <h4 className="font-medium text-gray-300">Profile</h4>
+                  <PortraitPreview name={config.name} value={config.portrait} />
+                  {config.about && (
+                    <div className="text-gray-300">
+                      About: <span className="text-white">{config.about}</span>
+                    </div>
+                  )}
+                </div>
               </div>
             </GlassCard>
           </motion.div>
@@ -1629,7 +1893,7 @@ const CreateAgent: React.FC = () => {
           <div className="flex items-center gap-4 mb-6">
             <Link
               to="/agents"
-              className="p-2 text-gray-400 hover:text-white transition-colors rounded-md hover:bg-white/10"
+              className="p-2 text-gray-400 hover:text-white transition-colors rounded-md hover:bg-transparent/10"
             >
               <ArrowLeft className="w-5 h-5" />
             </Link>
@@ -1701,7 +1965,7 @@ const CreateAgent: React.FC = () => {
                   </motion.div>
                   {index < steps.length - 1 && (
                     <div
-                      className={`w-8 h-0.5 ${isCompleted ? 'bg-emerald-500' : 'bg-white/10'}`}
+                      className={`w-8 h-0.5 ${isCompleted ? 'bg-emerald-500' : 'bg-transparent/10'}`}
                     />
                   )}
                 </React.Fragment>
@@ -1732,7 +1996,7 @@ const CreateAgent: React.FC = () => {
           <PremiumButton
             variant="ghost"
             onClick={() => setCurrentStep(Math.max(1, currentStep - 1))}
-            disabled={currentStep === 1}
+            disabled={currentStep === 1 || portraitBusy || saving}
             icon={ArrowLeft}
           >
             Previous
@@ -1753,7 +2017,7 @@ const CreateAgent: React.FC = () => {
                 variant="gradient"
                 glow
                 onClick={handleSave}
-                disabled={saving}
+                disabled={saving || !isStepValid()}
                 icon={saving ? Loader2 : Save}
                 className={saving ? 'animate-pulse' : ''}
               >

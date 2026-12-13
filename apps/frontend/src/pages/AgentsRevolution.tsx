@@ -1,5 +1,8 @@
 // @ts-nocheck
-import { Badge, GlassCard, PremiumButton, PremiumInput } from '@/components/ui';
+import { fleetPortrait, resolveAgentPortrait, type PortraitProfile } from '@/data/agentPortraits';
+import { usePfpOverrides } from '@/hooks/useAgentPortraits';
+import { usePageAssist } from '@/ai/pageAssist';
+import { Badge, GlassCard, PremiumButton, PremiumInput, ZeroDataEmptyState } from '@/components/ui';
 import { useDebounce } from '@/hooks/useDebounce';
 import { agentService, type Agent, type AgentTemplate } from '@/services/AgentService';
 import {
@@ -31,11 +34,13 @@ interface UIAgent {
   metrics: {
     throughput: string;
     latency: string;
-    successRate: number;
+    /** null when the agent has not reported one — rendered as "—", never as a made-up number. */
+    successRate: number | null;
     visionFps?: number;
   };
   kernel: string;
   type: string;
+  portrait: PortraitProfile;
   pfpUrl?: string;
   capabilities: string[];
   description?: string;
@@ -59,23 +64,37 @@ const transformAgent = (agent: Agent): UIAgent => {
     status: statusMap[agent.status] || 'STANDBY',
     kernel: agent.metadata?.kernelVersion || 'v0.9.4',
     type: agent.type || 'executor',
-    pfpUrl: agent.metadata?.pfpUrl,
+    portrait: fleetPortrait(agent),
     capabilities: agent.capabilities || [],
     description: agent.description,
     bank: agent.metadata?.bank,
     filename: agent.metadata?.filename,
     metrics: {
-      throughput: agent.metadata?.throughput || '4.2k/s',
-      latency: agent.metadata?.latency || '42ms',
-      successRate: agent.metadata?.successRate || 98.4,
+      // No invented defaults: a missing measurement renders as "—" (audit 2026-09-08, A5).
+      throughput: agent.metadata?.throughput || '—',
+      latency: agent.metadata?.latency || '—',
+      successRate: agent.metadata?.successRate ?? null,
       visionFps: agent.configuration?.sensory?.vision === 'simd-optimized' ? 34 : undefined,
     },
   };
 };
 
+/** Mean of the latencies agents actually reported (e.g. "42ms"); "—" when none did. */
+const averageLatencyLabel = (agents: UIAgent[]): string => {
+  const samples = agents
+    .map((a) => parseFloat(String(a.metrics?.latency ?? '')))
+    .filter((n) => Number.isFinite(n));
+  if (samples.length === 0) return '—';
+  const mean = samples.reduce((sum, n) => sum + n, 0) / samples.length;
+  return `${Math.round(mean)}ms`;
+};
+
 const transformTemplate = (template: AgentTemplate): UIAgent => ({
   id: template.id,
-  name: template.name,
+  portrait: fleetPortrait(template),
+  // Never render a card with an empty title: fall back to the definition
+  // filename slug when a template arrives without a name.
+  name: template.name || template.filename?.replace(/\.md$/, '') || template.id,
   model: template.bank === 'claude' ? 'Claude Bank' : 'TNF Bank',
   provider: template.bank,
   status: 'STANDBY',
@@ -184,7 +203,9 @@ const AgentCard = memo(
               </div>
               <div>
                 <p className="font-black text-slate-600">Success</p>
-                <p className="text-slate-300 font-bold">{agent.metrics.successRate}%</p>
+                <p className="text-slate-300 font-bold">
+                  {agent.metrics.successRate === null ? '—' : `${agent.metrics.successRate}%`}
+                </p>
               </div>
             </div>
           ) : (
@@ -203,6 +224,7 @@ AgentCard.displayName = 'AgentCard';
 type TabMode = 'fleet' | 'library';
 
 export const AgentsRevolution = () => {
+  const overrides = usePfpOverrides();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = (searchParams.get('tab') || 'fleet').toLowerCase();
@@ -215,6 +237,47 @@ export const AgentsRevolution = () => {
   const [library, setLibrary] = useState<UIAgent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  usePageAssist(
+    {
+      pageId: 'agents',
+      title: 'Agent Fleet',
+      summary:
+        'The Agent Fleet page lists production agent fleet instances and a stock persona library, toggled via a fleet/library tab. Each agent shows its model, provider, status, throughput, latency, and success rate, with a search box and grid/list view switch. Users forge (create) agents from a template or library entry.',
+      getState: () => ({
+        mode,
+        viewMode,
+        searchQuery,
+        fleetCount: fleet.length,
+        libraryCount: library.length,
+        visibleCount: filteredAgents.length,
+      }),
+      actions: [
+        {
+          name: 'createAgent',
+          description: 'Forge a new agent with the given name and category',
+          schema: {
+            type: 'object',
+            properties: {
+              name: { type: 'string', description: 'The new agent name' },
+              category: { type: 'string', description: 'Category (library vs fleet)' },
+            },
+            required: ['name'],
+          },
+          run: (args) => {
+            const query = new URLSearchParams({
+              bank: 'tnf',
+              name: (args.name as string) || '',
+              category: (args.category as string) || 'library',
+            });
+            navigate(`/agents/new?${query.toString()}`);
+            return { ok: true, name: args.name, category: args.category };
+          },
+        },
+      ],
+    },
+    [mode, viewMode, searchQuery, fleet.length, library.length]
+  );
 
   const setMode = (next: TabMode) => {
     const params = new URLSearchParams(searchParams);
@@ -277,7 +340,9 @@ export const AgentsRevolution = () => {
 
   const handleForge = (agent: UIAgent) => {
     const query = new URLSearchParams({
-      templateId: agent.filename || agent.id,
+      // Full bank-scoped id (`tnf:<file>.md`) — the bare filename alone is
+      // ambiguous across banks and matched nothing in the wizard.
+      templateId: agent.id,
       bank: agent.bank || 'tnf',
       name: agent.name,
     });
@@ -388,11 +453,23 @@ export const AgentsRevolution = () => {
             },
             {
               label: mode === 'fleet' ? 'AVG LATENCY' : 'CLAUDE BANK',
-              value: mode === 'fleet' ? '42ms' : library.filter((a) => a.bank === 'claude').length,
+              // Derived from reported agent latencies; "—" when nothing reports one.
+              value:
+                mode === 'fleet'
+                  ? averageLatencyLabel(fleet)
+                  : library.filter((a) => a.bank === 'claude').length,
               icon: Clock,
               color: 'text-sky-500',
             },
-            { label: 'KERNEL LOAD', value: '14%', icon: Cpu, color: 'text-fuchsia-500' },
+            {
+              label: mode === 'fleet' ? 'FAULTED' : 'TOTAL PERSONAS',
+              value:
+                mode === 'fleet'
+                  ? fleet.filter((a) => a.status === 'FAULT').length
+                  : library.length,
+              icon: Cpu,
+              color: 'text-fuchsia-500',
+            },
           ].map((stat) => (
             <GlassCard
               key={stat.label}
@@ -434,9 +511,6 @@ export const AgentsRevolution = () => {
             </div>
             <div className="flex items-center gap-2 bg-black/20 p-1.5 rounded-xl border border-white/5">
               <button
-                type="button"
-                aria-label="Grid view"
-                aria-pressed={viewMode === 'grid'}
                 onClick={() => setViewMode('grid')}
                 className={`p-2.5 rounded-lg transition-all ${
                   viewMode === 'grid'
@@ -447,9 +521,6 @@ export const AgentsRevolution = () => {
                 <LayoutGrid className="w-4 h-4" />
               </button>
               <button
-                type="button"
-                aria-label="List view"
-                aria-pressed={viewMode === 'list'}
                 onClick={() => setViewMode('list')}
                 className={`p-2.5 rounded-lg transition-all ${
                   viewMode === 'list'
@@ -464,29 +535,33 @@ export const AgentsRevolution = () => {
         </GlassCard>
 
         {filteredAgents.length === 0 ? (
-          <div className="text-center py-32 bg-slate-950/20 rounded-[3rem] border border-dashed border-slate-800">
-            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-slate-900 flex items-center justify-center border border-white/10">
-              {mode === 'library' ? (
-                <Library className="w-10 h-10 text-slate-700" />
-              ) : (
-                <Bot className="w-10 h-10 text-slate-700" />
-              )}
+          searchQuery ? (
+            <div className="text-center py-32 bg-slate-950/20 rounded-[3rem] border border-dashed border-slate-800">
+              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-slate-900 flex items-center justify-center border border-white/10">
+                <Search className="w-10 h-10 text-slate-700" />
+              </div>
+              <h3 className="text-2xl font-black text-white mb-2 tracking-tight">
+                No operatives found
+              </h3>
+              <p className="text-slate-400 mb-8 max-w-md mx-auto">
+                Your search didn't match any deployed agents or library personas.
+              </p>
             </div>
-            <h3 className="text-xl font-black text-white mb-2 uppercase tracking-tight">
-              {mode === 'library' ? 'No Stock Personas Found' : 'No Operatives Registered'}
-            </h3>
-            <p className="text-slate-500 mb-8 max-w-sm mx-auto text-sm font-bold uppercase tracking-tighter">
-              {mode === 'library'
-                ? 'Package the agent bank catalog or open Library after login.'
-                : 'Forge from Library stock or create a new operative.'}
-            </p>
-            <PremiumButton
-              onClick={() => (mode === 'library' ? setMode('fleet') : setMode('library'))}
-              className="bg-amber-500 text-black font-black px-10 h-14"
-            >
-              {mode === 'library' ? 'Back to Fleet' : 'Browse Library'}
-            </PremiumButton>
-          </div>
+          ) : mode === 'fleet' ? (
+            <ZeroDataEmptyState />
+          ) : (
+            <div className="text-center py-32 bg-slate-950/20 rounded-[3rem] border border-dashed border-slate-800">
+              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-slate-900 flex items-center justify-center border border-white/10">
+                <Library className="w-10 h-10 text-slate-700" />
+              </div>
+              <h3 className="text-2xl font-black text-white mb-2 tracking-tight">
+                Library is empty
+              </h3>
+              <p className="text-slate-400 mb-8 max-w-md mx-auto">
+                There are no stock personas available right now.
+              </p>
+            </div>
+          )
         ) : (
           <div
             className={
@@ -496,7 +571,12 @@ export const AgentsRevolution = () => {
             }
           >
             {filteredAgents.map((agent) => (
-              <AgentCard key={agent.id} agent={agent} mode={mode} onForge={handleForge} />
+              <AgentCard
+                key={agent.id}
+                agent={{ ...agent, pfpUrl: resolveAgentPortrait(agent.portrait, overrides) }}
+                mode={mode}
+                onForge={handleForge}
+              />
             ))}
           </div>
         )}
@@ -504,12 +584,14 @@ export const AgentsRevolution = () => {
         <footer className="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 opacity-50">
           <div className="flex items-center gap-8">
             <div className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500 tracking-widest">
-              <Network className="w-3.5 h-3.5" /> Synaptic Bus:{' '}
-              <span className="text-emerald-500">OPTIMAL</span>
+              <Network className="w-3.5 h-3.5" /> Fleet:{' '}
+              <span className={fleet.length > 0 ? 'text-emerald-500' : 'text-slate-400'}>
+                {fleet.length > 0 ? `${fleet.length} registered` : 'no live agents'}
+              </span>
             </div>
             <div className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500 tracking-widest">
-              <HardDrive className="w-3.5 h-3.5" /> Hardware Link:{' '}
-              <span className="text-sky-500">ARM64-DARWIN</span>
+              <HardDrive className="w-3.5 h-3.5" /> Library:{' '}
+              <span className="text-sky-500">{library.length} personas</span>
             </div>
           </div>
           <p className="text-[9px] font-black text-slate-600 uppercase tracking-[0.2em]">

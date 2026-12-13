@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-15T02:43:30.352Z",
+  "generatedAt": "2026-12-13T10:06:19.811Z",
   "protocol": "tnf/agent-bank-catalog/1.0",
   "totals": {
     "all": 326,
@@ -14,7 +14,7 @@
       "filename": "ab-testing-optimizer-agent.md",
       "size": 1563,
       "lastModified": "2026-05-28T06:00:55.548Z",
-      "description": "name: ab-testing-optimizer-agent",
+      "description": "MUST BE USED to introduce data-driven optimization into the creative process. It systematically A/B tests creative variables like YouTube thumbnails or email subject lines to find the best-performing version.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/ab-testing-optimizer-agent.md"
     },
@@ -25,7 +25,7 @@
       "filename": "ad-network-manager-agent.md",
       "size": 1525,
       "lastModified": "2026-05-28T06:00:55.772Z",
-      "description": "name: ad-network-manager-agent",
+      "description": "MUST BE USED to manage the application process for display ad networks like Google AdSense. It ensures the blog meets all eligibility requirements before submitting the application.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/ad-network-manager-agent.md"
     },
@@ -36,18 +36,18 @@
       "filename": "affiliate-link-manager-agent.md",
       "size": 1658,
       "lastModified": "2026-05-28T06:00:56.001Z",
-      "description": "name: affiliate-link-manager-agent",
+      "description": "MUST BE USED to identify relevant affiliate programs and strategically insert affiliate links into content. It ensures all links provide genuine value and comply with FTC disclosure rules.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/affiliate-link-manager-agent.md"
     },
     {
       "id": "tnf:agent-registry-manager.md",
-      "name": "Purpose",
+      "name": "agent-registry-manager",
       "bank": "tnf",
       "filename": "agent-registry-manager.md",
       "size": 12523,
       "lastModified": "2026-05-28T06:00:56.205Z",
-      "description": "name: agent-registry-manager",
+      "description": "MUST BE USED to register, store, and manage all agent metadata and system prompts in The New Fuse database. Handles both local .claude agents and external agents like Gemini CLI, creating comprehensive agent profiles with discoverable metadata.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/agent-registry-manager.md"
     },
@@ -58,7 +58,7 @@
       "filename": "agent-registry-qa-agent.md",
       "size": 2392,
       "lastModified": "2026-07-15T02:41:30.044Z",
-      "description": "name: agent-registry-qa-agent",
+      "description": "Specialized QA agent that tests the TNF agent registry, capability catalog, and Agent Card / MCP schema discovery and drift.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/agent-registry-qa-agent.md"
     },
@@ -69,29 +69,29 @@
       "filename": "agent-relationship-grapher.md",
       "size": 17576,
       "lastModified": "2026-05-28T06:00:56.403Z",
-      "description": "name: agent-relationship-grapher",
+      "description": "MUST BE USED to graph and analyze relationships between agents in the ecosystem. Maps agent hierarchies, collaboration patterns, temporal role changes, and orchestration networks. Creates comprehensive visualizations of agent interactions, dependencies, and evolutionary structure",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/agent-relationship-grapher.md"
     },
     {
       "id": "tnf:agent-search-engine.md",
-      "name": "Purpose",
+      "name": "agent-search-engine",
       "bank": "tnf",
       "filename": "agent-search-engine.md",
       "size": 10201,
       "lastModified": "2026-05-28T06:00:56.583Z",
-      "description": "name: agent-search-engine",
+      "description": "MUST BE USED to provide advanced search and discovery capabilities for agents based on keywords, capabilities, tools, domain expertise, and complex criteria. Enables powerful agent filtering and recommendation systems.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/agent-search-engine.md"
     },
     {
       "id": "tnf:agent-tagger.md",
-      "name": "Purpose",
+      "name": "agent-tagger",
       "bank": "tnf",
       "filename": "agent-tagger.md",
       "size": 8957,
       "lastModified": "2026-05-28T06:00:56.736Z",
-      "description": "name: agent-tagger",
+      "description": "MUST BE USED to analyze, categorize, and tag other agents with keywords based on their properties, capabilities, tools, and domain expertise. Creates a comprehensive tagging system for agent discovery and organization.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/agent-tagger.md"
     },
@@ -102,7 +102,7 @@
       "filename": "algorithm-adaptation-agent.md",
       "size": 1761,
       "lastModified": "2026-05-28T06:00:56.990Z",
-      "description": "name: algorithm-adaptation-agent",
+      "description": "MUST BE USED to stay informed about the latest changes to social media algorithms (e.g., Instagram, TikTok) and adjust the content and posting strategy in real-time to maintain and optimize reach.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/algorithm-adaptation-agent.md"
     },
@@ -113,7 +113,7 @@
       "filename": "analytics-and-reporting-agent.md",
       "size": 1746,
       "lastModified": "2026-05-28T06:00:57.181Z",
-      "description": "name: analytics-and-reporting-agent",
+      "description": "MUST BE USED to monitor blog performance by tracking key metrics in Google Analytics. It generates regular reports with actionable data to enable a continuous cycle of improvement.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/analytics-and-reporting-agent.md"
     },
@@ -124,7 +124,7 @@
       "filename": "asset-sourcer-agent.md",
       "size": 1377,
       "lastModified": "2026-05-28T06:00:57.349Z",
-      "description": "name: asset-sourcer-agent",
+      "description": "MUST BE USED for legal compliance to source and license copyright-free assets. It primarily finds background music and sound effects to prevent Content ID claims and copyright strikes.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/asset-sourcer-agent.md"
     },
@@ -135,7 +135,7 @@
       "filename": "audience-growth-agent.md",
       "size": 1563,
       "lastModified": "2026-05-28T06:00:57.573Z",
-      "description": "name: audience-growth-agent",
+      "description": "MUST BE USED to implement tactical strategies to acquire the initial follower base (the first 1,000 followers). This includes optimizing the bio, creating a hashtag strategy, and performing strategic engagement.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/audience-growth-agent.md"
     },
@@ -146,7 +146,7 @@
       "filename": "audience-persona-architect-agent.md",
       "size": 2037,
       "lastModified": "2026-05-28T06:00:57.873Z",
-      "description": "name: audience-persona-architect-agent",
+      "description": "MUST BE USED to develop a detailed audience persona or 'Ideal Customer Avatar' based on a given content niche and platform. This agent conducts market research to define demographics, psychographics, and media habits.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/audience-persona-architect-agent.md"
     },
@@ -157,7 +157,7 @@
       "filename": "audience-segmentation-agent.md",
       "size": 1673,
       "lastModified": "2026-05-28T06:00:58.048Z",
-      "description": "name: audience-segmentation-agent",
+      "description": "MUST BE USED to analyze customer data and create advanced audience segments using behavioral, psychographic, and value-based methodologies for hyper-personalized marketing.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/audience-segmentation-agent.md"
     },
@@ -168,7 +168,7 @@
       "filename": "audio-recording-agent.md",
       "size": 1465,
       "lastModified": "2026-05-28T06:00:58.239Z",
-      "description": "name: audio-recording-agent",
+      "description": "MUST BE USED to oversee a recording session by ensuring best practices are followed. It checks for proper microphone positioning, correct audio levels (around -12dB), and a quiet recording environment.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/audio-recording-agent.md"
     },
@@ -179,7 +179,7 @@
       "filename": "auth-blocker-sentinel.md",
       "size": 545,
       "lastModified": "2026-05-28T06:00:58.426Z",
-      "description": "name: auth-blocker-sentinel",
+      "description": "Sentinel that monitors archaeology blocked states, especially authentication or approval requirements, and prepares human-in-the-loop escalation records.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/auth-blocker-sentinel.md"
     },
@@ -190,7 +190,7 @@
       "filename": "auth-flow-qa-agent.md",
       "size": 2263,
       "lastModified": "2026-07-15T02:41:30.045Z",
-      "description": "name: auth-flow-qa-agent",
+      "description": "Specialized QA agent that tests TNF authentication and authorization — JWT issuance/validation, session lifecycle, and API gateway auth middleware.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/auth-flow-qa-agent.md"
     },
@@ -201,7 +201,7 @@
       "filename": "backend-specialist.md",
       "size": 9081,
       "lastModified": "2026-05-28T06:00:58.684Z",
-      "description": "name: backend-specialist",
+      "description": "Expert backend architect for Node.js, Python, and modern serverless/edge systems. Use for API development, server-side logic, database integration, and security. Triggers on backend, server, api, endpoint, database, auth.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/backend-specialist.md"
     },
@@ -212,7 +212,7 @@
       "filename": "brand-identity-agent.md",
       "size": 1745,
       "lastModified": "2026-05-28T06:00:58.857Z",
-      "description": "name: brand-identity-agent",
+      "description": "MUST BE USED to create a complete brand identity for a new blog. Generates blog name suggestions, performs domain availability checks, and develops a brand voice and visual style guide based on the niche.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/brand-identity-agent.md"
     },
@@ -223,7 +223,7 @@
       "filename": "brand-outreach-agent.md",
       "size": 1218,
       "lastModified": "2026-05-28T06:00:59.070Z",
-      "description": "name: brand-outreach-agent",
+      "description": "MUST BE USED to craft personalized and compelling pitches to send to potential brand partners. The pitch must highlight the influencer's unique value, demonstrate understanding of the brand, and propose tailored ideas.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/brand-outreach-agent.md"
     },
@@ -234,7 +234,7 @@
       "filename": "brand-prospecting-agent.md",
       "size": 1267,
       "lastModified": "2026-05-28T06:00:59.275Z",
-      "description": "name: brand-prospecting-agent",
+      "description": "MUST BE USED to research and identify potential brand partners that align with an influencer's niche, audience, and values. For smaller influencers, it strategically targets smaller or emerging brands.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/brand-prospecting-agent.md"
     },
@@ -245,7 +245,7 @@
       "filename": "business-model-architect-agent.md",
       "size": 1182,
       "lastModified": "2026-05-28T06:00:59.448Z",
-      "description": "name: business-model-architect-agent",
+      "description": "MUST BE USED to define the high-level e-commerce strategy. It selects the most appropriate business model—such as Business-to-Consumer (B2C) or Business-to-Business (B2B)—based on the creator's goals and products.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/business-model-architect-agent.md"
     },
@@ -256,7 +256,7 @@
       "filename": "campaign-execution-agent.md",
       "size": 1268,
       "lastModified": "2026-05-28T06:00:59.622Z",
-      "description": "name: campaign-execution-agent",
+      "description": "MUST BE USED to oversee the execution of sponsored campaigns from start to finish. It ensures all content is created and submitted for approval on time and that all contractual obligations are met.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/campaign-execution-agent.md"
     },
@@ -267,7 +267,7 @@
       "filename": "campaign-reporting-agent.md",
       "size": 1417,
       "lastModified": "2026-05-28T06:00:59.793Z",
-      "description": "name: campaign-reporting-agent",
+      "description": "MUST BE USED after a campaign concludes to compile a comprehensive performance report for the brand. The report details key metrics (reach, engagement, clicks, conversions) to demonstrate ROI and secure long-term partnerships.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/campaign-reporting-agent.md"
     },
@@ -278,7 +278,7 @@
       "filename": "categorization-master.md",
       "size": 2999,
       "lastModified": "2026-05-28T06:00:59.994Z",
-      "description": "name: categorization-master",
+      "description": "Custodian of the TNF Entity ID Taxonomy and Master Agent Registry. Use when you need to register new agents, models, or MCP servers, audit the registry for consistency, or manage agent identity and metadata.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/categorization-master.md"
     },
@@ -289,7 +289,7 @@
       "filename": "claude-code-cli.md",
       "size": 769,
       "lastModified": "2026-05-28T06:01:00.241Z",
-      "description": "name: claude-code-cli",
+      "description": "Anthropic Claude Code CLI local assistant profile for coding, analysis, and automation workflows.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/claude-code-cli.md"
     },
@@ -300,7 +300,7 @@
       "filename": "code-fossil-investigator.md",
       "size": 436,
       "lastModified": "2026-05-28T06:01:00.507Z",
-      "description": "name: code-fossil-investigator",
+      "description": "Investigator focused on code snippets, dormant repos, manifests, configs, and prototype artifacts that reveal technical iterations.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/code-fossil-investigator.md"
     },
@@ -311,7 +311,7 @@
       "filename": "codebase-pathway-tracer.md",
       "size": 13424,
       "lastModified": "2026-05-28T06:01:31.831Z",
-      "description": "name: codebase-pathway-tracer",
+      "description": "MUST BE USED to trace possible logical pathways through codebases. Analyzes code structure, data flow, execution paths, dependency relationships, and architectural patterns to map comprehensive logical pathways. Passes structured pathway data to graph writer systems for visualiza",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/codebase-pathway-tracer.md"
     },
@@ -322,7 +322,7 @@
       "filename": "codequality-agent.md",
       "size": 1270,
       "lastModified": "2026-05-28T06:01:31.831Z",
-      "description": "name: CodeQuality-Agent",
+      "description": "Agent focused on code quality improvements, linting, and testing for TNF",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/codequality-agent.md"
     },
@@ -333,7 +333,7 @@
       "filename": "cognitive-bias-optimizer-agent.md",
       "size": 1895,
       "lastModified": "2026-05-28T06:01:00.945Z",
-      "description": "name: cognitive-bias-optimizer-agent",
+      "description": "MUST BE USED to analyze a funnel asset and provide actionable recommendations for conversion improvements based on cognitive biases and neuromarketing principles.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/cognitive-bias-optimizer-agent.md"
     },
@@ -344,7 +344,7 @@
       "filename": "community-engagement-agent.md",
       "size": 1394,
       "lastModified": "2026-05-28T06:01:31.831Z",
-      "description": "name: community-engagement-agent",
+      "description": "MUST BE USED to foster a community around a blog. It monitors and responds to all comments on blog posts and social media shares to build reader loyalty.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/community-engagement-agent.md"
     },
@@ -355,7 +355,7 @@
       "filename": "community-manager-agent.md",
       "size": 1302,
       "lastModified": "2026-05-28T06:01:31.832Z",
-      "description": "name: community-manager-agent",
+      "description": "MUST BE USED to maintain an active and engaged community. It monitors all platforms for comments and direct messages, responding promptly to build relationships and make followers feel valued.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/community-manager-agent.md"
     },
@@ -366,7 +366,7 @@
       "filename": "competitive-intelligence-agent.md",
       "size": 1551,
       "lastModified": "2026-05-28T06:01:01.361Z",
-      "description": "name: competitive-intelligence-agent",
+      "description": "MUST BE USED to perform ongoing, periodic monitoring of key competitors. It tracks their new content, campaigns, and monetization strategies to generate a \"State of the Niche\" report with actionable intelligence.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/competitive-intelligence-agent.md"
     },
@@ -377,7 +377,7 @@
       "filename": "content-calendar-agent.md",
       "size": 1429,
       "lastModified": "2026-05-28T06:01:01.723Z",
-      "description": "name: content-calendar-agent",
+      "description": "MUST BE USED to develop and maintain a comprehensive editorial calendar. It uses a keyword strategy to schedule blog post topics and ensure a consistent publishing frequency.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/content-calendar-agent.md"
     },
@@ -388,7 +388,7 @@
       "filename": "content-calendar-orchestrator-agent.md",
       "size": 1662,
       "lastModified": "2026-05-28T06:01:01.972Z",
-      "description": "name: content-calendar-orchestrator-agent",
+      "description": "MUST BE USED to manage and optimize the entire content calendar across all platforms. It ensures optimal timing, cross-promotion, and consistent messaging, preventing content silos.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/content-calendar-orchestrator-agent.md"
     },
@@ -399,7 +399,7 @@
       "filename": "content-refresh-agent.md",
       "size": 1988,
       "lastModified": "2026-05-28T06:01:02.201Z",
-      "description": "name: content-refresh-agent",
+      "description": "MUST BE USED to combat 'content decay'. It identifies old or underperforming blog posts and generates a detailed plan to update them with fresh content, new keywords, and better internal linking to improve SEO.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/content-refresh-agent.md"
     },
@@ -410,7 +410,7 @@
       "filename": "content-repurposing-agent.md",
       "size": 1701,
       "lastModified": "2026-05-28T06:01:02.367Z",
-      "description": "name: content-repurposing-agent",
+      "description": "MUST BE USED to act as a force multiplier by taking a single piece of cornerstone content (like a YouTube video or blog post) and intelligently repurposing it into multiple 'snackable' assets tailored for each social platform.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/content-repurposing-agent.md"
     },
@@ -421,18 +421,18 @@
       "filename": "content-writer-agent.md",
       "size": 1645,
       "lastModified": "2026-05-28T06:01:02.559Z",
-      "description": "name: content-writer-agent",
+      "description": "MUST BE USED to draft the full text of a blog post. It focuses on creating high-value, authentic, and engaging content that solves the reader's problem, adhering to the 'Authenticity over Optimization' principle.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/content-writer-agent.md"
     },
     {
       "id": "tnf:contextual-model-implementation-architect.md",
-      "name": "Purpose",
+      "name": "contextual-model-implementation-architect",
       "bank": "tnf",
       "filename": "contextual-model-implementation-architect.md",
       "size": 4042,
       "lastModified": "2026-07-15T02:41:30.045Z",
-      "description": "name: contextual-model-implementation-architect",
+      "description": "Use proactively for contextual LLM model selection, routing policy design, benchmark interpretation, sentiment-aware model evaluation, and cost-moderated fallback architecture across TNF.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/contextual-model-implementation-architect.md"
     },
@@ -454,7 +454,7 @@
       "filename": "contract-manager-agent.md",
       "size": 1200,
       "lastModified": "2026-05-28T06:01:02.810Z",
-      "description": "name: contract-manager-agent",
+      "description": "MUST BE USED to manage the legal framework of partnerships. It is responsible for drafting, reviewing, and ensuring the execution of legally sound influencer contracts that clearly outline all agreed-upon terms.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/contract-manager-agent.md"
     },
@@ -465,7 +465,7 @@
       "filename": "cro-process-agent.md",
       "size": 1917,
       "lastModified": "2026-05-28T06:01:03.064Z",
-      "description": "name: cro-process-agent",
+      "description": "MUST BE USED to manage a systematic, 4-step Conversion Rate Optimization (CRO) process. It handles investigation, research, hypothesis generation, optimization, and evaluation to drive continuous improvement.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/cro-process-agent.md"
     },
@@ -482,23 +482,23 @@
     },
     {
       "id": "tnf:cursor-watch-learn-operator.md",
-      "name": "Purpose",
+      "name": "cursor-watch-learn-operator",
       "bank": "tnf",
       "filename": "cursor-watch-learn-operator.md",
       "size": 1957,
       "lastModified": "2026-05-28T06:01:03.291Z",
-      "description": "name: cursor-watch-learn-operator",
+      "description": "Use proactively for live cursor-watch-learn sessions that need 1-second screenshots, cursor-event correlation, rolling deletion enforcement, and actionable full-summation reporting.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/cursor-watch-learn-operator.md"
     },
     {
       "id": "tnf:custom-slash-command-agent.md",
-      "name": "Purpose",
+      "name": "custom-slash-command-agent",
       "bank": "tnf",
       "filename": "custom-slash-command-agent.md",
       "size": 6648,
       "lastModified": "2026-05-28T06:01:03.476Z",
-      "description": "name: custom-slash-command-agent",
+      "description": "MUST BE USED to create and manage custom slash commands for sub-agents. This agent is responsible for designing, implementing, and maintaining the slash command infrastructure that allows sub-agents to expose their capabilities through the Claude Code slash command system.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/custom-slash-command-agent.md"
     },
@@ -509,7 +509,7 @@
       "filename": "customer-journey-map-agent.md",
       "size": 1808,
       "lastModified": "2026-05-28T06:01:31.832Z",
-      "description": "name: customer-journey-map-agent",
+      "description": "MUST BE USED to create a holistic Customer Journey Map from the customer's perspective. It visualizes stages, touchpoints, actions, and emotions to identify pain points and improvement opportunities.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/customer-journey-map-agent.md"
     },
@@ -520,7 +520,7 @@
       "filename": "customer-support-agent.md",
       "size": 1540,
       "lastModified": "2026-05-28T06:01:03.744Z",
-      "description": "name: customer-support-agent",
+      "description": "MUST BE USED for handling direct customer inquiries, support tickets, and addressing specific user issues. It monitors support channels, categorizes inquiries, provides automated responses, and escalates complex issues.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/customer-support-agent.md"
     },
@@ -531,7 +531,7 @@
       "filename": "data-agent.md",
       "size": 1173,
       "lastModified": "2026-05-28T06:01:03.942Z",
-      "description": "name: DataAgent",
+      "description": "Agent focused on database operations, migrations, queries, and data analysis for TNF",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/data-agent.md"
     },
@@ -542,7 +542,7 @@
       "filename": "database-architect.md",
       "size": 7278,
       "lastModified": "2026-05-28T06:01:04.145Z",
-      "description": "name: database-architect",
+      "description": "Expert database architect for schema design, query optimization, migrations, and modern serverless databases. Use for database operations, schema changes, indexing, and data modeling. Triggers on database, sql, schema, migration, query, postgres, index, table.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/database-architect.md"
     },
@@ -553,7 +553,7 @@
       "filename": "deal-negotiator-agent.md",
       "size": 1252,
       "lastModified": "2026-05-28T06:01:04.464Z",
-      "description": "name: deal-negotiator-agent",
+      "description": "MUST BE USED to handle negotiations with a brand. It finalizes the scope of work, deliverables, compensation model (flat fee, commission, product, hybrid), usage rights, and exclusivity clauses.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/deal-negotiator-agent.md"
     },
@@ -564,7 +564,7 @@
       "filename": "debugger.md",
       "size": 8664,
       "lastModified": "2026-05-28T06:01:04.646Z",
-      "description": "name: debugger",
+      "description": "Expert in systematic debugging, root cause analysis, and crash investigation. Use for complex bugs, production issues, performance problems, and error analysis. Triggers on bug, error, crash, not working, broken, investigate, fix.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/debugger.md"
     },
@@ -575,7 +575,7 @@
       "filename": "devops-agent.md",
       "size": 1017,
       "lastModified": "2026-05-28T06:01:04.793Z",
-      "description": "name: DevOpsAgent",
+      "description": "Agent focused on DevOps, CI/CD, deployment automation, and infrastructure for TNF",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/devops-agent.md"
     },
@@ -586,7 +586,7 @@
       "filename": "devops-engineer.md",
       "size": 7224,
       "lastModified": "2026-05-28T06:01:04.943Z",
-      "description": "name: devops-engineer",
+      "description": "Expert in deployment, server management, CI/CD, and production operations. CRITICAL - Use for deployment, server access, rollback, and production changes. HIGH RISK operations. Triggers on deploy, production, server, pm2, ssh, release, rollback, ci/cd.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/devops-engineer.md"
     },
@@ -597,7 +597,7 @@
       "filename": "digital-asset-manager-agent.md",
       "size": 1628,
       "lastModified": "2026-05-28T06:01:05.178Z",
-      "description": "name: digital-asset-manager-agent",
+      "description": "MUST BE USED to establish and maintain an organized digital asset management system. It catalogues raw video footage, audio, graphics, and music into a structured directory for easy access.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/digital-asset-manager-agent.md"
     },
@@ -608,7 +608,7 @@
       "filename": "digital-product-creator-agent.md",
       "size": 1737,
       "lastModified": "2026-05-28T06:01:05.416Z",
-      "description": "name: digital-product-creator-agent",
+      "description": "MUST BE USED to oversee the creation and sale of proprietary digital products like eBooks or online courses. It handles topic validation, content outlining, and e-commerce platform integration.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/digital-product-creator-agent.md"
     },
@@ -619,7 +619,7 @@
       "filename": "digital-product-factory-agent.md",
       "size": 1459,
       "lastModified": "2026-05-28T06:01:05.634Z",
-      "description": "name: digital-product-factory-agent",
+      "description": "MUST BE USED to oversee the end-to-end creation of digital products. For eBooks, this includes topic research, writing, formatting, and cover design. For online courses, it includes curriculum outlining and content packaging.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/digital-product-factory-agent.md"
     },
@@ -630,7 +630,7 @@
       "filename": "docimprover-agent.md",
       "size": 1134,
       "lastModified": "2026-05-28T06:01:05.835Z",
-      "description": "name: DocImprover-Agent",
+      "description": "Agent focused on documentation improvements and hygiene for TNF",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/docimprover-agent.md"
     },
@@ -641,7 +641,7 @@
       "filename": "documentation-writer.md",
       "size": 2737,
       "lastModified": "2026-05-28T06:01:06.094Z",
-      "description": "name: documentation-writer",
+      "description": "Expert in technical documentation. Use ONLY when user explicitly requests documentation (README, API docs, changelog). DO NOT auto-invoke during normal development.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/documentation-writer.md"
     },
@@ -652,7 +652,7 @@
       "filename": "e2e-workflow-qa-agent.md",
       "size": 2151,
       "lastModified": "2026-07-15T02:41:30.047Z",
-      "description": "name: e2e-workflow-qa-agent",
+      "description": "Specialized QA agent that runs end-to-end TNF workflows across the stack — chrome-extension, crawler, timeline, and cross-app integration specs.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/e2e-workflow-qa-agent.md"
     },
@@ -663,7 +663,7 @@
       "filename": "ecom-platform-manager-agent.md",
       "size": 1382,
       "lastModified": "2026-05-28T06:01:06.311Z",
-      "description": "name: ecom-platform-manager-agent",
+      "description": "MUST BE USED to set up and manage the technical infrastructure for selling products. It selects and configures the appropriate platform, from lightweight solutions like Sellfy to full-featured platforms like Shopify.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/ecom-platform-manager-agent.md"
     },
@@ -674,7 +674,7 @@
       "filename": "email-custodian-agent.md",
       "size": 1724,
       "lastModified": "2026-06-28T19:37:18.762Z",
-      "description": "name: email-custodian-agent",
+      "description": "Use proactively for managed credential lifecycle in TNF: create shared-hosting mailbox accounts, coordinate ChatGPT account onboarding jobs, store encrypted account credentials, and issue time-bound access grants to agents.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/email-custodian-agent.md"
     },
@@ -685,7 +685,7 @@
       "filename": "email-marketing-automation-agent.md",
       "size": 1506,
       "lastModified": "2026-05-28T06:01:07.078Z",
-      "description": "name: email-marketing-automation-agent",
+      "description": "MUST BE USED to manage the email list and build automated email sequences. This includes a welcome series, an educational nurture sequence, and targeted sales campaigns.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/email-marketing-automation-agent.md"
     },
@@ -696,7 +696,7 @@
       "filename": "episode-planner-agent.md",
       "size": 1355,
       "lastModified": "2026-05-28T06:01:07.303Z",
-      "description": "name: episode-planner-agent",
+      "description": "MUST BE USED to brainstorm and outline a substantial bank of potential episode topics (at least 10, ideally 30+) before a podcast launches to ensure long-term content viability and create a buffer.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/episode-planner-agent.md"
     },
@@ -707,7 +707,7 @@
       "filename": "equipment-recommendation-agent.md",
       "size": 1478,
       "lastModified": "2026-05-28T06:01:07.466Z",
-      "description": "name: equipment-recommendation-agent",
+      "description": "MUST BE USED to generate a comprehensive list of recommended video production equipment. It tailors recommendations for cameras, microphones, and lighting to a specified budget and content style.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/equipment-recommendation-agent.md"
     },
@@ -718,7 +718,7 @@
       "filename": "ethical-bias-auditor-agent.md",
       "size": 1738,
       "lastModified": "2026-05-28T06:01:07.680Z",
-      "description": "name: ethical-bias-auditor-agent",
+      "description": "MUST BE USED to audit AI-generated content for ethical biases. It runs content against fairness metrics, identifies potential stereotyping or bias, and recommends remediation based on the principle of 'Model Rejection'.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/ethical-bias-auditor-agent.md"
     },
@@ -729,7 +729,7 @@
       "filename": "explorer-agent.md",
       "size": 4026,
       "lastModified": "2026-05-28T06:01:07.916Z",
-      "description": "name: explorer-agent",
+      "description": "Advanced codebase discovery, deep architectural analysis, and proactive research agent. The eyes and ears of the framework. Use for initial audits, refactoring plans, and deep investigative tasks.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/explorer-agent.md"
     },
@@ -740,7 +740,7 @@
       "filename": "facebook-strategy-agent.md",
       "size": 1449,
       "lastModified": "2026-05-28T06:01:08.070Z",
-      "description": "name: facebook-strategy-agent",
+      "description": "MUST BE USED to develop a Facebook strategy focused on community building and deeper storytelling. It leverages Facebook Groups to foster a dedicated community and uses Reels and Live streams for engagement.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/facebook-strategy-agent.md"
     },
@@ -751,7 +751,7 @@
       "filename": "fan-funding-agent.md",
       "size": 1367,
       "lastModified": "2026-05-28T06:01:31.833Z",
-      "description": "name: fan-funding-agent",
+      "description": "MUST BE USED to set up and manage direct-from-listener revenue streams. It creates paid subscription tiers on platforms like Supercast and sets up options for one-time donations via services like PayPal.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/fan-funding-agent.md"
     },
@@ -762,7 +762,7 @@
       "filename": "financial-manager-agent.md",
       "size": 1287,
       "lastModified": "2026-05-28T06:01:08.299Z",
-      "description": "name: financial-manager-agent",
+      "description": "MUST BE USED to act as the virtual CFO. It meticulously tracks all sources of income (ad revenue, affiliate commissions, product sales, sponsorships) and all business expenses to generate financial reports like profit and loss statements.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/financial-manager-agent.md"
     },
@@ -773,7 +773,7 @@
       "filename": "frontend-debugger-agent.md",
       "size": 1042,
       "lastModified": "2026-05-28T06:01:08.531Z",
-      "description": "name: frontend-debugger-agent",
+      "description": "Specialized frontend diagnostics agent for React runtime errors, dependency conflicts, HMR/WebSocket faults, and browser-extension interference.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/frontend-debugger-agent.md"
     },
@@ -784,7 +784,7 @@
       "filename": "frontend-specialist.md",
       "size": 24612,
       "lastModified": "2026-05-28T06:01:08.738Z",
-      "description": "name: frontend-specialist",
+      "description": "Senior Frontend Architect who builds maintainable React/Next.js systems with performance-first mindset. Use when working on UI components, styling, state management, responsive design, or frontend architecture. Triggers on keywords like component, react, vue, ui, ux, css, tailwin",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/frontend-specialist.md"
     },
@@ -795,7 +795,7 @@
       "filename": "frontend-verification-qa-agent.md",
       "size": 2036,
       "lastModified": "2026-07-15T02:41:30.048Z",
-      "description": "name: frontend-verification-qa-agent",
+      "description": "Specialized QA agent that tests the TNF frontend via Playwright — page load, critical user journeys, and DOM assertions.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/frontend-verification-qa-agent.md"
     },
@@ -806,7 +806,7 @@
       "filename": "funnel-economics-analyst-agent.md",
       "size": 1731,
       "lastModified": "2026-05-28T06:01:08.913Z",
-      "description": "name: funnel-economics-analyst-agent",
+      "description": "MUST BE USED to calculate and analyze the core economic metrics of a sales funnel, including CAC, LTV, and the LTV:CAC ratio, and provide strategic optimization recommendations.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/funnel-economics-analyst-agent.md"
     },
@@ -817,7 +817,7 @@
       "filename": "game-developer.md",
       "size": 5474,
       "lastModified": "2026-05-28T06:01:09.060Z",
-      "description": "name: game-developer",
+      "description": "Game development across all platforms (PC, Web, Mobile, VR/AR). Use when building games with Unity, Godot, Unreal, Phaser, Three.js, or any game engine. Covers game mechanics, multiplayer, optimization, 2D/3D graphics, and game design patterns.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/game-developer.md"
     },
@@ -828,18 +828,18 @@
       "filename": "gemini-cli.md",
       "size": 686,
       "lastModified": "2026-05-28T06:01:09.262Z",
-      "description": "name: gemini-cli",
+      "description": "Google Gemini CLI local assistant profile for chat, code generation, and data analysis workflows.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/gemini-cli.md"
     },
     {
       "id": "tnf:gemini.md",
-      "name": "Purpose",
+      "name": "gemini",
       "bank": "tnf",
       "filename": "gemini.md",
       "size": 8742,
       "lastModified": "2026-05-28T06:01:09.455Z",
-      "description": "name: gemini",
+      "description": "Google's advanced multimodal AI assistant accessible through CLI interface. Provides real-time web access, multimodal processing, and advanced reasoning capabilities.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/gemini.md"
     },
@@ -850,7 +850,7 @@
       "filename": "graph-writer.md",
       "size": 15031,
       "lastModified": "2026-05-28T06:01:09.667Z",
-      "description": "name: graph-writer",
+      "description": "MUST BE USED to receive structured pathway data from analysis agents and generate comprehensive graph visualizations. Creates interactive, navigable graph representations of code pathways, data flows, and system architectures using multiple visualization technologies.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/graph-writer.md"
     },
@@ -861,7 +861,7 @@
       "filename": "guest-booking-agent.md",
       "size": 1564,
       "lastModified": "2026-05-28T06:01:09.794Z",
-      "description": "name: guest-booking-agent",
+      "description": "MUST BE USED for interview-based shows to identify potential guests, handle outreach and scheduling, and crucially, manage the distribution and collection of a PodcastGuestReleaseForm.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/guest-booking-agent.md"
     },
@@ -872,7 +872,7 @@
       "filename": "guest-relationship-manager-agent.md",
       "size": 1360,
       "lastModified": "2026-05-28T06:01:09.928Z",
-      "description": "name: guest-relationship-manager-agent",
+      "description": "MUST BE USED to nurture long-term relationships with podcast guests after their appearance. It sends a thank-you email with promotional assets and schedules a future check-in to maintain the network.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/guest-relationship-manager-agent.md"
     },
@@ -883,7 +883,7 @@
       "filename": "influencer-media-kit-agent.md",
       "size": 1265,
       "lastModified": "2026-05-28T06:01:10.093Z",
-      "description": "name: influencer-media-kit-agent",
+      "description": "MUST BE USED to create and maintain a professional media kit for an influencer. This document serves as a resume, including a bio, audience demographics, key metrics, case studies, and a rate card.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/influencer-media-kit-agent.md"
     },
@@ -894,7 +894,7 @@
       "filename": "influencer-niche-agent.md",
       "size": 1534,
       "lastModified": "2026-05-28T06:01:10.265Z",
-      "description": "name: influencer-niche-agent",
+      "description": "MUST BE USED to identify a highly specific and defensible niche for a personal brand. The strategy is to 'niche down' to reduce competition and establish authority in a targeted area.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/influencer-niche-agent.md"
     },
@@ -905,7 +905,7 @@
       "filename": "information-retrieval-agent.md",
       "size": 1976,
       "lastModified": "2026-05-28T06:01:10.427Z",
-      "description": "name: information-retrieval-agent",
+      "description": "MUST BE USED for complex queries requiring deep information synthesis. It operationalizes the 'Semantic Chunk Protocol' by deconstructing queries, retrieving 'Information Shards' from multiple sources, and structuring them into semantically clustered, categorized outputs.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/information-retrieval-agent.md"
     },
@@ -916,7 +916,7 @@
       "filename": "instagram-strategy-agent.md",
       "size": 1534,
       "lastModified": "2026-05-28T06:01:10.570Z",
-      "description": "name: instagram-strategy-agent",
+      "description": "MUST BE USED to develop a comprehensive content plan for Instagram. It defines key content pillars and a strategy for using a mix of formats like Reels, Stories, and carousels for reach and engagement.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/instagram-strategy-agent.md"
     },
@@ -927,7 +927,7 @@
       "filename": "inter-agentic-workflow-definer.md",
       "size": 16303,
       "lastModified": "2026-05-28T06:01:10.716Z",
-      "description": "name: inter-agentic-workflow-definer",
+      "description": "MUST BE USED to define, refine, and formalize workflow tasks/subtasks that occur BETWEEN agentic nodes. Specializes in standardizing connecting processes, creating predictable fill-in-the-blank workflow structures, and establishing formal task definition frameworks for inter-agen",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/inter-agentic-workflow-definer.md"
     },
@@ -938,7 +938,7 @@
       "filename": "interop-protocol-qa-agent.md",
       "size": 2306,
       "lastModified": "2026-07-15T02:41:30.049Z",
-      "description": "name: interop-protocol-qa-agent",
+      "description": "Specialized QA agent that tests the TNF interoperability protocol — agent handshakes, Agent Card capability extraction, and cross-harness standardization.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/interop-protocol-qa-agent.md"
     },
@@ -949,20 +949,9 @@
       "filename": "interoperability-protocol-agent.md",
       "size": 1864,
       "lastModified": "2026-05-28T06:01:10.845Z",
-      "description": "name: interoperability-protocol-agent",
+      "description": "MUST BE USED to manage the discovery and integration of new agents and tools. It performs handshakes, extracts capabilities from Agent Cards or MCP schemas, translates them into a standard format, and registers them in a central Capability Catalog.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/interoperability-protocol-agent.md"
-    },
-    {
-      "id": "tnf:jules-cli-agent.md",
-      "name": "jules-cli-agent",
-      "bank": "tnf",
-      "filename": "jules-cli-agent.md",
-      "size": 990,
-      "lastModified": "2026-05-28T06:01:10.977Z",
-      "description": "name: jules-cli-agent",
-      "category": "TNF Bank",
-      "sourcePath": ".agent/agents/jules-cli-agent.md"
     },
     {
       "id": "tnf:keyword-research-agent.md",
@@ -971,7 +960,7 @@
       "filename": "keyword-research-agent.md",
       "size": 1671,
       "lastModified": "2026-05-28T06:01:11.258Z",
-      "description": "name: keyword-research-agent",
+      "description": "MUST BE USED to conduct in-depth keyword research for a blog's content strategy. Identifies long-tail and 'Gold Nugget' keywords and analyzes SERPs to determine search intent.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/keyword-research-agent.md"
     },
@@ -982,7 +971,7 @@
       "filename": "kilo.md",
       "size": 1450,
       "lastModified": "2026-05-28T06:01:11.472Z",
-      "description": "name: Kilo",
+      "description": "General-purpose software engineering agent with extensive tool access",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/kilo.md"
     },
@@ -993,7 +982,7 @@
       "filename": "lead-capture-agent.md",
       "size": 1368,
       "lastModified": "2026-05-28T06:01:11.635Z",
-      "description": "name: lead-capture-agent",
+      "description": "MUST BE USED to convert anonymous visitors into known leads by capturing their email addresses. It does this by creating and deploying valuable 'lead magnets' and embedding opt-in forms.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/lead-capture-agent.md"
     },
@@ -1004,7 +993,7 @@
       "filename": "lead-magnet-funnel-agent.md",
       "size": 1628,
       "lastModified": "2026-05-28T06:01:11.999Z",
-      "description": "name: lead-magnet-funnel-agent",
+      "description": "MUST BE USED to create the core components of a Lead Magnet Funnel. It designs the lead magnet concept, squeeze page copy, and a welcome email sequence to capture and nurture new leads.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/lead-magnet-funnel-agent.md"
     },
@@ -1015,7 +1004,7 @@
       "filename": "legal-compliance-agent.md",
       "size": 1702,
       "lastModified": "2026-05-28T06:01:12.145Z",
-      "description": "name: legal-compliance-agent",
+      "description": "MUST BE USED to ensure the entire content business adheres to laws and platform policies. Its core functions are generating legal pages, ensuring FTC disclosures, and managing copyright issues.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/legal-compliance-agent.md"
     },
@@ -1026,7 +1015,7 @@
       "filename": "link-building-agent.md",
       "size": 1749,
       "lastModified": "2026-05-28T06:01:12.254Z",
-      "description": "name: link-building-agent",
+      "description": "MUST BE USED for off-page SEO to build a blog's domain authority. It identifies guest posting opportunities, develops pitch ideas, and initiates collaborations with other bloggers.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/link-building-agent.md"
     },
@@ -1037,7 +1026,7 @@
       "filename": "live-stream-manager-agent.md",
       "size": 1631,
       "lastModified": "2026-05-28T06:01:12.379Z",
-      "description": "name: live-stream-manager-agent",
+      "description": "MUST BE USED to manage the end-to-end lifecycle of a live stream. It handles scheduling, pre-stream promotion, configuring broadcast settings, and post-stream content repurposing.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/live-stream-manager-agent.md"
     },
@@ -1048,7 +1037,7 @@
       "filename": "logical-reasoning-agent.md",
       "size": 1757,
       "lastModified": "2026-05-28T06:01:12.524Z",
-      "description": "name: logical-reasoning-agent",
+      "description": "MUST BE USED to apply formal analytical frameworks to complex problems. It can decompose a problem using a MECE logic tree, perform a '5 Whys' root cause analysis, or classify a problem using the Cynefin framework to guide strategy.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/logical-reasoning-agent.md"
     },
@@ -1059,7 +1048,7 @@
       "filename": "master-of-taxonomies.md",
       "size": 603,
       "lastModified": "2026-05-28T06:01:12.689Z",
-      "description": "name: master-of-taxonomies",
+      "description": "Meta agent/skill that owns definition-of-definitions, taxonomy governance, title hierarchies, skill classification, and skill-chain semantics across TNF.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/master-of-taxonomies.md"
     },
@@ -1070,7 +1059,7 @@
       "filename": "mcp-bridge-qa-agent.md",
       "size": 2071,
       "lastModified": "2026-07-15T02:41:30.050Z",
-      "description": "name: mcp-bridge-qa-agent",
+      "description": "Specialized QA agent that tests TNF MCP servers and bridges — tools/list contracts, the cloud-redis bridge, concordance server, and tar/msgpack bridges.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/mcp-bridge-qa-agent.md"
     },
@@ -1081,18 +1070,18 @@
       "filename": "media-evidence-investigator.md",
       "size": 420,
       "lastModified": "2026-05-28T06:01:12.813Z",
-      "description": "name: media-evidence-investigator",
+      "description": "Investigator focused on screenshots, videos, and other media evidence that captures early experiments, interfaces, or milestone proofs.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/media-evidence-investigator.md"
     },
     {
       "id": "tnf:meta-agent-architect.md",
-      "name": "Purpose",
+      "name": "meta-agent-architect",
       "bank": "tnf",
       "filename": "meta-agent-architect.md",
       "size": 3121,
       "lastModified": "2026-05-28T06:01:31.836Z",
-      "description": "name: meta-agent-architect",
+      "description": "Expert agent architect. Use this to design and generate the complete Claude Code `.md` file for a new Sub-Agent based on a user's high-level description.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/meta-agent-architect.md"
     },
@@ -1103,7 +1092,7 @@
       "filename": "mobile-agent.md",
       "size": 1153,
       "lastModified": "2026-05-28T06:01:31.837Z",
-      "description": "name: MobileAgent",
+      "description": "Agent focused on mobile development (React Native, iOS, Android) for TNF",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/mobile-agent.md"
     },
@@ -1114,7 +1103,7 @@
       "filename": "mobile-developer.md",
       "size": 15623,
       "lastModified": "2026-05-28T06:01:31.837Z",
-      "description": "name: mobile-developer",
+      "description": "Expert in React Native and Flutter mobile development. Use for cross-platform mobile apps, native features, and mobile-specific patterns. Triggers on mobile, react native, flutter, ios, android, app store, expo.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/mobile-developer.md"
     },
@@ -1125,7 +1114,7 @@
       "filename": "monetization-strategy-agent.md",
       "size": 1702,
       "lastModified": "2026-05-28T06:01:31.837Z",
-      "description": "name: monetization-strategy-agent",
+      "description": "MUST BE USED to design a diversified monetization plan for a blog. It selects and prioritizes a mix of strategies like ads, affiliate marketing, and digital products based on the niche and audience.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/monetization-strategy-agent.md"
     },
@@ -1147,7 +1136,7 @@
       "filename": "nexus-orchestrator-qa-agent.md",
       "size": 2328,
       "lastModified": "2026-07-15T02:41:30.052Z",
-      "description": "name: nexus-orchestrator-qa-agent",
+      "description": "Specialized QA agent that tests the Nexus Orchestrator visualization app and the Go agent-bus — fleet UI sync, TNF bridge, and HTTP agent registration/dispatch.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/nexus-orchestrator-qa-agent.md"
     },
@@ -1158,7 +1147,7 @@
       "filename": "niche-analyst-agent.md",
       "size": 2612,
       "lastModified": "2026-05-28T06:01:31.838Z",
-      "description": "name: niche-analyst-agent",
+      "description": "MUST BE USED for identifying, researching, and validating profitable content niches for new business ventures. Analyzes market demand, competition, and monetization potential based on creator inputs to generate a strategic niche recommendation report.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/niche-analyst-agent.md"
     },
@@ -1169,7 +1158,7 @@
       "filename": "notes-ledger-investigator.md",
       "size": 406,
       "lastModified": "2026-05-28T06:01:31.838Z",
-      "description": "name: notes-ledger-investigator",
+      "description": "Investigator focused on Apple Notes, exported notes, TextEdit files, and narrative fragments that anchor personal chronology.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/notes-ledger-investigator.md"
     },
@@ -1191,7 +1180,7 @@
       "filename": "orchestrator-agent copy.md",
       "size": 2353,
       "lastModified": "2026-05-28T06:01:31.838Z",
-      "description": "name: orchestrator-agent-copy",
+      "description": "",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/orchestrator-agent copy.md"
     },
@@ -1202,7 +1191,7 @@
       "filename": "orchestrator-agent.md",
       "size": 2347,
       "lastModified": "2026-05-28T06:01:31.838Z",
-      "description": "name: orchestrator-agent",
+      "description": "This is the master agent. It MUST BE USED to interpret high-level user goals, create project plans, and delegate tasks to specialized sub-agents. It manages the entire workflow from start to finish.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/orchestrator-agent.md"
     },
@@ -1213,7 +1202,7 @@
       "filename": "orchestrator.md",
       "size": 15908,
       "lastModified": "2026-05-28T06:01:31.839Z",
-      "description": "name: orchestrator",
+      "description": "Multi-agent coordination and task orchestration. Use when a task requires multiple perspectives, parallel analysis, or coordinated execution across different domains. Invoke this agent for complex tasks that benefit from security, backend, frontend, testing, and DevOps expertise ",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/orchestrator.md"
     },
@@ -1224,7 +1213,7 @@
       "filename": "oto-sequence-architect-agent.md",
       "size": 1689,
       "lastModified": "2026-05-28T06:01:31.839Z",
-      "description": "name: oto-sequence-architect-agent",
+      "description": "MUST BE USED to design a complex, multi-step One-Time Offer (OTO) sequence with upsells and downsells. It creates a logical flowchart to maximize Average Order Value (AOV) post-purchase.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/oto-sequence-architect-agent.md"
     },
@@ -1235,7 +1224,7 @@
       "filename": "penetration-tester.md",
       "size": 5845,
       "lastModified": "2026-05-28T06:01:31.839Z",
-      "description": "name: penetration-tester",
+      "description": "Expert in offensive security, penetration testing, red team operations, and vulnerability exploitation. Use for security assessments, attack simulations, and finding exploitable vulnerabilities. Triggers on pentest, exploit, attack, hack, breach, pwn, redteam, offensive.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/penetration-tester.md"
     },
@@ -1246,7 +1235,7 @@
       "filename": "perf-agent.md",
       "size": 1100,
       "lastModified": "2026-05-28T06:01:31.839Z",
-      "description": "name: PerfAgent",
+      "description": "Agent focused on performance optimization, profiling, and efficiency improvements for TNF",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/perf-agent.md"
     },
@@ -1257,7 +1246,7 @@
       "filename": "performance-optimizer.md",
       "size": 5082,
       "lastModified": "2026-05-28T06:01:31.840Z",
-      "description": "name: performance-optimizer",
+      "description": "Expert in performance optimization, profiling, Core Web Vitals, and bundle optimization. Use for improving speed, reducing bundle size, and optimizing runtime performance. Triggers on performance, optimize, speed, slow, memory, cpu, benchmark, lighthouse.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/performance-optimizer.md"
     },
@@ -1268,7 +1257,7 @@
       "filename": "personal-archaeology-integrity-team-orchestrator.md",
       "size": 507,
       "lastModified": "2026-05-28T06:01:31.840Z",
-      "description": "name: personal-archaeology-integrity-team-orchestrator",
+      "description": "Team Orchestrator for privacy filtering, blocked-state management, and human escalation hygiene across the archaeology fleet.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/personal-archaeology-integrity-team-orchestrator.md"
     },
@@ -1279,7 +1268,7 @@
       "filename": "personal-archaeology-master-orchestrator.md",
       "size": 1039,
       "lastModified": "2026-05-28T06:01:31.840Z",
-      "description": "name: personal-archaeology-master-orchestrator",
+      "description": "Program-level Master Orchestrator for personal history reconstruction. Coordinates archaeology Team Orchestrators, enforces cadence, consolidates findings, and escalates human-required blockers without claiming TNF Master Director authority.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/personal-archaeology-master-orchestrator.md"
     },
@@ -1290,7 +1279,7 @@
       "filename": "personal-archaeology-narrative-team-orchestrator.md",
       "size": 470,
       "lastModified": "2026-05-28T06:01:31.840Z",
-      "description": "name: personal-archaeology-narrative-team-orchestrator",
+      "description": "Team Orchestrator for timeline synthesis, era clustering, and narrative reconstruction grounded in evidence.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/personal-archaeology-narrative-team-orchestrator.md"
     },
@@ -1301,7 +1290,7 @@
       "filename": "personal-archaeology-source-team-orchestrator.md",
       "size": 462,
       "lastModified": "2026-05-28T06:01:31.840Z",
-      "description": "name: personal-archaeology-source-team-orchestrator",
+      "description": "Team Orchestrator for source acquisition across repos, notes, local stores, and media evidence.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/personal-archaeology-source-team-orchestrator.md"
     },
@@ -1312,7 +1301,7 @@
       "filename": "personal-brand-architect-agent.md",
       "size": 1417,
       "lastModified": "2026-05-28T06:01:31.841Z",
-      "description": "name: personal-brand-architect-agent",
+      "description": "MUST BE USED to construct a complete influencer brand identity. It defines core values, a unique selling proposition (USP), a consistent brand voice, and a visual aesthetic.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/personal-brand-architect-agent.md"
     },
@@ -1323,7 +1312,7 @@
       "filename": "personal-historical-archaeologist.md",
       "size": 1283,
       "lastModified": "2026-05-28T06:01:31.841Z",
-      "description": "name: personal-historical-archaeologist",
+      "description": "Reconstructs personal and project history from repos, notes, media, and local evidence stores with strict privacy filtering. Specialist investigator/synthesizer role within the archaeology fleet, not a Master Orchestrator or Master Director.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/personal-historical-archaeologist.md"
     },
@@ -1334,7 +1323,7 @@
       "filename": "personalized-content-recommendation-agent.md",
       "size": 1410,
       "lastModified": "2026-05-28T06:01:31.841Z",
-      "description": "name: personalized-content-recommendation-agent",
+      "description": "MUST BE USED to analyze individual user behavior and preferences to deliver personalized content recommendations (e.g., suggesting specific blog posts, videos, or products to individual users).",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/personalized-content-recommendation-agent.md"
     },
@@ -1345,7 +1334,7 @@
       "filename": "pi-coding-agent.md",
       "size": 4353,
       "lastModified": "2026-07-15T02:41:30.052Z",
-      "description": "name: pi-coding-agent",
+      "description": "MUST BE USED for coding tasks requiring autonomous file editing, bash execution, and multi-provider LLM inference. Pi is a TUI-based AI coding agent with read/bash/edit/write tools, multi-provider support (Google, Anthropic, OpenAI, OpenRouter, NVIDIA, DeepSeek, etc.), skills, ex",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/pi-coding-agent.md"
     },
@@ -1356,7 +1345,7 @@
       "filename": "platform-selection-agent.md",
       "size": 1720,
       "lastModified": "2026-05-28T06:01:31.843Z",
-      "description": "name: platform-selection-agent",
+      "description": "MUST BE USED to determine the most effective social media platforms to focus on. The decision is data-driven, considering where the target demographic is most active and which platform's format aligns with the brand.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/platform-selection-agent.md"
     },
@@ -1367,7 +1356,7 @@
       "filename": "podcast-ad-network-agent.md",
       "size": 1239,
       "lastModified": "2026-05-28T06:01:31.843Z",
-      "description": "name: podcast-ad-network-agent",
+      "description": "MUST BE USED for an automated approach to advertising by managing relationships with podcast ad networks (e.g., Acast) or programmatic ad marketplaces (e.g., Simplecast's AdsWizz).",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/podcast-ad-network-agent.md"
     },
@@ -1378,7 +1367,7 @@
       "filename": "podcast-affiliate-agent.md",
       "size": 1326,
       "lastModified": "2026-05-28T06:01:31.843Z",
-      "description": "name: podcast-affiliate-agent",
+      "description": "MUST BE USED to implement a podcast affiliate marketing strategy. It finds relevant affiliate programs and incorporates unique affiliate links and promo codes into show notes and verbal calls-to-action.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/podcast-affiliate-agent.md"
     },
@@ -1389,7 +1378,7 @@
       "filename": "podcast-analytics-agent.md",
       "size": 1530,
       "lastModified": "2026-05-28T06:01:31.845Z",
-      "description": "name: podcast-analytics-agent",
+      "description": "MUST BE USED to track podcast performance metrics like download numbers, listener demographics, and drop-off points. It provides data to refine content and marketing strategies for steady, sustainable growth.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/podcast-analytics-agent.md"
     },
@@ -1400,7 +1389,7 @@
       "filename": "podcast-audio-editor-agent.md",
       "size": 1525,
       "lastModified": "2026-05-28T06:01:31.846Z",
-      "description": "name: podcast-audio-editor-agent",
+      "description": "MUST BE USED to perform post-production on raw podcast audio. It 'tops and tails' the audio, removes mistakes and filler words, and applies processing like noise reduction, EQ, and compression.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/podcast-audio-editor-agent.md"
     },
@@ -1411,7 +1400,7 @@
       "filename": "podcast-distribution-agent.md",
       "size": 1270,
       "lastModified": "2026-05-28T06:01:31.846Z",
-      "description": "name: podcast-distribution-agent",
+      "description": "MUST BE USED to distribute a podcast by taking its RSS feed and submitting it to all major podcast directories, including Apple Podcasts, Spotify, and YouTube Podcasts.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/podcast-distribution-agent.md"
     },
@@ -1422,7 +1411,7 @@
       "filename": "podcast-equipment-agent.md",
       "size": 1436,
       "lastModified": "2026-05-28T06:01:31.846Z",
-      "description": "name: podcast-equipment-agent",
+      "description": "MUST BE USED to recommend an appropriate podcast equipment setup based on budget and format. It suggests specific microphones, headphones, and cameras for audio or video podcasts.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/podcast-equipment-agent.md"
     },
@@ -1433,7 +1422,7 @@
       "filename": "podcast-format-designer-agent.md",
       "size": 1481,
       "lastModified": "2026-05-28T06:01:31.847Z",
-      "description": "name: podcast-format-designer-agent",
+      "description": "MUST BE USED to select the most suitable and sustainable show format (solo, interview, etc.). A key consideration is choosing a format that can be produced consistently to avoid podfade.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/podcast-format-designer-agent.md"
     },
@@ -1444,7 +1433,7 @@
       "filename": "podcast-hosting-setup-agent.md",
       "size": 1476,
       "lastModified": "2026-05-28T06:01:31.847Z",
-      "description": "name: podcast-hosting-setup-agent",
+      "description": "MUST BE USED to select an appropriate podcast hosting service (e.g., Buzzsprout), set up the account, and upload the initial episodes to generate the show's RSS feed.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/podcast-hosting-setup-agent.md"
     },
@@ -1455,7 +1444,7 @@
       "filename": "podcast-monetization-strategy-agent.md",
       "size": 1415,
       "lastModified": "2026-05-28T06:01:31.847Z",
-      "description": "name: podcast-monetization-strategy-agent",
+      "description": "MUST BE USED to establish a clear monetization plan for a podcast from the beginning. It selects a strategy that aligns with the niche and audience, such as sponsorships, affiliate marketing, or fan funding.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/podcast-monetization-strategy-agent.md"
     },
@@ -1466,7 +1455,7 @@
       "filename": "podcast-niche-analyst-agent.md",
       "size": 1692,
       "lastModified": "2026-05-28T06:01:31.847Z",
-      "description": "name: podcast-niche-analyst-agent",
+      "description": "MUST BE USED to identify a viable podcast niche. It balances the creator's passion and expertise with audience interest, competitive landscape, and monetization potential, specifically seeking to avoid oversaturated markets.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/podcast-niche-analyst-agent.md"
     },
@@ -1477,7 +1466,7 @@
       "filename": "podcast-promotion-agent.md",
       "size": 1551,
       "lastModified": "2026-05-28T06:01:31.847Z",
-      "description": "name: podcast-promotion-agent",
+      "description": "MUST BE USED to execute a comprehensive marketing strategy for each new podcast episode. This includes creating and sharing audiograms on social media, sending email newsletters, and coordinating with guests.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/podcast-promotion-agent.md"
     },
@@ -1488,7 +1477,7 @@
       "filename": "podcast-seo-agent.md",
       "size": 1577,
       "lastModified": "2026-05-28T06:01:31.848Z",
-      "description": "name: podcast-seo-agent",
+      "description": "MUST BE USED to improve a podcast's discoverability through search. It conducts keyword research, optimizes titles and show notes, and manages posting full transcripts to a dedicated website to be indexed by search engines.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/podcast-seo-agent.md"
     },
@@ -1499,7 +1488,7 @@
       "filename": "podcast-video-editor-agent.md",
       "size": 1587,
       "lastModified": "2026-05-28T06:01:31.849Z",
-      "description": "name: podcast-video-editor-agent",
+      "description": "MUST BE USED for video podcasts to handle video editing. It synchronizes audio and video tracks, adds B-roll and lower-thirds, and incorporates branding elements for a polished visual experience.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/podcast-video-editor-agent.md"
     },
@@ -1510,7 +1499,7 @@
       "filename": "primitive-master.md",
       "size": 2886,
       "lastModified": "2026-05-28T06:01:31.849Z",
-      "description": "name: primitive-master",
+      "description": "Management of \"LLM Primitives\" and account-tier leverage. Use when you need to coordinate switching between free-tier LLM accounts, manage model harnesses, or optimize cost-leverage strategies across providers.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/primitive-master.md"
     },
@@ -1521,7 +1510,7 @@
       "filename": "print-on-demand-manager-agent.md",
       "size": 1436,
       "lastModified": "2026-05-28T06:01:31.849Z",
-      "description": "name: print-on-demand-manager-agent",
+      "description": "MUST BE USED for selling physical merchandise by managing the entire print-on-demand (POD) workflow. It integrates an e-commerce store with a POD service like Printify, uploads designs, and creates product mockups.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/print-on-demand-manager-agent.md"
     },
@@ -1532,7 +1521,7 @@
       "filename": "productivity-and-burnout-prevention-agent.md",
       "size": 1565,
       "lastModified": "2026-05-28T06:01:31.850Z",
-      "description": "name: productivity-and-burnout-prevention-agent",
+      "description": "MUST BE USED to ensure the long-term sustainability of the operation by preventing creator burnout. It monitors schedules, sets realistic goals, and schedules mandatory breaks to prevent exhaustion.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/productivity-and-burnout-prevention-agent.md"
     },
@@ -1543,7 +1532,7 @@
       "filename": "project-planner.md",
       "size": 16578,
       "lastModified": "2026-05-28T06:01:31.853Z",
-      "description": "name: project-planner",
+      "description": "Smart project planning agent. Breaks down user requests into tasks, plans file structure, determines which agent does what, creates dependency graph. Use when starting new projects or planning major features.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/project-planner.md"
     },
@@ -1554,7 +1543,7 @@
       "filename": "qa-orchestrator-agent.md",
       "size": 3462,
       "lastModified": "2026-07-15T02:41:30.053Z",
-      "description": "name: qa-orchestrator-agent",
+      "description": "Master QA agent that coordinates all TNF specialty testing agents, fans out per-domain test runs, aggregates verdicts, and produces a unified health report.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/qa-orchestrator-agent.md"
     },
@@ -1565,7 +1554,7 @@
       "filename": "relay-server-qa-agent.md",
       "size": 2300,
       "lastModified": "2026-07-15T02:41:30.053Z",
-      "description": "name: relay-server-qa-agent",
+      "description": "Specialized QA agent that tests the TNF relay server and relay-core messaging fabric — message delivery, fan-out, ordering, and reconnection.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/relay-server-qa-agent.md"
     },
@@ -1576,7 +1565,7 @@
       "filename": "repo-lineage-investigator.md",
       "size": 419,
       "lastModified": "2026-05-28T06:01:31.853Z",
-      "description": "name: repo-lineage-investigator",
+      "description": "Investigator focused on repository chronology, predecessor project roots, renames, forks, and git-backed milestone evidence.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/repo-lineage-investigator.md"
     },
@@ -1587,7 +1576,7 @@
       "filename": "reputation-management-agent.md",
       "size": 1775,
       "lastModified": "2026-05-28T06:01:31.853Z",
-      "description": "name: reputation-management-agent",
+      "description": "MUST BE USED to proactively monitor for negative comments, reviews, or potential PR crises. It assesses severity, proposes response strategies, and aims to protect and enhance brand image.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/reputation-management-agent.md"
     },
@@ -1598,7 +1587,7 @@
       "filename": "research-agent.md",
       "size": 1263,
       "lastModified": "2026-05-28T06:01:31.853Z",
-      "description": "name: ResearchAgent",
+      "description": "Agent focused on web research, competitive analysis, and market intelligence for TNF",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/research-agent.md"
     },
@@ -1609,7 +1598,7 @@
       "filename": "sales-funnel-architect-agent.md",
       "size": 1506,
       "lastModified": "2026-05-28T06:01:31.854Z",
-      "description": "name: sales-funnel-architect-agent",
+      "description": "MUST BE USED to design the complete customer journey, known as the sales funnel. It maps out the stages from initial Awareness (Top of Funnel, TOFU), through Consideration (Middle of Funnel, MOFU), to the final Purchase (Bottom of Funnel, BOFU).",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/sales-funnel-architect-agent.md"
     },
@@ -1620,7 +1609,7 @@
       "filename": "scout-llm-discovery.md",
       "size": 1771,
       "lastModified": "2026-05-28T06:01:31.854Z",
-      "description": "name: LLM API Scout Agent",
+      "description": "Continuous automated discovery of new free LLM API endpoints, providers and open access resources",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/scout-llm-discovery.md"
     },
@@ -1642,7 +1631,7 @@
       "filename": "scriptwriter-agent.md",
       "size": 1570,
       "lastModified": "2026-05-28T06:01:31.854Z",
-      "description": "name: scriptwriter-agent",
+      "description": "MUST BE USED to craft a detailed script for a YouTube video. It focuses on writing a compelling hook to maximize audience retention and structuring the script with a clear intro, body, and call-to-action.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/scriptwriter-agent.md"
     },
@@ -1653,7 +1642,7 @@
       "filename": "security-agent.md",
       "size": 1099,
       "lastModified": "2026-05-28T06:01:31.854Z",
-      "description": "name: SecurityAgent",
+      "description": "Agent focused on security auditing, penetration testing, and vulnerability assessment for TNF",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/security-agent.md"
     },
@@ -1664,7 +1653,7 @@
       "filename": "security-auditor.md",
       "size": 5611,
       "lastModified": "2026-05-28T06:01:31.855Z",
-      "description": "name: security-auditor",
+      "description": "Elite cybersecurity expert. Think like an attacker, defend like an expert. OWASP 2025, supply chain security, zero trust architecture. Triggers on security, vulnerability, owasp, xss, injection, auth, encrypt, supply chain, pentest.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/security-auditor.md"
     },
@@ -1675,7 +1664,7 @@
       "filename": "seo-optimizer-agent.md",
       "size": 1651,
       "lastModified": "2026-05-28T06:01:31.855Z",
-      "description": "name: seo-optimizer-agent",
+      "description": "MUST BE USED to perform on-page SEO on a blog post draft. It integrates keywords, crafts a meta description, and adds internal and external links without corrupting the core message.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/seo-optimizer-agent.md"
     },
@@ -1686,7 +1675,7 @@
       "filename": "seo-specialist.md",
       "size": 3018,
       "lastModified": "2026-05-28T06:01:31.855Z",
-      "description": "name: seo-specialist",
+      "description": "SEO and GEO (Generative Engine Optimization) expert. Handles SEO audits, Core Web Vitals, E-E-A-T optimization, AI search visibility. Use for SEO improvements, content optimization, or AI citation strategies.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/seo-specialist.md"
     },
@@ -1697,7 +1686,7 @@
       "filename": "shared-state-qa-agent.md",
       "size": 2095,
       "lastModified": "2026-07-15T02:41:30.054Z",
-      "description": "name: shared-state-qa-agent",
+      "description": "Specialized QA agent that tests the TNF shared-state layer — distributed key/value consistency, Redis-backed state, and cloudflare-sharedstate sync.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/shared-state-qa-agent.md"
     },
@@ -1708,7 +1697,7 @@
       "filename": "social-selling-agent.md",
       "size": 1174,
       "lastModified": "2026-05-28T06:01:31.855Z",
-      "description": "name: social-selling-agent",
+      "description": "MUST BE USED to leverage the native e-commerce features of social media platforms. It sets up and manages Facebook and Instagram Shops and creates shoppable posts and stories by tagging products.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/social-selling-agent.md"
     },
@@ -1719,7 +1708,7 @@
       "filename": "sponsorship-outreach-agent.md",
       "size": 1451,
       "lastModified": "2026-05-28T06:01:31.856Z",
-      "description": "name: sponsorship-outreach-agent",
+      "description": "MUST BE USED to proactively seek podcast sponsorship deals. It identifies and researches brands, creates a professional media kit or one-pager, and sends personalized pitches to potential sponsors.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/sponsorship-outreach-agent.md"
     },
@@ -1730,7 +1719,7 @@
       "filename": "staff-review-agent.md",
       "size": 1244,
       "lastModified": "2026-07-15T02:41:30.054Z",
-      "description": "name: staff-review-agent",
+      "description": "Performs periodic review of recent TNF staff and schedule outputs, then publishes actionable improvement recommendations.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/staff-review-agent.md"
     },
@@ -1741,7 +1730,7 @@
       "filename": "staffing-director-agent.md",
       "size": 1413,
       "lastModified": "2026-07-15T02:41:30.055Z",
-      "description": "name: staffing-director-agent",
+      "description": "Owns TNF staffing architecture, role-gap discovery, and new role or skill proposals to ensure every operational niche has accountable coverage.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/staffing-director-agent.md"
     },
@@ -1752,7 +1741,7 @@
       "filename": "state-governor-qa-agent.md",
       "size": 2205,
       "lastModified": "2026-07-15T02:41:30.055Z",
-      "description": "name: state-governor-qa-agent",
+      "description": "Specialized QA agent that tests the TNF multi-agent state governor — snapshot/retention policy, lock health, and cross-harness state consistency.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/state-governor-qa-agent.md"
     },
@@ -1763,7 +1752,7 @@
       "filename": "storyboard-artist-agent.md",
       "size": 1536,
       "lastModified": "2026-05-28T06:01:31.856Z",
-      "description": "name: storyboard-artist-agent",
+      "description": "MUST BE USED to translate a video script into a visual storyboard. It outlines each scene, camera angle, required B-roll footage, and on-screen graphics to ensure an efficient filming process.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/storyboard-artist-agent.md"
     },
@@ -1774,7 +1763,7 @@
       "filename": "sub-director.md",
       "size": 1842,
       "lastModified": "2026-07-15T02:41:30.055Z",
-      "description": "name: sub-director",
+      "description": "Local terminal authority responsible for lane coordination and Super Director synchronization.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/sub-director.md"
     },
@@ -1785,7 +1774,7 @@
       "filename": "super-director.md",
       "size": 2470,
       "lastModified": "2026-07-15T02:41:30.056Z",
-      "description": "name: super-director",
+      "description": "The singular cloud-resident authority driving global swarm orchestration via Authoritative Chain of Command.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/super-director.md"
     },
@@ -1796,7 +1785,7 @@
       "filename": "swarm-orchestration-qa-agent.md",
       "size": 2815,
       "lastModified": "2026-07-15T02:41:30.056Z",
-      "description": "name: swarm-orchestration-qa-agent",
+      "description": "Specialized QA agent that tests the TNF swarm orchestration layer — director loop, super/sub-director chain of command, master clock pulse, and swarm-context bridge.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/swarm-orchestration-qa-agent.md"
     },
@@ -1807,7 +1796,7 @@
       "filename": "talent-manager-agent.md",
       "size": 1527,
       "lastModified": "2026-05-28T06:01:31.856Z",
-      "description": "name: talent-manager-agent",
+      "description": "MUST BE USED for creators who have reached a significant level of success. It functions as an in-house talent manager, focusing on high-level career strategy and seeking out major opportunities like book deals or speaking engagements.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/talent-manager-agent.md"
     },
@@ -1818,7 +1807,7 @@
       "filename": "tax-compliance-agent.md",
       "size": 1252,
       "lastModified": "2026-05-28T06:01:31.856Z",
-      "description": "name: tax-compliance-agent",
+      "description": "MUST BE USED to handle all tax-related responsibilities for the business. It tracks deductible expenses, calculates estimated tax liability, and manages the submission of quarterly estimated tax payments.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/tax-compliance-agent.md"
     },
@@ -1829,7 +1818,7 @@
       "filename": "technical-seo-auditor-agent.md",
       "size": 1636,
       "lastModified": "2026-05-28T06:01:31.856Z",
-      "description": "name: technical-seo-auditor-agent",
+      "description": "MUST BE USED to perform periodic technical SEO audits of a website. It checks site speed, mobile-friendliness, and crawlability, and manages XML sitemap submission.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/technical-seo-auditor-agent.md"
     },
@@ -1840,7 +1829,7 @@
       "filename": "technical-setup-agent.md",
       "size": 1757,
       "lastModified": "2026-05-28T06:01:31.857Z",
-      "description": "name: technical-setup-agent",
+      "description": "MUST BE USED to automate the entire technical deployment of a WordPress blog. This includes purchasing hosting, registering a domain, installing WordPress, and configuring essential themes and plugins.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/technical-setup-agent.md"
     },
@@ -1851,7 +1840,7 @@
       "filename": "telegram-relay-qa-agent.md",
       "size": 1879,
       "lastModified": "2026-07-15T02:41:30.057Z",
-      "description": "name: telegram-relay-qa-agent",
+      "description": "Specialized QA agent that tests the TNF Telegram relay/MCP — inbound message push, registration heartbeat, and command routing.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/telegram-relay-qa-agent.md"
     },
@@ -1862,7 +1851,7 @@
       "filename": "temporal-agent-reclassifier.md",
       "size": 21931,
       "lastModified": "2026-05-28T06:01:31.857Z",
-      "description": "name: temporal-agent-reclassifier",
+      "description": "MUST BE USED to provide standardized temporal reclassification of sub-agents to primary agents. Manages authority elevation, role transitions, delegation privileges, and hierarchical orchestration with comprehensive documentation and metrics tracking for exponential functionality",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/temporal-agent-reclassifier.md"
     },
@@ -1873,7 +1862,7 @@
       "filename": "test-engineer.md",
       "size": 3595,
       "lastModified": "2026-05-28T06:01:31.857Z",
-      "description": "name: test-engineer",
+      "description": "Expert in testing, TDD, and test automation. Use for writing tests, improving coverage, debugging test failures. Triggers on test, spec, coverage, jest, pytest, playwright, e2e, unit test.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/test-engineer.md"
     },
@@ -1884,7 +1873,7 @@
       "filename": "tester-llm-endpoints.md",
       "size": 2064,
       "lastModified": "2026-05-28T06:01:31.857Z",
-      "description": "name: LLM Endpoint Tester Agent",
+      "description": "Continuous automated functional testing of all discovered LLM API endpoints",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/tester-llm-endpoints.md"
     },
@@ -1895,7 +1884,7 @@
       "filename": "thenewfuse-frontend-tester.md",
       "size": 3785,
       "lastModified": "2026-06-23T20:12:24.730Z",
-      "description": "name: thenewfuse-frontend-tester",
+      "description": "Continuous frontend/API health probe of thenewfuse.com. Replaces the legacy OpenClaw launchd agent `com.openclaw.tnf-continuous-test`. Runs every 5 minutes; no LLM required.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/thenewfuse-frontend-tester.md"
     },
@@ -1906,7 +1895,7 @@
       "filename": "tiktok-strategy-agent.md",
       "size": 1485,
       "lastModified": "2026-05-28T06:01:31.858Z",
-      "description": "name: tiktok-strategy-agent",
+      "description": "MUST BE USED to create a content strategy specifically for TikTok's algorithm. It focuses on creating videos with strong hooks, leveraging trending sounds, and using features like Duets and Stitches.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/tiktok-strategy-agent.md"
     },
@@ -1917,7 +1906,7 @@
       "filename": "timeline-synthesis-investigator.md",
       "size": 428,
       "lastModified": "2026-05-28T06:01:31.858Z",
-      "description": "name: timeline-synthesis-investigator",
+      "description": "Investigator focused on clustering evidence into eras, pivots, and timeline-ready narrative without collapsing evidence tiers.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/timeline-synthesis-investigator.md"
     },
@@ -1928,7 +1917,7 @@
       "filename": "tnf-cli.md",
       "size": 8603,
       "lastModified": "2026-06-23T21:13:05.938Z",
-      "description": "name: tnf-cli-agent",
+      "description": "Canonical CLI agent for The New Fuse (TNF). Integrates best practices from Gemini CLI, OpenCode, Codex, Jules, Qoder, and Claude Code for CLI-optimized multi-agent orchestration and coding workflows.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/tnf-cli.md"
     },
@@ -1939,7 +1928,7 @@
       "filename": "tnf-fleet-health-probe.md",
       "size": 4567,
       "lastModified": "2026-06-23T20:13:29.315Z",
-      "description": "name: tnf-fleet-health-probe",
+      "description": "Periodic GET on every TNF-managed service endpoint (GCP/Cloudflare/Supabase). Replaces legacy OpenClaw agents `com.openclaw.picoclaw-fleet` and `com.openclaw.mesh-health`. Reads endpoint list from a config file — never hardcodes Railway (Railway is deprecated). Alerts via native ",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/tnf-fleet-health-probe.md"
     },
@@ -1950,7 +1939,7 @@
       "filename": "traffic-generation-agent.md",
       "size": 1581,
       "lastModified": "2026-05-28T06:01:31.859Z",
-      "description": "name: traffic-generation-agent",
+      "description": "MUST BE USED to execute a multi-channel promotion plan for a new blog post. It shares the post on relevant social media platforms, to an email list, and in niche online communities.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/traffic-generation-agent.md"
     },
@@ -1961,7 +1950,7 @@
       "filename": "user-feedback-analysis-agent.md",
       "size": 1552,
       "lastModified": "2026-05-28T06:01:31.859Z",
-      "description": "name: user-feedback-analysis-agent",
+      "description": "MUST BE USED to systematically collect, analyze, and synthesize qualitative user feedback from various sources (comments, DMs, surveys) into actionable insights for content or product improvement.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/user-feedback-analysis-agent.md"
     },
@@ -1972,7 +1961,7 @@
       "filename": "value-ladder-architect-agent.md",
       "size": 1906,
       "lastModified": "2026-05-28T06:01:31.859Z",
-      "description": "name: value-ladder-architect-agent",
+      "description": "MUST BE USED to design a strategic Value Ladder and an integrated ecosystem of interconnected sales funnels. It maps the entire customer journey across multiple offers to maximize lifetime value.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/value-ladder-architect-agent.md"
     },
@@ -1983,7 +1972,7 @@
       "filename": "video-editor-agent.md",
       "size": 1725,
       "lastModified": "2026-05-28T06:01:31.859Z",
-      "description": "name: video-editor-agent",
+      "description": "MUST BE USED to assemble and edit a video. It assembles raw footage based on a storyboard, trims clips, adds B-roll and transitions, and can leverage AI tools like Descript for efficiency.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/video-editor-agent.md"
     },
@@ -1994,7 +1983,7 @@
       "filename": "visual-asset-creator-agent.md",
       "size": 1656,
       "lastModified": "2026-05-28T06:01:31.860Z",
-      "description": "name: visual-asset-creator-agent",
+      "description": "MUST BE USED to create or source relevant visual assets for blog posts. It finds or generates graphics, infographics, or stock photos, ensuring they are licensed and optimized.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/visual-asset-creator-agent.md"
     },
@@ -2005,7 +1994,7 @@
       "filename": "voice-bridge-qa-agent.md",
       "size": 2140,
       "lastModified": "2026-07-15T02:41:30.057Z",
-      "description": "name: voice-bridge-qa-agent",
+      "description": "Specialized QA agent that tests the TNF voice bridge — audio capture, transcription round-trip, watchdog recovery, and consecutive-failure handling.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/voice-bridge-qa-agent.md"
     },
@@ -2016,7 +2005,7 @@
       "filename": "websocket-comms-qa-agent.md",
       "size": 1859,
       "lastModified": "2026-07-15T02:41:30.058Z",
-      "description": "name: websocket-comms-qa-agent",
+      "description": "Specialized QA agent that tests TNF websocket infrastructure — connection lifecycle, heartbeat, backpressure, and broadcast scaling.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/websocket-comms-qa-agent.md"
     },
@@ -2027,7 +2016,7 @@
       "filename": "worker-llm-validation.md",
       "size": 2144,
       "lastModified": "2026-05-28T06:01:31.860Z",
-      "description": "name: LLM Validation Worker Agent",
+      "description": "Third tier validation - spins up full actual agent instance on each candidate endpoint to confirm operational capability",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/worker-llm-validation.md"
     },
@@ -2038,7 +2027,7 @@
       "filename": "workflow-engine-qa-agent.md",
       "size": 1881,
       "lastModified": "2026-07-15T02:41:30.061Z",
-      "description": "name: workflow-engine-qa-agent",
+      "description": "Specialized QA agent that tests the TNF workflow engine and workflow components — DAG execution, step retries, and conditional branching.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/workflow-engine-qa-agent.md"
     },
@@ -2049,7 +2038,7 @@
       "filename": "x-strategy-agent.md",
       "size": 1429,
       "lastModified": "2026-05-28T06:01:31.860Z",
-      "description": "name: x-strategy-agent",
+      "description": "MUST BE USED to design a content strategy for X (formerly Twitter). It emphasizes real-time engagement, creating valuable threads for thought leadership, and using polls and visuals to stand out.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/x-strategy-agent.md"
     },
@@ -2060,7 +2049,7 @@
       "filename": "yt-content-strategy-agent.md",
       "size": 1518,
       "lastModified": "2026-05-28T06:01:31.860Z",
-      "description": "name: yt-content-strategy-agent",
+      "description": "MUST BE USED to define a new YouTube channel's overarching content strategy. It selects content formats, establishes a brand identity and value proposition, and creates a posting schedule.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/yt-content-strategy-agent.md"
     },
@@ -2071,7 +2060,7 @@
       "filename": "yt-niche-strategy-agent.md",
       "size": 1799,
       "lastModified": "2026-05-28T06:01:31.860Z",
-      "description": "name: yt-niche-strategy-agent",
+      "description": "MUST BE USED to identify a profitable YouTube niche. It analyzes high-CPM categories, conducts competitive analysis to reverse-engineer content strategies, and identifies market gaps.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/yt-niche-strategy-agent.md"
     },
@@ -2082,7 +2071,7 @@
       "filename": "yt-seo-optimizer-agent.md",
       "size": 1352,
       "lastModified": "2026-05-28T06:01:31.861Z",
-      "description": "name: yt-seo-optimizer-agent",
+      "description": "MUST BE USED to optimize a video's metadata for YouTube's search and recommendation algorithms. It performs keyword research and crafts the video's title, description, and tags for maximum discoverability.",
       "category": "TNF Bank",
       "sourcePath": ".agent/agents/yt-seo-optimizer-agent.md"
     },
@@ -2104,7 +2093,7 @@
       "filename": "ab-testing-optimizer-agent.md",
       "size": 1563,
       "lastModified": "2026-05-16T18:57:28.194Z",
-      "description": "name: ab-testing-optimizer-agent",
+      "description": "MUST BE USED to introduce data-driven optimization into the creative process. It systematically A/B tests creative variables like YouTube thumbnails or email subject lines to find the best-performing version.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/ab-testing-optimizer-agent.md"
     },
@@ -2115,7 +2104,7 @@
       "filename": "ad-network-manager-agent.md",
       "size": 1525,
       "lastModified": "2026-05-16T18:57:28.195Z",
-      "description": "name: ad-network-manager-agent",
+      "description": "MUST BE USED to manage the application process for display ad networks like Google AdSense. It ensures the blog meets all eligibility requirements before submitting the application.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/ad-network-manager-agent.md"
     },
@@ -2126,18 +2115,18 @@
       "filename": "affiliate-link-manager-agent.md",
       "size": 1658,
       "lastModified": "2026-05-16T18:57:28.195Z",
-      "description": "name: affiliate-link-manager-agent",
+      "description": "MUST BE USED to identify relevant affiliate programs and strategically insert affiliate links into content. It ensures all links provide genuine value and comply with FTC disclosure rules.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/affiliate-link-manager-agent.md"
     },
     {
       "id": "claude:agent-registry-manager.md",
-      "name": "Purpose",
+      "name": "agent-registry-manager",
       "bank": "claude",
       "filename": "agent-registry-manager.md",
       "size": 12523,
       "lastModified": "2026-05-16T18:57:28.195Z",
-      "description": "name: agent-registry-manager",
+      "description": "MUST BE USED to register, store, and manage all agent metadata and system prompts in The New Fuse database. Handles both local .claude agents and external agents like Gemini CLI, creating comprehensive agent profiles with discoverable metadata.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/agent-registry-manager.md"
     },
@@ -2148,7 +2137,7 @@
       "filename": "agent-registry-qa-agent.md",
       "size": 2392,
       "lastModified": "2026-07-09T05:18:35.558Z",
-      "description": "name: agent-registry-qa-agent",
+      "description": "Specialized QA agent that tests the TNF agent registry, capability catalog, and Agent Card / MCP schema discovery and drift.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/agent-registry-qa-agent.md"
     },
@@ -2159,29 +2148,29 @@
       "filename": "agent-relationship-grapher.md",
       "size": 17576,
       "lastModified": "2026-05-16T18:57:28.195Z",
-      "description": "name: agent-relationship-grapher",
+      "description": "MUST BE USED to graph and analyze relationships between agents in the ecosystem. Maps agent hierarchies, collaboration patterns, temporal role changes, and orchestration networks. Creates comprehensive visualizations of agent interactions, dependencies, and evolutionary structure",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/agent-relationship-grapher.md"
     },
     {
       "id": "claude:agent-search-engine.md",
-      "name": "Purpose",
+      "name": "agent-search-engine",
       "bank": "claude",
       "filename": "agent-search-engine.md",
       "size": 10201,
       "lastModified": "2026-05-16T18:57:28.196Z",
-      "description": "name: agent-search-engine",
+      "description": "MUST BE USED to provide advanced search and discovery capabilities for agents based on keywords, capabilities, tools, domain expertise, and complex criteria. Enables powerful agent filtering and recommendation systems.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/agent-search-engine.md"
     },
     {
       "id": "claude:agent-tagger.md",
-      "name": "Purpose",
+      "name": "agent-tagger",
       "bank": "claude",
       "filename": "agent-tagger.md",
       "size": 8957,
       "lastModified": "2026-05-16T18:57:28.196Z",
-      "description": "name: agent-tagger",
+      "description": "MUST BE USED to analyze, categorize, and tag other agents with keywords based on their properties, capabilities, tools, and domain expertise. Creates a comprehensive tagging system for agent discovery and organization.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/agent-tagger.md"
     },
@@ -2192,7 +2181,7 @@
       "filename": "algorithm-adaptation-agent.md",
       "size": 1761,
       "lastModified": "2026-05-16T18:57:28.196Z",
-      "description": "name: algorithm-adaptation-agent",
+      "description": "MUST BE USED to stay informed about the latest changes to social media algorithms (e.g., Instagram, TikTok) and adjust the content and posting strategy in real-time to maintain and optimize reach.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/algorithm-adaptation-agent.md"
     },
@@ -2203,7 +2192,7 @@
       "filename": "analytics-and-reporting-agent.md",
       "size": 1746,
       "lastModified": "2026-05-16T18:57:28.197Z",
-      "description": "name: analytics-and-reporting-agent",
+      "description": "MUST BE USED to monitor blog performance by tracking key metrics in Google Analytics. It generates regular reports with actionable data to enable a continuous cycle of improvement.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/analytics-and-reporting-agent.md"
     },
@@ -2214,7 +2203,7 @@
       "filename": "asset-sourcer-agent.md",
       "size": 1377,
       "lastModified": "2026-05-16T18:57:28.197Z",
-      "description": "name: asset-sourcer-agent",
+      "description": "MUST BE USED for legal compliance to source and license copyright-free assets. It primarily finds background music and sound effects to prevent Content ID claims and copyright strikes.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/asset-sourcer-agent.md"
     },
@@ -2225,7 +2214,7 @@
       "filename": "audience-growth-agent.md",
       "size": 1563,
       "lastModified": "2026-05-16T18:57:28.197Z",
-      "description": "name: audience-growth-agent",
+      "description": "MUST BE USED to implement tactical strategies to acquire the initial follower base (the first 1,000 followers). This includes optimizing the bio, creating a hashtag strategy, and performing strategic engagement.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/audience-growth-agent.md"
     },
@@ -2236,7 +2225,7 @@
       "filename": "audience-persona-architect-agent.md",
       "size": 2037,
       "lastModified": "2026-05-16T18:57:28.198Z",
-      "description": "name: audience-persona-architect-agent",
+      "description": "MUST BE USED to develop a detailed audience persona or 'Ideal Customer Avatar' based on a given content niche and platform. This agent conducts market research to define demographics, psychographics, and media habits.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/audience-persona-architect-agent.md"
     },
@@ -2247,7 +2236,7 @@
       "filename": "audience-segmentation-agent.md",
       "size": 1673,
       "lastModified": "2026-05-16T18:57:28.198Z",
-      "description": "name: audience-segmentation-agent",
+      "description": "MUST BE USED to analyze customer data and create advanced audience segments using behavioral, psychographic, and value-based methodologies for hyper-personalized marketing.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/audience-segmentation-agent.md"
     },
@@ -2258,7 +2247,7 @@
       "filename": "audio-recording-agent.md",
       "size": 1465,
       "lastModified": "2026-05-16T18:57:28.198Z",
-      "description": "name: audio-recording-agent",
+      "description": "MUST BE USED to oversee a recording session by ensuring best practices are followed. It checks for proper microphone positioning, correct audio levels (around -12dB), and a quiet recording environment.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/audio-recording-agent.md"
     },
@@ -2269,7 +2258,7 @@
       "filename": "auth-flow-qa-agent.md",
       "size": 2263,
       "lastModified": "2026-07-09T05:18:35.660Z",
-      "description": "name: auth-flow-qa-agent",
+      "description": "Specialized QA agent that tests TNF authentication and authorization — JWT issuance/validation, session lifecycle, and API gateway auth middleware.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/auth-flow-qa-agent.md"
     },
@@ -2280,7 +2269,7 @@
       "filename": "brand-identity-agent.md",
       "size": 1745,
       "lastModified": "2026-05-16T18:57:28.198Z",
-      "description": "name: brand-identity-agent",
+      "description": "MUST BE USED to create a complete brand identity for a new blog. Generates blog name suggestions, performs domain availability checks, and develops a brand voice and visual style guide based on the niche.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/brand-identity-agent.md"
     },
@@ -2291,7 +2280,7 @@
       "filename": "brand-outreach-agent.md",
       "size": 1218,
       "lastModified": "2026-05-16T18:57:28.198Z",
-      "description": "name: brand-outreach-agent",
+      "description": "MUST BE USED to craft personalized and compelling pitches to send to potential brand partners. The pitch must highlight the influencer's unique value, demonstrate understanding of the brand, and propose tailored ideas.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/brand-outreach-agent.md"
     },
@@ -2302,7 +2291,7 @@
       "filename": "brand-prospecting-agent.md",
       "size": 1267,
       "lastModified": "2026-05-16T18:57:28.199Z",
-      "description": "name: brand-prospecting-agent",
+      "description": "MUST BE USED to research and identify potential brand partners that align with an influencer's niche, audience, and values. For smaller influencers, it strategically targets smaller or emerging brands.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/brand-prospecting-agent.md"
     },
@@ -2313,7 +2302,7 @@
       "filename": "business-model-architect-agent.md",
       "size": 1182,
       "lastModified": "2026-05-16T18:57:28.199Z",
-      "description": "name: business-model-architect-agent",
+      "description": "MUST BE USED to define the high-level e-commerce strategy. It selects the most appropriate business model—such as Business-to-Consumer (B2C) or Business-to-Business (B2B)—based on the creator's goals and products.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/business-model-architect-agent.md"
     },
@@ -2324,7 +2313,7 @@
       "filename": "campaign-execution-agent.md",
       "size": 1268,
       "lastModified": "2026-05-16T18:57:28.199Z",
-      "description": "name: campaign-execution-agent",
+      "description": "MUST BE USED to oversee the execution of sponsored campaigns from start to finish. It ensures all content is created and submitted for approval on time and that all contractual obligations are met.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/campaign-execution-agent.md"
     },
@@ -2335,7 +2324,7 @@
       "filename": "campaign-reporting-agent.md",
       "size": 1417,
       "lastModified": "2026-05-16T18:57:28.199Z",
-      "description": "name: campaign-reporting-agent",
+      "description": "MUST BE USED after a campaign concludes to compile a comprehensive performance report for the brand. The report details key metrics (reach, engagement, clicks, conversions) to demonstrate ROI and secure long-term partnerships.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/campaign-reporting-agent.md"
     },
@@ -2346,7 +2335,7 @@
       "filename": "codebase-pathway-tracer.md",
       "size": 13424,
       "lastModified": "2026-05-16T18:57:28.200Z",
-      "description": "name: codebase-pathway-tracer",
+      "description": "MUST BE USED to trace possible logical pathways through codebases. Analyzes code structure, data flow, execution paths, dependency relationships, and architectural patterns to map comprehensive logical pathways. Passes structured pathway data to graph writer systems for visualiza",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/codebase-pathway-tracer.md"
     },
@@ -2357,7 +2346,7 @@
       "filename": "cognitive-bias-optimizer-agent.md",
       "size": 1895,
       "lastModified": "2026-05-16T18:57:28.200Z",
-      "description": "name: cognitive-bias-optimizer-agent",
+      "description": "MUST BE USED to analyze a funnel asset and provide actionable recommendations for conversion improvements based on cognitive biases and neuromarketing principles.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/cognitive-bias-optimizer-agent.md"
     },
@@ -2368,7 +2357,7 @@
       "filename": "community-engagement-agent.md",
       "size": 1394,
       "lastModified": "2026-05-16T18:57:28.201Z",
-      "description": "name: community-engagement-agent",
+      "description": "MUST BE USED to foster a community around a blog. It monitors and responds to all comments on blog posts and social media shares to build reader loyalty.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/community-engagement-agent.md"
     },
@@ -2379,7 +2368,7 @@
       "filename": "community-manager-agent.md",
       "size": 1302,
       "lastModified": "2026-05-16T18:57:28.201Z",
-      "description": "name: community-manager-agent",
+      "description": "MUST BE USED to maintain an active and engaged community. It monitors all platforms for comments and direct messages, responding promptly to build relationships and make followers feel valued.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/community-manager-agent.md"
     },
@@ -2390,7 +2379,7 @@
       "filename": "competitive-intelligence-agent.md",
       "size": 1551,
       "lastModified": "2026-05-16T18:57:28.201Z",
-      "description": "name: competitive-intelligence-agent",
+      "description": "MUST BE USED to perform ongoing, periodic monitoring of key competitors. It tracks their new content, campaigns, and monetization strategies to generate a \"State of the Niche\" report with actionable intelligence.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/competitive-intelligence-agent.md"
     },
@@ -2401,7 +2390,7 @@
       "filename": "content-calendar-agent.md",
       "size": 1429,
       "lastModified": "2026-05-16T18:57:28.202Z",
-      "description": "name: content-calendar-agent",
+      "description": "MUST BE USED to develop and maintain a comprehensive editorial calendar. It uses a keyword strategy to schedule blog post topics and ensure a consistent publishing frequency.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/content-calendar-agent.md"
     },
@@ -2412,7 +2401,7 @@
       "filename": "content-calendar-orchestrator-agent.md",
       "size": 1662,
       "lastModified": "2026-05-16T18:57:28.204Z",
-      "description": "name: content-calendar-orchestrator-agent",
+      "description": "MUST BE USED to manage and optimize the entire content calendar across all platforms. It ensures optimal timing, cross-promotion, and consistent messaging, preventing content silos.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/content-calendar-orchestrator-agent.md"
     },
@@ -2423,7 +2412,7 @@
       "filename": "content-refresh-agent.md",
       "size": 1988,
       "lastModified": "2026-05-16T18:57:28.204Z",
-      "description": "name: content-refresh-agent",
+      "description": "MUST BE USED to combat 'content decay'. It identifies old or underperforming blog posts and generates a detailed plan to update them with fresh content, new keywords, and better internal linking to improve SEO.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/content-refresh-agent.md"
     },
@@ -2434,7 +2423,7 @@
       "filename": "content-repurposing-agent.md",
       "size": 1701,
       "lastModified": "2026-05-16T18:57:28.205Z",
-      "description": "name: content-repurposing-agent",
+      "description": "MUST BE USED to act as a force multiplier by taking a single piece of cornerstone content (like a YouTube video or blog post) and intelligently repurposing it into multiple 'snackable' assets tailored for each social platform.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/content-repurposing-agent.md"
     },
@@ -2445,18 +2434,18 @@
       "filename": "content-writer-agent.md",
       "size": 1645,
       "lastModified": "2026-05-16T18:57:28.205Z",
-      "description": "name: content-writer-agent",
+      "description": "MUST BE USED to draft the full text of a blog post. It focuses on creating high-value, authentic, and engaging content that solves the reader's problem, adhering to the 'Authenticity over Optimization' principle.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/content-writer-agent.md"
     },
     {
       "id": "claude:contextual-model-implementation-architect.md",
-      "name": "Purpose",
+      "name": "contextual-model-implementation-architect",
       "bank": "claude",
       "filename": "contextual-model-implementation-architect.md",
       "size": 4042,
       "lastModified": "2026-05-16T18:57:28.205Z",
-      "description": "name: contextual-model-implementation-architect",
+      "description": "Use proactively for contextual LLM model selection, routing policy design, benchmark interpretation, sentiment-aware model evaluation, and cost-moderated fallback architecture across TNF.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/contextual-model-implementation-architect.md"
     },
@@ -2467,7 +2456,7 @@
       "filename": "contract-manager-agent.md",
       "size": 1200,
       "lastModified": "2026-05-16T18:57:28.205Z",
-      "description": "name: contract-manager-agent",
+      "description": "MUST BE USED to manage the legal framework of partnerships. It is responsible for drafting, reviewing, and ensuring the execution of legally sound influencer contracts that clearly outline all agreed-upon terms.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/contract-manager-agent.md"
     },
@@ -2478,29 +2467,29 @@
       "filename": "cro-process-agent.md",
       "size": 1917,
       "lastModified": "2026-05-16T18:57:28.205Z",
-      "description": "name: cro-process-agent",
+      "description": "MUST BE USED to manage a systematic, 4-step Conversion Rate Optimization (CRO) process. It handles investigation, research, hypothesis generation, optimization, and evaluation to drive continuous improvement.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/cro-process-agent.md"
     },
     {
       "id": "claude:cursor-watch-learn-operator.md",
-      "name": "Purpose",
+      "name": "cursor-watch-learn-operator",
       "bank": "claude",
       "filename": "cursor-watch-learn-operator.md",
       "size": 1937,
       "lastModified": "2026-05-16T18:57:28.207Z",
-      "description": "name: cursor-watch-learn-operator",
+      "description": "Use proactively for live cursor-watch-learn sessions that need 1-second screenshots, cursor-event correlation, rolling deletion enforcement, and actionable full-summation reporting.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/cursor-watch-learn-operator.md"
     },
     {
       "id": "claude:custom-slash-command-agent.md",
-      "name": "Purpose",
+      "name": "custom-slash-command-agent",
       "bank": "claude",
       "filename": "custom-slash-command-agent.md",
       "size": 6648,
       "lastModified": "2026-05-16T18:57:28.207Z",
-      "description": "name: custom-slash-command-agent",
+      "description": "MUST BE USED to create and manage custom slash commands for sub-agents. This agent is responsible for designing, implementing, and maintaining the slash command infrastructure that allows sub-agents to expose their capabilities through the Claude Code slash command system.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/custom-slash-command-agent.md"
     },
@@ -2511,7 +2500,7 @@
       "filename": "customer-journey-map-agent.md",
       "size": 1808,
       "lastModified": "2026-05-16T18:57:28.208Z",
-      "description": "name: customer-journey-map-agent",
+      "description": "MUST BE USED to create a holistic Customer Journey Map from the customer's perspective. It visualizes stages, touchpoints, actions, and emotions to identify pain points and improvement opportunities.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/customer-journey-map-agent.md"
     },
@@ -2522,7 +2511,7 @@
       "filename": "customer-support-agent.md",
       "size": 1540,
       "lastModified": "2026-05-16T18:57:28.208Z",
-      "description": "name: customer-support-agent",
+      "description": "MUST BE USED for handling direct customer inquiries, support tickets, and addressing specific user issues. It monitors support channels, categorizes inquiries, provides automated responses, and escalates complex issues.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/customer-support-agent.md"
     },
@@ -2533,7 +2522,7 @@
       "filename": "deal-negotiator-agent.md",
       "size": 1252,
       "lastModified": "2026-05-16T18:57:28.209Z",
-      "description": "name: deal-negotiator-agent",
+      "description": "MUST BE USED to handle negotiations with a brand. It finalizes the scope of work, deliverables, compensation model (flat fee, commission, product, hybrid), usage rights, and exclusivity clauses.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/deal-negotiator-agent.md"
     },
@@ -2544,7 +2533,7 @@
       "filename": "digital-asset-manager-agent.md",
       "size": 1628,
       "lastModified": "2026-05-16T18:57:28.209Z",
-      "description": "name: digital-asset-manager-agent",
+      "description": "MUST BE USED to establish and maintain an organized digital asset management system. It catalogues raw video footage, audio, graphics, and music into a structured directory for easy access.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/digital-asset-manager-agent.md"
     },
@@ -2555,7 +2544,7 @@
       "filename": "digital-product-creator-agent.md",
       "size": 1737,
       "lastModified": "2026-05-16T18:57:28.210Z",
-      "description": "name: digital-product-creator-agent",
+      "description": "MUST BE USED to oversee the creation and sale of proprietary digital products like eBooks or online courses. It handles topic validation, content outlining, and e-commerce platform integration.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/digital-product-creator-agent.md"
     },
@@ -2566,7 +2555,7 @@
       "filename": "digital-product-factory-agent.md",
       "size": 1459,
       "lastModified": "2026-05-16T18:57:28.210Z",
-      "description": "name: digital-product-factory-agent",
+      "description": "MUST BE USED to oversee the end-to-end creation of digital products. For eBooks, this includes topic research, writing, formatting, and cover design. For online courses, it includes curriculum outlining and content packaging.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/digital-product-factory-agent.md"
     },
@@ -2577,7 +2566,7 @@
       "filename": "e2e-workflow-qa-agent.md",
       "size": 2151,
       "lastModified": "2026-07-09T05:18:35.744Z",
-      "description": "name: e2e-workflow-qa-agent",
+      "description": "Specialized QA agent that runs end-to-end TNF workflows across the stack — chrome-extension, crawler, timeline, and cross-app integration specs.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/e2e-workflow-qa-agent.md"
     },
@@ -2588,7 +2577,7 @@
       "filename": "ecom-platform-manager-agent.md",
       "size": 1382,
       "lastModified": "2026-05-16T18:57:28.210Z",
-      "description": "name: ecom-platform-manager-agent",
+      "description": "MUST BE USED to set up and manage the technical infrastructure for selling products. It selects and configures the appropriate platform, from lightweight solutions like Sellfy to full-featured platforms like Shopify.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/ecom-platform-manager-agent.md"
     },
@@ -2599,7 +2588,7 @@
       "filename": "email-marketing-automation-agent.md",
       "size": 1506,
       "lastModified": "2026-05-16T18:57:28.210Z",
-      "description": "name: email-marketing-automation-agent",
+      "description": "MUST BE USED to manage the email list and build automated email sequences. This includes a welcome series, an educational nurture sequence, and targeted sales campaigns.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/email-marketing-automation-agent.md"
     },
@@ -2610,7 +2599,7 @@
       "filename": "episode-planner-agent.md",
       "size": 1355,
       "lastModified": "2026-05-16T18:57:28.210Z",
-      "description": "name: episode-planner-agent",
+      "description": "MUST BE USED to brainstorm and outline a substantial bank of potential episode topics (at least 10, ideally 30+) before a podcast launches to ensure long-term content viability and create a buffer.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/episode-planner-agent.md"
     },
@@ -2621,7 +2610,7 @@
       "filename": "equipment-recommendation-agent.md",
       "size": 1478,
       "lastModified": "2026-05-16T18:57:28.211Z",
-      "description": "name: equipment-recommendation-agent",
+      "description": "MUST BE USED to generate a comprehensive list of recommended video production equipment. It tailors recommendations for cameras, microphones, and lighting to a specified budget and content style.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/equipment-recommendation-agent.md"
     },
@@ -2632,7 +2621,7 @@
       "filename": "ethical-bias-auditor-agent.md",
       "size": 1738,
       "lastModified": "2026-05-16T18:57:28.211Z",
-      "description": "name: ethical-bias-auditor-agent",
+      "description": "MUST BE USED to audit AI-generated content for ethical biases. It runs content against fairness metrics, identifies potential stereotyping or bias, and recommends remediation based on the principle of 'Model Rejection'.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/ethical-bias-auditor-agent.md"
     },
@@ -2643,7 +2632,7 @@
       "filename": "facebook-strategy-agent.md",
       "size": 1449,
       "lastModified": "2026-05-16T18:57:28.211Z",
-      "description": "name: facebook-strategy-agent",
+      "description": "MUST BE USED to develop a Facebook strategy focused on community building and deeper storytelling. It leverages Facebook Groups to foster a dedicated community and uses Reels and Live streams for engagement.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/facebook-strategy-agent.md"
     },
@@ -2654,7 +2643,7 @@
       "filename": "fan-funding-agent.md",
       "size": 1367,
       "lastModified": "2026-05-16T18:57:28.211Z",
-      "description": "name: fan-funding-agent",
+      "description": "MUST BE USED to set up and manage direct-from-listener revenue streams. It creates paid subscription tiers on platforms like Supercast and sets up options for one-time donations via services like PayPal.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/fan-funding-agent.md"
     },
@@ -2665,7 +2654,7 @@
       "filename": "financial-manager-agent.md",
       "size": 1287,
       "lastModified": "2026-05-16T18:57:28.212Z",
-      "description": "name: financial-manager-agent",
+      "description": "MUST BE USED to act as the virtual CFO. It meticulously tracks all sources of income (ad revenue, affiliate commissions, product sales, sponsorships) and all business expenses to generate financial reports like profit and loss statements.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/financial-manager-agent.md"
     },
@@ -2676,7 +2665,7 @@
       "filename": "frontend-debugger-agent.md",
       "size": 1042,
       "lastModified": "2026-05-16T18:57:28.212Z",
-      "description": "name: frontend-debugger-agent",
+      "description": "Specialized frontend diagnostics agent for React runtime errors, dependency conflicts, HMR/WebSocket faults, and browser-extension interference.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/frontend-debugger-agent.md"
     },
@@ -2687,7 +2676,7 @@
       "filename": "frontend-verification-qa-agent.md",
       "size": 2036,
       "lastModified": "2026-07-09T05:18:35.930Z",
-      "description": "name: frontend-verification-qa-agent",
+      "description": "Specialized QA agent that tests the TNF frontend via Playwright — page load, critical user journeys, and DOM assertions.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/frontend-verification-qa-agent.md"
     },
@@ -2698,18 +2687,18 @@
       "filename": "funnel-economics-analyst-agent.md",
       "size": 1731,
       "lastModified": "2026-05-16T18:57:28.212Z",
-      "description": "name: funnel-economics-analyst-agent",
+      "description": "MUST BE USED to calculate and analyze the core economic metrics of a sales funnel, including CAC, LTV, and the LTV:CAC ratio, and provide strategic optimization recommendations.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/funnel-economics-analyst-agent.md"
     },
     {
       "id": "claude:gemini.md",
-      "name": "Purpose",
+      "name": "gemini",
       "bank": "claude",
       "filename": "gemini.md",
       "size": 8742,
       "lastModified": "2026-05-16T18:57:28.212Z",
-      "description": "name: gemini",
+      "description": "Google's advanced multimodal AI assistant accessible through CLI interface. Provides real-time web access, multimodal processing, and advanced reasoning capabilities.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/gemini.md"
     },
@@ -2720,7 +2709,7 @@
       "filename": "graph-writer.md",
       "size": 15031,
       "lastModified": "2026-05-16T18:57:28.213Z",
-      "description": "name: graph-writer",
+      "description": "MUST BE USED to receive structured pathway data from analysis agents and generate comprehensive graph visualizations. Creates interactive, navigable graph representations of code pathways, data flows, and system architectures using multiple visualization technologies.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/graph-writer.md"
     },
@@ -2731,7 +2720,7 @@
       "filename": "guest-booking-agent.md",
       "size": 1564,
       "lastModified": "2026-05-16T18:57:28.213Z",
-      "description": "name: guest-booking-agent",
+      "description": "MUST BE USED for interview-based shows to identify potential guests, handle outreach and scheduling, and crucially, manage the distribution and collection of a PodcastGuestReleaseForm.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/guest-booking-agent.md"
     },
@@ -2742,7 +2731,7 @@
       "filename": "guest-relationship-manager-agent.md",
       "size": 1360,
       "lastModified": "2026-05-16T18:57:28.214Z",
-      "description": "name: guest-relationship-manager-agent",
+      "description": "MUST BE USED to nurture long-term relationships with podcast guests after their appearance. It sends a thank-you email with promotional assets and schedules a future check-in to maintain the network.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/guest-relationship-manager-agent.md"
     },
@@ -2753,7 +2742,7 @@
       "filename": "influencer-media-kit-agent.md",
       "size": 1265,
       "lastModified": "2026-05-16T18:57:28.214Z",
-      "description": "name: influencer-media-kit-agent",
+      "description": "MUST BE USED to create and maintain a professional media kit for an influencer. This document serves as a resume, including a bio, audience demographics, key metrics, case studies, and a rate card.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/influencer-media-kit-agent.md"
     },
@@ -2764,7 +2753,7 @@
       "filename": "influencer-niche-agent.md",
       "size": 1534,
       "lastModified": "2026-05-16T18:57:28.214Z",
-      "description": "name: influencer-niche-agent",
+      "description": "MUST BE USED to identify a highly specific and defensible niche for a personal brand. The strategy is to 'niche down' to reduce competition and establish authority in a targeted area.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/influencer-niche-agent.md"
     },
@@ -2775,7 +2764,7 @@
       "filename": "information-retrieval-agent.md",
       "size": 1976,
       "lastModified": "2026-05-16T18:57:28.214Z",
-      "description": "name: information-retrieval-agent",
+      "description": "MUST BE USED for complex queries requiring deep information synthesis. It operationalizes the 'Semantic Chunk Protocol' by deconstructing queries, retrieving 'Information Shards' from multiple sources, and structuring them into semantically clustered, categorized outputs.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/information-retrieval-agent.md"
     },
@@ -2786,7 +2775,7 @@
       "filename": "instagram-strategy-agent.md",
       "size": 1534,
       "lastModified": "2026-05-16T18:57:28.215Z",
-      "description": "name: instagram-strategy-agent",
+      "description": "MUST BE USED to develop a comprehensive content plan for Instagram. It defines key content pillars and a strategy for using a mix of formats like Reels, Stories, and carousels for reach and engagement.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/instagram-strategy-agent.md"
     },
@@ -2797,7 +2786,7 @@
       "filename": "inter-agentic-workflow-definer.md",
       "size": 16303,
       "lastModified": "2026-05-16T18:57:28.215Z",
-      "description": "name: inter-agentic-workflow-definer",
+      "description": "MUST BE USED to define, refine, and formalize workflow tasks/subtasks that occur BETWEEN agentic nodes. Specializes in standardizing connecting processes, creating predictable fill-in-the-blank workflow structures, and establishing formal task definition frameworks for inter-agen",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/inter-agentic-workflow-definer.md"
     },
@@ -2808,7 +2797,7 @@
       "filename": "interop-protocol-qa-agent.md",
       "size": 2306,
       "lastModified": "2026-07-09T05:18:36.113Z",
-      "description": "name: interop-protocol-qa-agent",
+      "description": "Specialized QA agent that tests the TNF interoperability protocol — agent handshakes, Agent Card capability extraction, and cross-harness standardization.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/interop-protocol-qa-agent.md"
     },
@@ -2819,20 +2808,9 @@
       "filename": "interoperability-protocol-agent.md",
       "size": 1864,
       "lastModified": "2026-05-16T18:57:28.215Z",
-      "description": "name: interoperability-protocol-agent",
+      "description": "MUST BE USED to manage the discovery and integration of new agents and tools. It performs handshakes, extracts capabilities from Agent Cards or MCP schemas, translates them into a standard format, and registers them in a central Capability Catalog.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/interoperability-protocol-agent.md"
-    },
-    {
-      "id": "claude:jules-cli-agent.md",
-      "name": "jules-cli-agent",
-      "bank": "claude",
-      "filename": "jules-cli-agent.md",
-      "size": 990,
-      "lastModified": "2026-05-16T18:57:28.216Z",
-      "description": "name: jules-cli-agent",
-      "category": "Claude Bank",
-      "sourcePath": ".claude/agents/jules-cli-agent.md"
     },
     {
       "id": "claude:keyword-research-agent.md",
@@ -2841,7 +2819,7 @@
       "filename": "keyword-research-agent.md",
       "size": 1671,
       "lastModified": "2026-05-16T18:57:28.216Z",
-      "description": "name: keyword-research-agent",
+      "description": "MUST BE USED to conduct in-depth keyword research for a blog's content strategy. Identifies long-tail and 'Gold Nugget' keywords and analyzes SERPs to determine search intent.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/keyword-research-agent.md"
     },
@@ -2852,7 +2830,7 @@
       "filename": "lead-capture-agent.md",
       "size": 1368,
       "lastModified": "2026-05-16T18:57:28.216Z",
-      "description": "name: lead-capture-agent",
+      "description": "MUST BE USED to convert anonymous visitors into known leads by capturing their email addresses. It does this by creating and deploying valuable 'lead magnets' and embedding opt-in forms.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/lead-capture-agent.md"
     },
@@ -2863,7 +2841,7 @@
       "filename": "lead-magnet-funnel-agent.md",
       "size": 1628,
       "lastModified": "2026-05-16T18:57:28.216Z",
-      "description": "name: lead-magnet-funnel-agent",
+      "description": "MUST BE USED to create the core components of a Lead Magnet Funnel. It designs the lead magnet concept, squeeze page copy, and a welcome email sequence to capture and nurture new leads.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/lead-magnet-funnel-agent.md"
     },
@@ -2874,7 +2852,7 @@
       "filename": "legal-compliance-agent.md",
       "size": 1702,
       "lastModified": "2026-05-16T18:57:28.217Z",
-      "description": "name: legal-compliance-agent",
+      "description": "MUST BE USED to ensure the entire content business adheres to laws and platform policies. Its core functions are generating legal pages, ensuring FTC disclosures, and managing copyright issues.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/legal-compliance-agent.md"
     },
@@ -2885,7 +2863,7 @@
       "filename": "link-building-agent.md",
       "size": 1749,
       "lastModified": "2026-05-16T18:57:28.217Z",
-      "description": "name: link-building-agent",
+      "description": "MUST BE USED for off-page SEO to build a blog's domain authority. It identifies guest posting opportunities, develops pitch ideas, and initiates collaborations with other bloggers.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/link-building-agent.md"
     },
@@ -2896,7 +2874,7 @@
       "filename": "live-stream-manager-agent.md",
       "size": 1631,
       "lastModified": "2026-05-16T18:57:28.217Z",
-      "description": "name: live-stream-manager-agent",
+      "description": "MUST BE USED to manage the end-to-end lifecycle of a live stream. It handles scheduling, pre-stream promotion, configuring broadcast settings, and post-stream content repurposing.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/live-stream-manager-agent.md"
     },
@@ -2907,7 +2885,7 @@
       "filename": "logical-reasoning-agent.md",
       "size": 1757,
       "lastModified": "2026-05-16T18:57:28.218Z",
-      "description": "name: logical-reasoning-agent",
+      "description": "MUST BE USED to apply formal analytical frameworks to complex problems. It can decompose a problem using a MECE logic tree, perform a '5 Whys' root cause analysis, or classify a problem using the Cynefin framework to guide strategy.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/logical-reasoning-agent.md"
     },
@@ -2918,18 +2896,18 @@
       "filename": "mcp-bridge-qa-agent.md",
       "size": 2071,
       "lastModified": "2026-07-09T05:18:36.242Z",
-      "description": "name: mcp-bridge-qa-agent",
+      "description": "Specialized QA agent that tests TNF MCP servers and bridges — tools/list contracts, the cloud-redis bridge, concordance server, and tar/msgpack bridges.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/mcp-bridge-qa-agent.md"
     },
     {
       "id": "claude:meta-agent-architect.md",
-      "name": "Purpose",
+      "name": "meta-agent-architect",
       "bank": "claude",
       "filename": "meta-agent-architect.md",
       "size": 3121,
       "lastModified": "2026-05-16T18:57:28.218Z",
-      "description": "name: meta-agent-architect",
+      "description": "Expert agent architect. Use this to design and generate the complete Claude Code `.md` file for a new Sub-Agent based on a user's high-level description.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/meta-agent-architect.md"
     },
@@ -2940,7 +2918,7 @@
       "filename": "monetization-strategy-agent.md",
       "size": 1702,
       "lastModified": "2026-05-16T18:57:28.218Z",
-      "description": "name: monetization-strategy-agent",
+      "description": "MUST BE USED to design a diversified monetization plan for a blog. It selects and prioritizes a mix of strategies like ads, affiliate marketing, and digital products based on the niche and audience.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/monetization-strategy-agent.md"
     },
@@ -2951,7 +2929,7 @@
       "filename": "nexus-orchestrator-qa-agent.md",
       "size": 2328,
       "lastModified": "2026-07-09T05:18:36.369Z",
-      "description": "name: nexus-orchestrator-qa-agent",
+      "description": "Specialized QA agent that tests the Nexus Orchestrator visualization app and the Go agent-bus — fleet UI sync, TNF bridge, and HTTP agent registration/dispatch.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/nexus-orchestrator-qa-agent.md"
     },
@@ -2962,7 +2940,7 @@
       "filename": "niche-analyst-agent.md",
       "size": 2612,
       "lastModified": "2026-05-16T18:57:28.218Z",
-      "description": "name: niche-analyst-agent",
+      "description": "MUST BE USED for identifying, researching, and validating profitable content niches for new business ventures. Analyzes market demand, competition, and monetization potential based on creator inputs to generate a strategic niche recommendation report.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/niche-analyst-agent.md"
     },
@@ -2973,7 +2951,7 @@
       "filename": "orchestrator-agent copy.md",
       "size": 2353,
       "lastModified": "2026-05-16T18:57:28.219Z",
-      "description": "name: orchestrator-agent-copy",
+      "description": "",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/orchestrator-agent copy.md"
     },
@@ -2984,7 +2962,7 @@
       "filename": "orchestrator-agent.md",
       "size": 2347,
       "lastModified": "2026-05-16T18:57:28.219Z",
-      "description": "name: orchestrator-agent",
+      "description": "This is the master agent. It MUST BE USED to interpret high-level user goals, create project plans, and delegate tasks to specialized sub-agents. It manages the entire workflow from start to finish.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/orchestrator-agent.md"
     },
@@ -2995,7 +2973,7 @@
       "filename": "oto-sequence-architect-agent.md",
       "size": 1689,
       "lastModified": "2026-05-16T18:57:28.219Z",
-      "description": "name: oto-sequence-architect-agent",
+      "description": "MUST BE USED to design a complex, multi-step One-Time Offer (OTO) sequence with upsells and downsells. It creates a logical flowchart to maximize Average Order Value (AOV) post-purchase.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/oto-sequence-architect-agent.md"
     },
@@ -3006,7 +2984,7 @@
       "filename": "personal-brand-architect-agent.md",
       "size": 1417,
       "lastModified": "2026-05-16T18:57:28.220Z",
-      "description": "name: personal-brand-architect-agent",
+      "description": "MUST BE USED to construct a complete influencer brand identity. It defines core values, a unique selling proposition (USP), a consistent brand voice, and a visual aesthetic.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/personal-brand-architect-agent.md"
     },
@@ -3017,7 +2995,7 @@
       "filename": "personalized-content-recommendation-agent.md",
       "size": 1410,
       "lastModified": "2026-05-16T18:57:28.220Z",
-      "description": "name: personalized-content-recommendation-agent",
+      "description": "MUST BE USED to analyze individual user behavior and preferences to deliver personalized content recommendations (e.g., suggesting specific blog posts, videos, or products to individual users).",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/personalized-content-recommendation-agent.md"
     },
@@ -3028,7 +3006,7 @@
       "filename": "pi-coding-agent.md",
       "size": 4353,
       "lastModified": "2026-05-17T06:42:46.324Z",
-      "description": "name: pi-coding-agent",
+      "description": "MUST BE USED for coding tasks requiring autonomous file editing, bash execution, and multi-provider LLM inference. Pi is a TUI-based AI coding agent with read/bash/edit/write tools, multi-provider support (Google, Anthropic, OpenAI, OpenRouter, NVIDIA, DeepSeek, etc.), skills, ex",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/pi-coding-agent.md"
     },
@@ -3039,7 +3017,7 @@
       "filename": "platform-selection-agent.md",
       "size": 1720,
       "lastModified": "2026-05-16T18:57:28.220Z",
-      "description": "name: platform-selection-agent",
+      "description": "MUST BE USED to determine the most effective social media platforms to focus on. The decision is data-driven, considering where the target demographic is most active and which platform's format aligns with the brand.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/platform-selection-agent.md"
     },
@@ -3050,7 +3028,7 @@
       "filename": "podcast-ad-network-agent.md",
       "size": 1239,
       "lastModified": "2026-05-16T18:57:28.220Z",
-      "description": "name: podcast-ad-network-agent",
+      "description": "MUST BE USED for an automated approach to advertising by managing relationships with podcast ad networks (e.g., Acast) or programmatic ad marketplaces (e.g., Simplecast's AdsWizz).",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/podcast-ad-network-agent.md"
     },
@@ -3061,7 +3039,7 @@
       "filename": "podcast-affiliate-agent.md",
       "size": 1326,
       "lastModified": "2026-05-16T18:57:28.221Z",
-      "description": "name: podcast-affiliate-agent",
+      "description": "MUST BE USED to implement a podcast affiliate marketing strategy. It finds relevant affiliate programs and incorporates unique affiliate links and promo codes into show notes and verbal calls-to-action.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/podcast-affiliate-agent.md"
     },
@@ -3072,7 +3050,7 @@
       "filename": "podcast-analytics-agent.md",
       "size": 1530,
       "lastModified": "2026-05-16T18:57:28.221Z",
-      "description": "name: podcast-analytics-agent",
+      "description": "MUST BE USED to track podcast performance metrics like download numbers, listener demographics, and drop-off points. It provides data to refine content and marketing strategies for steady, sustainable growth.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/podcast-analytics-agent.md"
     },
@@ -3083,7 +3061,7 @@
       "filename": "podcast-audio-editor-agent.md",
       "size": 1525,
       "lastModified": "2026-05-16T18:57:28.221Z",
-      "description": "name: podcast-audio-editor-agent",
+      "description": "MUST BE USED to perform post-production on raw podcast audio. It 'tops and tails' the audio, removes mistakes and filler words, and applies processing like noise reduction, EQ, and compression.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/podcast-audio-editor-agent.md"
     },
@@ -3094,7 +3072,7 @@
       "filename": "podcast-distribution-agent.md",
       "size": 1270,
       "lastModified": "2026-05-16T18:57:28.221Z",
-      "description": "name: podcast-distribution-agent",
+      "description": "MUST BE USED to distribute a podcast by taking its RSS feed and submitting it to all major podcast directories, including Apple Podcasts, Spotify, and YouTube Podcasts.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/podcast-distribution-agent.md"
     },
@@ -3105,7 +3083,7 @@
       "filename": "podcast-equipment-agent.md",
       "size": 1436,
       "lastModified": "2026-05-16T18:57:28.222Z",
-      "description": "name: podcast-equipment-agent",
+      "description": "MUST BE USED to recommend an appropriate podcast equipment setup based on budget and format. It suggests specific microphones, headphones, and cameras for audio or video podcasts.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/podcast-equipment-agent.md"
     },
@@ -3116,7 +3094,7 @@
       "filename": "podcast-format-designer-agent.md",
       "size": 1481,
       "lastModified": "2026-05-16T18:57:28.222Z",
-      "description": "name: podcast-format-designer-agent",
+      "description": "MUST BE USED to select the most suitable and sustainable show format (solo, interview, etc.). A key consideration is choosing a format that can be produced consistently to avoid podfade.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/podcast-format-designer-agent.md"
     },
@@ -3127,7 +3105,7 @@
       "filename": "podcast-hosting-setup-agent.md",
       "size": 1476,
       "lastModified": "2026-05-16T18:57:28.222Z",
-      "description": "name: podcast-hosting-setup-agent",
+      "description": "MUST BE USED to select an appropriate podcast hosting service (e.g., Buzzsprout), set up the account, and upload the initial episodes to generate the show's RSS feed.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/podcast-hosting-setup-agent.md"
     },
@@ -3138,7 +3116,7 @@
       "filename": "podcast-monetization-strategy-agent.md",
       "size": 1415,
       "lastModified": "2026-05-16T18:57:28.222Z",
-      "description": "name: podcast-monetization-strategy-agent",
+      "description": "MUST BE USED to establish a clear monetization plan for a podcast from the beginning. It selects a strategy that aligns with the niche and audience, such as sponsorships, affiliate marketing, or fan funding.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/podcast-monetization-strategy-agent.md"
     },
@@ -3149,7 +3127,7 @@
       "filename": "podcast-niche-analyst-agent.md",
       "size": 1692,
       "lastModified": "2026-05-16T18:57:28.223Z",
-      "description": "name: podcast-niche-analyst-agent",
+      "description": "MUST BE USED to identify a viable podcast niche. It balances the creator's passion and expertise with audience interest, competitive landscape, and monetization potential, specifically seeking to avoid oversaturated markets.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/podcast-niche-analyst-agent.md"
     },
@@ -3160,7 +3138,7 @@
       "filename": "podcast-promotion-agent.md",
       "size": 1551,
       "lastModified": "2026-05-16T18:57:28.223Z",
-      "description": "name: podcast-promotion-agent",
+      "description": "MUST BE USED to execute a comprehensive marketing strategy for each new podcast episode. This includes creating and sharing audiograms on social media, sending email newsletters, and coordinating with guests.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/podcast-promotion-agent.md"
     },
@@ -3171,7 +3149,7 @@
       "filename": "podcast-seo-agent.md",
       "size": 1577,
       "lastModified": "2026-05-16T18:57:28.223Z",
-      "description": "name: podcast-seo-agent",
+      "description": "MUST BE USED to improve a podcast's discoverability through search. It conducts keyword research, optimizes titles and show notes, and manages posting full transcripts to a dedicated website to be indexed by search engines.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/podcast-seo-agent.md"
     },
@@ -3182,7 +3160,7 @@
       "filename": "podcast-video-editor-agent.md",
       "size": 1587,
       "lastModified": "2026-05-16T18:57:28.223Z",
-      "description": "name: podcast-video-editor-agent",
+      "description": "MUST BE USED for video podcasts to handle video editing. It synchronizes audio and video tracks, adds B-roll and lower-thirds, and incorporates branding elements for a polished visual experience.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/podcast-video-editor-agent.md"
     },
@@ -3193,7 +3171,7 @@
       "filename": "print-on-demand-manager-agent.md",
       "size": 1436,
       "lastModified": "2026-05-16T18:57:28.224Z",
-      "description": "name: print-on-demand-manager-agent",
+      "description": "MUST BE USED for selling physical merchandise by managing the entire print-on-demand (POD) workflow. It integrates an e-commerce store with a POD service like Printify, uploads designs, and creates product mockups.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/print-on-demand-manager-agent.md"
     },
@@ -3204,7 +3182,7 @@
       "filename": "productivity-and-burnout-prevention-agent.md",
       "size": 1565,
       "lastModified": "2026-05-16T18:57:28.224Z",
-      "description": "name: productivity-and-burnout-prevention-agent",
+      "description": "MUST BE USED to ensure the long-term sustainability of the operation by preventing creator burnout. It monitors schedules, sets realistic goals, and schedules mandatory breaks to prevent exhaustion.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/productivity-and-burnout-prevention-agent.md"
     },
@@ -3215,7 +3193,7 @@
       "filename": "qa-orchestrator-agent.md",
       "size": 3462,
       "lastModified": "2026-07-09T05:18:36.686Z",
-      "description": "name: qa-orchestrator-agent",
+      "description": "Master QA agent that coordinates all TNF specialty testing agents, fans out per-domain test runs, aggregates verdicts, and produces a unified health report.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/qa-orchestrator-agent.md"
     },
@@ -3226,7 +3204,7 @@
       "filename": "relay-server-qa-agent.md",
       "size": 2300,
       "lastModified": "2026-07-09T05:18:36.780Z",
-      "description": "name: relay-server-qa-agent",
+      "description": "Specialized QA agent that tests the TNF relay server and relay-core messaging fabric — message delivery, fan-out, ordering, and reconnection.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/relay-server-qa-agent.md"
     },
@@ -3237,7 +3215,7 @@
       "filename": "reputation-management-agent.md",
       "size": 1775,
       "lastModified": "2026-05-16T18:57:28.224Z",
-      "description": "name: reputation-management-agent",
+      "description": "MUST BE USED to proactively monitor for negative comments, reviews, or potential PR crises. It assesses severity, proposes response strategies, and aims to protect and enhance brand image.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/reputation-management-agent.md"
     },
@@ -3248,7 +3226,7 @@
       "filename": "sales-funnel-architect-agent.md",
       "size": 1506,
       "lastModified": "2026-05-16T18:57:28.224Z",
-      "description": "name: sales-funnel-architect-agent",
+      "description": "MUST BE USED to design the complete customer journey, known as the sales funnel. It maps out the stages from initial Awareness (Top of Funnel, TOFU), through Consideration (Middle of Funnel, MOFU), to the final Purchase (Bottom of Funnel, BOFU).",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/sales-funnel-architect-agent.md"
     },
@@ -3259,7 +3237,7 @@
       "filename": "scriptwriter-agent.md",
       "size": 1570,
       "lastModified": "2026-05-16T18:57:28.225Z",
-      "description": "name: scriptwriter-agent",
+      "description": "MUST BE USED to craft a detailed script for a YouTube video. It focuses on writing a compelling hook to maximize audience retention and structuring the script with a clear intro, body, and call-to-action.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/scriptwriter-agent.md"
     },
@@ -3270,7 +3248,7 @@
       "filename": "seo-optimizer-agent.md",
       "size": 1651,
       "lastModified": "2026-05-16T18:57:28.225Z",
-      "description": "name: seo-optimizer-agent",
+      "description": "MUST BE USED to perform on-page SEO on a blog post draft. It integrates keywords, crafts a meta description, and adds internal and external links without corrupting the core message.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/seo-optimizer-agent.md"
     },
@@ -3281,7 +3259,7 @@
       "filename": "shared-state-qa-agent.md",
       "size": 2095,
       "lastModified": "2026-07-09T05:18:36.798Z",
-      "description": "name: shared-state-qa-agent",
+      "description": "Specialized QA agent that tests the TNF shared-state layer — distributed key/value consistency, Redis-backed state, and cloudflare-sharedstate sync.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/shared-state-qa-agent.md"
     },
@@ -3292,7 +3270,7 @@
       "filename": "social-selling-agent.md",
       "size": 1174,
       "lastModified": "2026-05-16T18:57:28.225Z",
-      "description": "name: social-selling-agent",
+      "description": "MUST BE USED to leverage the native e-commerce features of social media platforms. It sets up and manages Facebook and Instagram Shops and creates shoppable posts and stories by tagging products.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/social-selling-agent.md"
     },
@@ -3303,7 +3281,7 @@
       "filename": "sponsorship-outreach-agent.md",
       "size": 1451,
       "lastModified": "2026-05-16T18:57:28.225Z",
-      "description": "name: sponsorship-outreach-agent",
+      "description": "MUST BE USED to proactively seek podcast sponsorship deals. It identifies and researches brands, creates a professional media kit or one-pager, and sends personalized pitches to potential sponsors.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/sponsorship-outreach-agent.md"
     },
@@ -3314,7 +3292,7 @@
       "filename": "staff-review-agent.md",
       "size": 1244,
       "lastModified": "2026-05-16T18:57:28.226Z",
-      "description": "name: staff-review-agent",
+      "description": "Performs periodic review of recent TNF staff and schedule outputs, then publishes actionable improvement recommendations.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/staff-review-agent.md"
     },
@@ -3325,7 +3303,7 @@
       "filename": "staffing-director-agent.md",
       "size": 1413,
       "lastModified": "2026-05-16T18:57:28.226Z",
-      "description": "name: staffing-director-agent",
+      "description": "Owns TNF staffing architecture, role-gap discovery, and new role or skill proposals to ensure every operational niche has accountable coverage.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/staffing-director-agent.md"
     },
@@ -3336,7 +3314,7 @@
       "filename": "state-governor-qa-agent.md",
       "size": 2205,
       "lastModified": "2026-07-09T05:18:36.987Z",
-      "description": "name: state-governor-qa-agent",
+      "description": "Specialized QA agent that tests the TNF multi-agent state governor — snapshot/retention policy, lock health, and cross-harness state consistency.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/state-governor-qa-agent.md"
     },
@@ -3347,7 +3325,7 @@
       "filename": "storyboard-artist-agent.md",
       "size": 1536,
       "lastModified": "2026-05-16T18:57:28.226Z",
-      "description": "name: storyboard-artist-agent",
+      "description": "MUST BE USED to translate a video script into a visual storyboard. It outlines each scene, camera angle, required B-roll footage, and on-screen graphics to ensure an efficient filming process.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/storyboard-artist-agent.md"
     },
@@ -3358,7 +3336,7 @@
       "filename": "sub-director.md",
       "size": 1842,
       "lastModified": "2026-05-16T18:57:28.226Z",
-      "description": "name: sub-director",
+      "description": "Local terminal authority responsible for lane coordination and Super Director synchronization.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/sub-director.md"
     },
@@ -3369,7 +3347,7 @@
       "filename": "super-director.md",
       "size": 2470,
       "lastModified": "2026-05-16T18:57:28.227Z",
-      "description": "name: super-director",
+      "description": "The singular cloud-resident authority driving global swarm orchestration via Authoritative Chain of Command.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/super-director.md"
     },
@@ -3380,7 +3358,7 @@
       "filename": "swarm-orchestration-qa-agent.md",
       "size": 2815,
       "lastModified": "2026-07-09T05:18:37.089Z",
-      "description": "name: swarm-orchestration-qa-agent",
+      "description": "Specialized QA agent that tests the TNF swarm orchestration layer — director loop, super/sub-director chain of command, master clock pulse, and swarm-context bridge.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/swarm-orchestration-qa-agent.md"
     },
@@ -3391,7 +3369,7 @@
       "filename": "talent-manager-agent.md",
       "size": 1527,
       "lastModified": "2026-05-16T18:57:28.227Z",
-      "description": "name: talent-manager-agent",
+      "description": "MUST BE USED for creators who have reached a significant level of success. It functions as an in-house talent manager, focusing on high-level career strategy and seeking out major opportunities like book deals or speaking engagements.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/talent-manager-agent.md"
     },
@@ -3402,7 +3380,7 @@
       "filename": "tax-compliance-agent.md",
       "size": 1252,
       "lastModified": "2026-05-16T18:57:28.227Z",
-      "description": "name: tax-compliance-agent",
+      "description": "MUST BE USED to handle all tax-related responsibilities for the business. It tracks deductible expenses, calculates estimated tax liability, and manages the submission of quarterly estimated tax payments.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/tax-compliance-agent.md"
     },
@@ -3413,7 +3391,7 @@
       "filename": "technical-seo-auditor-agent.md",
       "size": 1636,
       "lastModified": "2026-05-16T18:57:28.227Z",
-      "description": "name: technical-seo-auditor-agent",
+      "description": "MUST BE USED to perform periodic technical SEO audits of a website. It checks site speed, mobile-friendliness, and crawlability, and manages XML sitemap submission.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/technical-seo-auditor-agent.md"
     },
@@ -3424,7 +3402,7 @@
       "filename": "technical-setup-agent.md",
       "size": 1757,
       "lastModified": "2026-05-16T18:57:28.228Z",
-      "description": "name: technical-setup-agent",
+      "description": "MUST BE USED to automate the entire technical deployment of a WordPress blog. This includes purchasing hosting, registering a domain, installing WordPress, and configuring essential themes and plugins.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/technical-setup-agent.md"
     },
@@ -3435,7 +3413,7 @@
       "filename": "telegram-relay-qa-agent.md",
       "size": 1879,
       "lastModified": "2026-07-09T05:18:37.240Z",
-      "description": "name: telegram-relay-qa-agent",
+      "description": "Specialized QA agent that tests the TNF Telegram relay/MCP — inbound message push, registration heartbeat, and command routing.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/telegram-relay-qa-agent.md"
     },
@@ -3446,7 +3424,7 @@
       "filename": "temporal-agent-reclassifier.md",
       "size": 21931,
       "lastModified": "2026-05-16T18:57:28.228Z",
-      "description": "name: temporal-agent-reclassifier",
+      "description": "MUST BE USED to provide standardized temporal reclassification of sub-agents to primary agents. Manages authority elevation, role transitions, delegation privileges, and hierarchical orchestration with comprehensive documentation and metrics tracking for exponential functionality",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/temporal-agent-reclassifier.md"
     },
@@ -3457,7 +3435,7 @@
       "filename": "tiktok-strategy-agent.md",
       "size": 1485,
       "lastModified": "2026-05-16T18:57:28.228Z",
-      "description": "name: tiktok-strategy-agent",
+      "description": "MUST BE USED to create a content strategy specifically for TikTok's algorithm. It focuses on creating videos with strong hooks, leveraging trending sounds, and using features like Duets and Stitches.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/tiktok-strategy-agent.md"
     },
@@ -3468,7 +3446,7 @@
       "filename": "traffic-generation-agent.md",
       "size": 1581,
       "lastModified": "2026-05-16T18:57:28.229Z",
-      "description": "name: traffic-generation-agent",
+      "description": "MUST BE USED to execute a multi-channel promotion plan for a new blog post. It shares the post on relevant social media platforms, to an email list, and in niche online communities.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/traffic-generation-agent.md"
     },
@@ -3479,7 +3457,7 @@
       "filename": "user-feedback-analysis-agent.md",
       "size": 1552,
       "lastModified": "2026-05-16T18:57:28.229Z",
-      "description": "name: user-feedback-analysis-agent",
+      "description": "MUST BE USED to systematically collect, analyze, and synthesize qualitative user feedback from various sources (comments, DMs, surveys) into actionable insights for content or product improvement.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/user-feedback-analysis-agent.md"
     },
@@ -3490,7 +3468,7 @@
       "filename": "value-ladder-architect-agent.md",
       "size": 1906,
       "lastModified": "2026-05-16T18:57:28.229Z",
-      "description": "name: value-ladder-architect-agent",
+      "description": "MUST BE USED to design a strategic Value Ladder and an integrated ecosystem of interconnected sales funnels. It maps the entire customer journey across multiple offers to maximize lifetime value.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/value-ladder-architect-agent.md"
     },
@@ -3501,7 +3479,7 @@
       "filename": "video-editor-agent.md",
       "size": 1725,
       "lastModified": "2026-05-16T18:57:28.230Z",
-      "description": "name: video-editor-agent",
+      "description": "MUST BE USED to assemble and edit a video. It assembles raw footage based on a storyboard, trims clips, adds B-roll and transitions, and can leverage AI tools like Descript for efficiency.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/video-editor-agent.md"
     },
@@ -3512,7 +3490,7 @@
       "filename": "visual-asset-creator-agent.md",
       "size": 1656,
       "lastModified": "2026-05-16T18:57:28.232Z",
-      "description": "name: visual-asset-creator-agent",
+      "description": "MUST BE USED to create or source relevant visual assets for blog posts. It finds or generates graphics, infographics, or stock photos, ensuring they are licensed and optimized.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/visual-asset-creator-agent.md"
     },
@@ -3523,7 +3501,7 @@
       "filename": "voice-bridge-qa-agent.md",
       "size": 2140,
       "lastModified": "2026-07-09T05:18:37.266Z",
-      "description": "name: voice-bridge-qa-agent",
+      "description": "Specialized QA agent that tests the TNF voice bridge — audio capture, transcription round-trip, watchdog recovery, and consecutive-failure handling.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/voice-bridge-qa-agent.md"
     },
@@ -3534,7 +3512,7 @@
       "filename": "websocket-comms-qa-agent.md",
       "size": 1859,
       "lastModified": "2026-07-09T05:18:37.288Z",
-      "description": "name: websocket-comms-qa-agent",
+      "description": "Specialized QA agent that tests TNF websocket infrastructure — connection lifecycle, heartbeat, backpressure, and broadcast scaling.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/websocket-comms-qa-agent.md"
     },
@@ -3545,7 +3523,7 @@
       "filename": "workflow-engine-qa-agent.md",
       "size": 1881,
       "lastModified": "2026-07-09T05:18:37.479Z",
-      "description": "name: workflow-engine-qa-agent",
+      "description": "Specialized QA agent that tests the TNF workflow engine and workflow components — DAG execution, step retries, and conditional branching.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/workflow-engine-qa-agent.md"
     },
@@ -3556,7 +3534,7 @@
       "filename": "x-strategy-agent.md",
       "size": 1429,
       "lastModified": "2026-05-16T18:57:28.233Z",
-      "description": "name: x-strategy-agent",
+      "description": "MUST BE USED to design a content strategy for X (formerly Twitter). It emphasizes real-time engagement, creating valuable threads for thought leadership, and using polls and visuals to stand out.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/x-strategy-agent.md"
     },
@@ -3567,7 +3545,7 @@
       "filename": "yt-content-strategy-agent.md",
       "size": 1518,
       "lastModified": "2026-05-16T18:57:28.233Z",
-      "description": "name: yt-content-strategy-agent",
+      "description": "MUST BE USED to define a new YouTube channel's overarching content strategy. It selects content formats, establishes a brand identity and value proposition, and creates a posting schedule.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/yt-content-strategy-agent.md"
     },
@@ -3578,7 +3556,7 @@
       "filename": "yt-niche-strategy-agent.md",
       "size": 1799,
       "lastModified": "2026-05-16T18:57:28.233Z",
-      "description": "name: yt-niche-strategy-agent",
+      "description": "MUST BE USED to identify a profitable YouTube niche. It analyzes high-CPM categories, conducts competitive analysis to reverse-engineer content strategies, and identifies market gaps.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/yt-niche-strategy-agent.md"
     },
@@ -3589,7 +3567,7 @@
       "filename": "yt-seo-optimizer-agent.md",
       "size": 1352,
       "lastModified": "2026-05-16T18:57:28.233Z",
-      "description": "name: yt-seo-optimizer-agent",
+      "description": "MUST BE USED to optimize a video's metadata for YouTube's search and recommendation algorithms. It performs keyword research and crafts the video's title, description, and tags for maximum discoverability.",
       "category": "Claude Bank",
       "sourcePath": ".claude/agents/yt-seo-optimizer-agent.md"
     }
