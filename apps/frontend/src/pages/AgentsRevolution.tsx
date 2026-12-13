@@ -36,6 +36,8 @@ interface UIAgent {
   };
   kernel: string;
   type: string;
+  category?: string;
+  registryCategory?: string;
   pfpUrl?: string;
   capabilities: string[];
   description?: string;
@@ -59,6 +61,15 @@ const transformAgent = (agent: Agent): UIAgent => {
     status: statusMap[agent.status] || 'STANDBY',
     kernel: agent.metadata?.kernelVersion || 'v0.9.4',
     type: agent.type || 'executor',
+    category:
+      (typeof agent.profile?.category === 'string' && agent.profile.category) ||
+      (typeof agent.metadata?.category === 'string' && agent.metadata.category) ||
+      agent.type ||
+      'executor',
+    registryCategory:
+      typeof agent.metadata?.registryCategory === 'string'
+        ? agent.metadata.registryCategory
+        : undefined,
     pfpUrl: agent.metadata?.pfpUrl,
     capabilities: agent.capabilities || [],
     description: agent.description,
@@ -83,6 +94,12 @@ const transformTemplate = (template: AgentTemplate): UIAgent => ({
   status: 'STANDBY',
   kernel: 'persona',
   type: template.category || 'Library',
+  category: template.category,
+  registryCategory:
+    typeof (template as { metadata?: { registryCategory?: unknown } }).metadata
+      ?.registryCategory === 'string'
+      ? (template as { metadata?: { registryCategory?: string } }).metadata?.registryCategory
+      : undefined,
   description: template.description,
   bank: template.bank,
   filename: template.filename,
@@ -213,6 +230,9 @@ export const AgentsRevolution = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [clusterFilter, setClusterFilter] = useState('all');
+  const [bankFilter, setBankFilter] = useState('all');
   const [fleet, setFleet] = useState<UIAgent[]>([]);
   const [library, setLibrary] = useState<UIAgent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -262,9 +282,42 @@ export const AgentsRevolution = () => {
 
   const agents = mode === 'fleet' ? fleet : library;
 
+  // Filter values are per-tab data; reset when switching tabs so a value
+  // that only exists in one tab can't strand the other tab on an empty list.
+  useEffect(() => {
+    setCategoryFilter('all');
+    setClusterFilter('all');
+    setBankFilter('all');
+  }, [mode]);
+
+  // Options are derived from the loaded records' own values — no fixed
+  // vocabulary. A control whose option list is empty is not rendered.
+  const categoryOptions = useMemo(
+    () =>
+      Array.from(
+        new Set(agents.map((a) => a.category).filter((v): v is string => !!v))
+      ).sort(),
+    [agents]
+  );
+  const clusterOptions = useMemo(
+    () =>
+      Array.from(
+        new Set(agents.map((a) => a.registryCategory).filter((v): v is string => !!v))
+      ).sort(),
+    [agents]
+  );
+  const bankOptions = useMemo(
+    () =>
+      Array.from(new Set(agents.map((a) => a.bank).filter((v): v is string => !!v))).sort(),
+    [agents]
+  );
+
   const filteredAgents = useMemo(
     () =>
       agents.filter((agent) => {
+        if (categoryFilter !== 'all' && agent.category !== categoryFilter) return false;
+        if (clusterFilter !== 'all' && agent.registryCategory !== clusterFilter) return false;
+        if (bankFilter !== 'all' && agent.bank !== bankFilter) return false;
         const q = debouncedSearchQuery.toLowerCase();
         if (!q) return true;
         return (
@@ -274,7 +327,7 @@ export const AgentsRevolution = () => {
           (agent.filename || '').toLowerCase().includes(q)
         );
       }),
-    [agents, debouncedSearchQuery]
+    [agents, debouncedSearchQuery, categoryFilter, clusterFilter, bankFilter]
   );
 
   const handleForge = (agent: UIAgent) => {
@@ -465,6 +518,70 @@ export const AgentsRevolution = () => {
               </button>
             </div>
           </div>
+          {categoryOptions.length > 0 || clusterOptions.length > 0 || bankOptions.length > 0 ? (
+            <div className="flex flex-wrap gap-3 mt-4">
+              {categoryOptions.length > 0 ? (
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">
+                    Category
+                  </span>
+                  <select
+                    aria-label="Category"
+                    value={categoryFilter}
+                    onChange={(e) => setCategoryFilter(e.target.value)}
+                    className="h-11 rounded-lg border border-slate-800 bg-slate-950/50 px-3 text-sm text-slate-100"
+                  >
+                    <option value="all">All</option>
+                    {categoryOptions.map((value) => (
+                      <option key={value} value={value}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+              {clusterOptions.length > 0 ? (
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">
+                    Registry Category
+                  </span>
+                  <select
+                    aria-label="Registry Category"
+                    value={clusterFilter}
+                    onChange={(e) => setClusterFilter(e.target.value)}
+                    className="h-11 rounded-lg border border-slate-800 bg-slate-950/50 px-3 text-sm text-slate-100"
+                  >
+                    <option value="all">All</option>
+                    {clusterOptions.map((value) => (
+                      <option key={value} value={value}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+              {bankOptions.length > 0 ? (
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">
+                    Bank
+                  </span>
+                  <select
+                    aria-label="Bank"
+                    value={bankFilter}
+                    onChange={(e) => setBankFilter(e.target.value)}
+                    className="h-11 rounded-lg border border-slate-800 bg-slate-950/50 px-3 text-sm text-slate-100"
+                  >
+                    <option value="all">All</option>
+                    {bankOptions.map((value) => (
+                      <option key={value} value={value}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+            </div>
+          ) : null}
         </GlassCard>
 
         {filteredAgents.length === 0 ? (

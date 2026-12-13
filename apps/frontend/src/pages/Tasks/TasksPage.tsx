@@ -28,6 +28,7 @@ interface Task {
   id: string;
   title: string;
   description: string;
+  type?: string;
   status: 'pending' | 'in-progress' | 'completed' | 'cancelled';
   priority: 'urgent' | 'high' | 'medium' | 'low';
   assignee: string;
@@ -50,6 +51,7 @@ export default function TasksPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [assigneeFilter, setAssigneeFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState('all');
   const [sortBy, setSortBy] = useState('dueDate');
 
   useEffect(() => {
@@ -60,6 +62,12 @@ export default function TasksPage() {
           id: r.id,
           title: r.title,
           description: r.description,
+          type:
+            typeof (r as { type?: unknown }).type === 'string'
+              ? (r as { type?: string }).type
+              : typeof r.metadata?.type === 'string'
+                ? (r.metadata.type as string)
+                : undefined,
           status:
             r.status === 'in_progress'
               ? 'in-progress'
@@ -134,7 +142,8 @@ export default function TasksPage() {
     const matchesStatus = statusFilter === 'all' || task.status === statusFilter;
     const matchesPriority = priorityFilter === 'all' || task.priority === priorityFilter;
     const matchesAssignee = assigneeFilter === 'all' || task.assignee === assigneeFilter;
-    return matchesSearch && matchesStatus && matchesPriority && matchesAssignee;
+    const matchesType = typeFilter === 'all' || task.type === typeFilter;
+    return matchesSearch && matchesStatus && matchesPriority && matchesAssignee && matchesType;
   });
 
   const sortedTasks = [...filteredTasks].sort((a, b) => {
@@ -154,6 +163,10 @@ export default function TasksPage() {
   });
 
   const uniqueAssignees = Array.from(new Set(tasks.map((t) => t.assignee))).sort();
+
+  const uniqueTypes = Array.from(
+    new Set(tasks.map((t) => t.type).filter((v): v is string => !!v))
+  ).sort();
 
   const completedCount = tasks.filter((task) => task.status === 'completed').length;
   const inProgressCount = tasks.filter((task) => task.status === 'in-progress').length;
@@ -258,6 +271,17 @@ export default function TasksPage() {
                 options={[
                   { value: 'all', label: 'All Assignees' },
                   ...uniqueAssignees.map((a) => ({ value: a, label: a })),
+                ]}
+              />
+            </div>
+
+            <div className="min-w-[140px]">
+              <PremiumSelect
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value)}
+                options={[
+                  { value: 'all', label: 'All Types' },
+                  ...uniqueTypes.map((t) => ({ value: t, label: t })),
                 ]}
               />
             </div>
