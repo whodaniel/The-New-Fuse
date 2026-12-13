@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, ExternalLink, Filter, Search, Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { ArrowUpRight, ExternalLink, Filter, Search, Sparkles, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import type {
   MarketplaceCatalogItem,
@@ -53,6 +53,25 @@ export default function MarketplacePublicPage() {
   const [priceFilter, setPriceFilter] = useState<PriceFilter>('all');
   const [sortMode, setSortMode] = useState<SortMode>('featured');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+
+  // Deep-link consumer: /marketplace?item=<id> opens the read-only detail
+  // view for a catalog item (used by items without a launch target).
+  useEffect(() => {
+    const itemId = new URLSearchParams(window.location.search).get('item');
+    if (itemId) {
+      setSelectedItemId(itemId);
+    }
+  }, []);
+
+  const closeDetail = () => {
+    setSelectedItemId(null);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('item')) {
+      url.searchParams.delete('item');
+      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    }
+  };
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['marketplace-public-catalog'],
@@ -150,7 +169,31 @@ export default function MarketplacePublicPage() {
     if (item.launchUrl && item.launchUrl.trim().length > 0) {
       return item.launchUrl;
     }
-    return `${AUTH_LOGIN_URL}?next=${encodeURIComponent('/marketplace?item=' + item.id)}`;
+    // Items without a launch target open their in-page detail view; the link
+    // never depends on sign-in state and never routes to the login page.
+    return `/marketplace?item=${encodeURIComponent(item.id)}`;
+  };
+
+  const selectedItem = selectedItemId
+    ? (items.find((item) => item.id === selectedItemId) ?? null)
+    : null;
+
+  const formatOneTimePrice = (item: MarketplaceCatalogItem): string | null => {
+    if (item.price && typeof item.price.amount === 'number') {
+      return `$${item.price.amount.toFixed(2)} one-time (${item.price.currency || 'USD'})`;
+    }
+    if (typeof item.priceOneTimeAmount === 'number' && item.priceOneTimeAmount > 0) {
+      return `$${item.priceOneTimeAmount.toFixed(2)} one-time (${item.priceCurrency || 'USD'})`;
+    }
+    return null;
+  };
+
+  const formatRoyaltySplit = (item: MarketplaceCatalogItem): string | null => {
+    const splits = (item.royaltySplitBps || []).filter((split) => split && split.party);
+    if (splits.length === 0) return null;
+    return splits
+      .map((split) => `${split.party}: ${(split.bps / 100).toFixed(split.bps % 100 === 0 ? 0 : 1)}%`)
+      .join(' · ');
   };
 
   const getSkillSnippet = (file: MarketplaceResearchSkillFile): string => {
@@ -497,6 +540,108 @@ export default function MarketplacePublicPage() {
           )}
         </div>
       </section>
+
+      {selectedItem && (
+        <div className="mp-modal-overlay" onClick={closeDetail}>
+          <div
+            className="mp-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${selectedItem.name} details`}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="mp-modal-close"
+              onClick={closeDetail}
+              aria-label="Close details"
+            >
+              <X size={16} />
+            </button>
+            <div className="mp-item-top">
+              <span>{toDisplayType(selectedItem)}</span>
+              <strong>{formatPrice(selectedItem)}</strong>
+            </div>
+            <h2>{selectedItem.name}</h2>
+            <p className="mp-modal-desc">{selectedItem.description}</p>
+            <dl className="mp-modal-fields">
+              <div>
+                <dt>Category</dt>
+                <dd>{selectedItem.category || 'General'}</dd>
+              </div>
+              {selectedItem.version && (
+                <div>
+                  <dt>Version</dt>
+                  <dd>{selectedItem.version}</dd>
+                </div>
+              )}
+              {formatOneTimePrice(selectedItem) && (
+                <div>
+                  <dt>Price</dt>
+                  <dd>{formatOneTimePrice(selectedItem)}</dd>
+                </div>
+              )}
+              {selectedItem.license && (
+                <div>
+                  <dt>License</dt>
+                  <dd>{selectedItem.license}</dd>
+                </div>
+              )}
+              {formatRoyaltySplit(selectedItem) && (
+                <div>
+                  <dt>Royalty split</dt>
+                  <dd>{formatRoyaltySplit(selectedItem)}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Rating</dt>
+                <dd>
+                  {(selectedItem.rating || 0).toFixed(1)} · {(selectedItem.totalRuns || 0).toLocaleString()}{' '}
+                  runs · {selectedItem.successRate || 0}% success
+                </dd>
+              </div>
+              {selectedItem.createdBy && (
+                <div>
+                  <dt>Published by</dt>
+                  <dd>{selectedItem.createdBy}</dd>
+                </div>
+              )}
+            </dl>
+            {(selectedItem.tags || []).length > 0 && (
+              <div className="mp-item-tags">
+                {(selectedItem.tags || []).map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
+            )}
+            {(selectedItem.capabilities || []).length > 0 && (
+              <div className="mp-modal-block">
+                <h3>Capabilities</h3>
+                <ul>
+                  {(selectedItem.capabilities || []).map((capability) => (
+                    <li key={capability}>{capability}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {selectedItem.package && (selectedItem.package.contents || []).length > 0 && (
+              <div className="mp-modal-block">
+                <h3>Package contents</h3>
+                <ul>
+                  {(selectedItem.package.contents || [])
+                    .filter((entry) => entry.path)
+                    .map((entry) => (
+                      <li key={`${entry.role}-${entry.path}`}>
+                        <span className="mp-modal-role">{entry.role}</span> {entry.path}
+                        {entry.mediaType ? ` (${entry.mediaType})` : ''}
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <section className="mp-footnote">
         <Sparkles size={14} />

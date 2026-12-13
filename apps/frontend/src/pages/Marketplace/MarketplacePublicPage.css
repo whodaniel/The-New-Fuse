@@ -495,6 +495,108 @@
   font-size: 0.82rem;
 }
 
+.mp-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 2.5rem 1rem;
+  background: rgba(3, 12, 20, 0.72);
+}
+
+.mp-modal {
+  position: relative;
+  width: min(680px, 100%);
+  background: var(--mp-bg-2);
+  border: 1px solid var(--mp-border);
+  border-radius: 1rem;
+  padding: 1.6rem;
+  color: var(--mp-text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.mp-modal h2 {
+  margin: 0.6rem 2rem 0 0;
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+
+.mp-modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 1px solid var(--mp-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--mp-text);
+  cursor: pointer;
+}
+
+.mp-modal-desc {
+  margin-top: 0.8rem;
+  color: var(--mp-muted);
+  line-height: 1.6;
+}
+
+.mp-modal-fields {
+  margin: 1.2rem 0 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.mp-modal-fields > div {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 0.8rem;
+}
+
+.mp-modal-fields dt {
+  color: var(--mp-muted);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.mp-modal-fields dd {
+  margin: 0;
+}
+
+.mp-modal .mp-item-tags {
+  margin-top: 1rem;
+}
+
+.mp-modal-block {
+  margin-top: 1.2rem;
+}
+
+.mp-modal-block h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.mp-modal-block ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--mp-muted);
+  line-height: 1.55;
+}
+
+.mp-modal-role {
+  color: var(--mp-accent);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+
 @media (max-width: 1024px) {
   .mp-hero {
     grid-template-columns: 1fr;

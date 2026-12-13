@@ -16,6 +16,28 @@ export type MarketplaceKind =
 
 export type MarketplacePublicationStatus = 'draft' | 'review' | 'published' | 'archived';
 
+export interface MarketplacePrice {
+  model: string;
+  amount: number;
+  currency: string;
+}
+
+export interface MarketplaceRoyaltySplit {
+  party: string;
+  bps: number;
+}
+
+export interface MarketplacePackageContent {
+  path: string;
+  role: string;
+  mediaType?: string;
+  sizeBytes?: number;
+}
+
+export interface MarketplacePackage {
+  contents: MarketplacePackageContent[];
+}
+
 export interface MarketplaceCatalogItem {
   id: string;
   slug: string;
@@ -36,6 +58,15 @@ export interface MarketplaceCatalogItem {
   createdBy?: string;
   createdAt: string;
   updatedAt: string;
+  // Detail fields carried by the catalog payload for items without a launch
+  // target (e.g. departments and skills); consumed by the public detail view.
+  priceOneTimeAmount?: number | null;
+  priceCurrency?: string;
+  price?: MarketplacePrice | null;
+  license?: string | null;
+  royaltySplitBps?: MarketplaceRoyaltySplit[];
+  package?: MarketplacePackage | null;
+  version?: string;
 }
 
 export interface MarketplaceCatalogResponse {

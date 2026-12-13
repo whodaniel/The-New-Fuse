@@ -156,7 +156,7 @@ export default function WorkspaceOverview() {
         errors.push(assetsResult.reason?.message || 'Unable to load workspace assets.');
       }
 
-      setLoadError(errors.length > 0 ? errors.join(' ') : null);
+      setLoadError(errors.length > 0 ? [...new Set(errors)].join(' ') : null);
       setLoading(false);
     };
 
