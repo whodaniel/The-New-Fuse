@@ -34,6 +34,7 @@ const GraphDemo = lazy(() =>
   import('./pages/graph-demo').then((module) => ({ default: module.GraphDemo }))
 );
 const TasksPage = lazy(() => import('./pages/Tasks/TasksPage'));
+const ActivityTimeline = lazy(() => import('./pages/ActivityTimeline'));
 const DurableTasksPage = lazy(() => import('./pages/durable-tasks/DurableTasksPage'));
 const DurableRunsPage = lazy(() => import('./pages/durable-tasks/RunsPage'));
 const DurableRunDetailPage = lazy(() => import('./pages/durable-tasks/RunDetailPage'));
@@ -525,6 +526,16 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 element={
                   <RequireMemberAccess>
                     <Dashboard />
+                  </RequireMemberAccess>
+                }
+              />
+              <Route
+                path="/activity"
+                element={
+                  <RequireMemberAccess>
+                    <Suspense fallback={<LoadingFallback name="Activity" />}>
+                      <ActivityTimeline />
+                    </Suspense>
                   </RequireMemberAccess>
                 }
               />

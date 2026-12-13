@@ -71,6 +71,13 @@ export const SIDEBAR_NAVIGATION: SidebarNavItem[] = [
     access: 'authenticated',
   },
   {
+    name: 'Activity',
+    href: '/activity',
+    icon: Activity,
+    section: 'dashboard',
+    access: 'authenticated',
+  },
+  {
     name: 'Timeline',
     href: '/timeline',
     icon: Activity,
