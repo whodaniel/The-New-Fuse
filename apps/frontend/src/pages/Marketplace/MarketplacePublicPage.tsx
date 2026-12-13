@@ -593,13 +593,17 @@ export default function MarketplacePublicPage() {
                   <dd>{formatRoyaltySplit(selectedItem)}</dd>
                 </div>
               )}
-              <div>
-                <dt>Rating</dt>
-                <dd>
-                  {(selectedItem.rating || 0).toFixed(1)} · {(selectedItem.totalRuns || 0).toLocaleString()}{' '}
-                  runs · {selectedItem.successRate || 0}% success
-                </dd>
-              </div>
+              {((selectedItem.rating || 0) > 0 ||
+                (selectedItem.totalRuns || 0) > 0 ||
+                (selectedItem.successRate || 0) > 0) && (
+                <div>
+                  <dt>Rating</dt>
+                  <dd>
+                    {(selectedItem.rating || 0).toFixed(1)} · {(selectedItem.totalRuns || 0).toLocaleString()}{' '}
+                    runs · {selectedItem.successRate || 0}% success
+                  </dd>
+                </div>
+              )}
               {selectedItem.createdBy && (
                 <div>
                   <dt>Published by</dt>
