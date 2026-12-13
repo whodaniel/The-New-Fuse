@@ -140,6 +140,7 @@ const DatabaseAdminPanel = lazy(() => import('./pages/Admin/DatabaseAdminPanel')
 const APIAnalyticsFull = lazy(() => import('./pages/Admin/APIAnalyticsFull'));
 const ConfigurationManagement = lazy(() => import('./pages/Admin/ConfigurationManagement'));
 const AuditLogViewer = lazy(() => import('./pages/Admin/AuditLogViewer'));
+const PermissionsMatrix = lazy(() => import('./pages/Admin/PermissionsMatrix'));
 const BackupRestore = lazy(() => import('./pages/Admin/BackupRestore'));
 const HarnessCredentials = lazy(() => import('./pages/Admin/HarnessCredentials'));
 const SuperAdminControlPanel = lazy(() => import('./pages/Admin/SuperAdminControlPanel'));
@@ -1266,6 +1267,14 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 }
               />
               <Route
+                path="/admin/permissions"
+                element={
+                  <RequirePermission roles={['ADMIN', 'SUPER_ADMIN']}>
+                    <PermissionsMatrix />
+                  </RequirePermission>
+                }
+              />
+              <Route
                 path="/admin/backup-restore"
                 element={
                   <RequirePermission roles={['SUPER_ADMIN']}>
@@ -1769,6 +1778,14 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 element={
                   <RequireMemberAccess>
                     <SettingsSecurity />
+                  </RequireMemberAccess>
+                }
+              />
+              <Route
+                path="/settings/permissions"
+                element={
+                  <RequireMemberAccess>
+                    <PermissionsMatrix selfView />
                   </RequireMemberAccess>
                 }
               />

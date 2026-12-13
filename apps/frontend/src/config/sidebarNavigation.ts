@@ -17,6 +17,7 @@ import {
   Gamepad2,
   Globe,
   Grip,
+  KeyRound,
   LayoutDashboard,
   Library,
   Lightbulb,
@@ -277,6 +278,13 @@ export const SIDEBAR_NAVIGATION: SidebarNavItem[] = [
         icon: ScrollText,
         access: 'authenticated',
         requiredRoles: ['SUPER_ADMIN'],
+      },
+      {
+        name: 'Permissions',
+        href: '/admin/permissions',
+        icon: KeyRound,
+        access: 'authenticated',
+        requiredRoles: ['SUPER_ADMIN', 'ADMIN'],
       },
       {
         name: 'System Health',
