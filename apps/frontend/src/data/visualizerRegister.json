@@ -1,0 +1,1197 @@
+{
+  "spec": "tnf.visualizer-register/1",
+  "generatedFrom": "visualizer-fold-in-and-layout-schema-2026-12-13.md",
+  "sourceDocument": "bridge goal files: visualizer-fold-in-and-layout-schema-2026-12-13.md (regenerate with apps/frontend/scripts/generate-visualizer-register.py)",
+  "totals": {
+    "entries": 77,
+    "modalities": 25,
+    "byState": {
+      "BINDING DESIGNED": 52,
+      "GAP": 10,
+      "FOLDED": 14,
+      "REALIZED": 1
+    },
+    "liveLinked": 18
+  },
+  "totalsNote": "byState is parsed from the register's per-entry rows. The source document's headline counts (FOLDED 13 / BINDING DESIGNED 53 / GAP 11, with R-30's REALIZED counted inside them) differ by one entry in three buckets from the row-level parse (14 / 52 / 10 + 1 REALIZED); the rows are authoritative here.",
+  "modalities": [
+    {
+      "id": "M-01",
+      "name": "Routed 2D UI (SPA pages)",
+      "exposes": "Task-shaped views over live API answers",
+      "group": "Rendered UI modalities"
+    },
+    {
+      "id": "M-02",
+      "name": "Full-viewport canvas",
+      "exposes": "Node/canvas tools that shell chrome would fight (classified canvas in the surface-layout contract)",
+      "group": "Rendered UI modalities"
+    },
+    {
+      "id": "M-03",
+      "name": "Dense data surface",
+      "exposes": "Self-owned scroll/viewport regions for tables & graphs (contract class dense)",
+      "group": "Rendered UI modalities"
+    },
+    {
+      "id": "M-04",
+      "name": "Node/force graph",
+      "exposes": "Relationship census — who/what connects to what, with a stated counting rule",
+      "group": "Rendered UI modalities"
+    },
+    {
+      "id": "M-05",
+      "name": "Quantized grid map (world)",
+      "exposes": "A whole corpus as navigable terrain; verification state as geography; fog for the unexamined",
+      "group": "Rendered UI modalities"
+    },
+    {
+      "id": "M-06",
+      "name": "Accordion",
+      "exposes": "One panel open at a time; the set visible as a table of contents",
+      "group": "Rendered UI modalities"
+    },
+    {
+      "id": "M-07",
+      "name": "Lightbox gallery",
+      "exposes": "Panels as pictures: one large, the rest as thumbnails; stepping as browsing",
+      "group": "Rendered UI modalities"
+    },
+    {
+      "id": "M-08",
+      "name": "Focused single-panel",
+      "exposes": "One surface, full attention, chip-switchable",
+      "group": "Rendered UI modalities"
+    },
+    {
+      "id": "M-09",
+      "name": "Grid-tile split (2-up / 4-up)",
+      "exposes": "Several panels simultaneously, browser-tabs-in-one-window style",
+      "group": "Rendered UI modalities"
+    },
+    {
+      "id": "M-10",
+      "name": "Layer-switching lens",
+      "exposes": "The *same* system re-rendered through different semantic lenses (topology / semantic / forge / memory / lexicon / activity / metrics)",
+      "group": "Rendered UI modalities"
+    },
+    {
+      "id": "M-11",
+      "name": "Density / spatial map",
+      "exposes": "Magnitude as area/density rather than counts — the ingestion backlog made visible",
+      "group": "Rendered UI modalities"
+    },
+    {
+      "id": "M-12",
+      "name": "Concordance (text-statistical)",
+      "exposes": "The codebase as *language*: identifier categories, frequencies, power phrases",
+      "group": "Rendered UI modalities"
+    },
+    {
+      "id": "M-13",
+      "name": "Treemap / build-artifact",
+      "exposes": "Composition of built output (bundle sizes, service resources)",
+      "group": "Rendered UI modalities"
+    },
+    {
+      "id": "M-14",
+      "name": "Chat-embedded",
+      "exposes": "Charts inside messages — visualization at the point of conversation",
+      "group": "Rendered UI modalities"
+    },
+    {
+      "id": "M-15",
+      "name": "Replay / step-through",
+      "exposes": "A recorded process re-run in order — hands, passes, transitions; the *sequence* is the insight",
+      "group": "Temporal modalities"
+    },
+    {
+      "id": "M-16",
+      "name": "Chronological motion",
+      "exposes": "Cadence as motion — process rhythm visible at a glance",
+      "group": "Temporal modalities"
+    },
+    {
+      "id": "M-17",
+      "name": "Timeline / horizon",
+      "exposes": "Events and plans laid on a time axis, slider-navigable",
+      "group": "Temporal modalities"
+    },
+    {
+      "id": "M-18",
+      "name": "Static standalone HTML (single file, baked/embedded data)",
+      "exposes": "A complete surface with zero backend and zero build — the file *is* the app and the record",
+      "group": "Minimal-tech & local modalities"
+    },
+    {
+      "id": "M-19",
+      "name": "Static hosted cluster + iframe viewer",
+      "exposes": "A library of standalone surfaces behind one whitelisting host",
+      "group": "Minimal-tech & local modalities"
+    },
+    {
+      "id": "M-20",
+      "name": "Text terminal / ANSI TUI",
+      "exposes": "Full-screen panel-divided state in a terminal; zero dependencies beyond Node + ANSI",
+      "group": "Minimal-tech & local modalities"
+    },
+    {
+      "id": "M-21",
+      "name": "Quadrant board (the DOS pattern)",
+      "exposes": "The screen quadranted into differently-colored boxes with nested logic — the whole state of a system in one glanceable, brutally efficient frame; works with minimal technology",
+      "group": "Minimal-tech & local modalities"
+    },
+    {
+      "id": "M-22",
+      "name": "Local operator panel (framework-free, local relay)",
+      "exposes": "The local fleet picture (goals / crons / terminals / services / channels) served from the repo itself, no app stack",
+      "group": "Minimal-tech & local modalities"
+    },
+    {
+      "id": "M-23",
+      "name": "Headless / data-as-API",
+      "exposes": "State as validated JSON artifacts; coordinates and refs *are* the navigation",
+      "group": "Non-rendered & alternate edges"
+    },
+    {
+      "id": "M-24",
+      "name": "Editorial snapshot (dated space)",
+      "exposes": "A point-in-time record that must never read as live; divergence and absence drawable as first-class elements",
+      "group": "Non-rendered & alternate edges"
+    },
+    {
+      "id": "M-25",
+      "name": "Voice",
+      "exposes": "The same state queried and rendered in words (\"where is the frontier\", \"what is red and why\")",
+      "group": "Non-rendered & alternate edges"
+    }
+  ],
+  "entries": [
+    {
+      "id": "V-01",
+      "name": "Live Operations",
+      "kind": "registered",
+      "modalities": [
+        "M-01",
+        "M-03"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers · Self-owned scroll/viewport regions for tables & graphs (contract class dense)",
+      "insight": "",
+      "foldInDetail": "The named host: pass-progress and panel content join as panels once the transitions log exists; its per-panel source+badge pattern is the panel schema's ancestor. Binding: panel records + snapshot describability",
+      "source": ""
+    },
+    {
+      "id": "V-02",
+      "name": "Master Graph",
+      "kind": "registered",
+      "modalities": [
+        "M-02",
+        "M-04"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Node/canvas tools that shell chrome would fight (classified canvas in the surface-layout contract) · Relationship census — who/what connects to what, with a stated counting rule",
+      "insight": "",
+      "foldInDetail": "Canonical graph host for V-46's territories (data shapes map onto its node/edge census). Binding: world artifacts → master-graph adapter",
+      "source": "",
+      "route": "/visualizations/master-graph"
+    },
+    {
+      "id": "V-03",
+      "name": "Reflection Map",
+      "kind": "registered",
+      "modalities": [
+        "M-24"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "A point-in-time record that must never read as live; divergence and absence drawable as first-class elements",
+      "insight": "",
+      "foldInDetail": "Folds by class: described by a snapshot record (provenance class), never re-rendered, never read as live",
+      "source": ""
+    },
+    {
+      "id": "V-04",
+      "name": "TNF Console Dashboard",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Panels fold into V-01's panel set at retirement (Daniel's word, register item V-04b); until then no shared tokens — by design, not drift",
+      "source": ""
+    },
+    {
+      "id": "V-05",
+      "name": "Super Admin Control Panel",
+      "kind": "registered",
+      "modalities": [
+        "M-01",
+        "M-16"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers · Cadence as motion — process rhythm visible at a glance",
+      "insight": "",
+      "foldInDetail": "Binding = the register's own build: shared useChronologicalProcesses fetcher, then unique cards fold into Live Ops as L3 panels",
+      "source": "",
+      "route": "/admin/control-panel"
+    },
+    {
+      "id": "V-06",
+      "name": "Visualizations (chron processes)",
+      "kind": "registered",
+      "modalities": [
+        "M-16"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Cadence as motion — process rhythm visible at a glance",
+      "insight": "",
+      "foldInDetail": "Same shared-fetcher binding as V-05; its motion renderer stays its own over shared data",
+      "source": ""
+    },
+    {
+      "id": "V-07",
+      "name": "System Metrics Dashboard",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "GAP",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Its endpoint contract (/api/system/metrics) is unverified with a session (register G-LO4). A binding cannot be designed against an unverified data line. Reason: contract probe owed first",
+      "source": "",
+      "route": "/admin/system-metrics"
+    },
+    {
+      "id": "V-08",
+      "name": "API Analytics",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Statistical surface over the canonical API; folds via the Charts wrapper family (V-25) + a panel record",
+      "source": "",
+      "route": "/admin/api-analytics"
+    },
+    {
+      "id": "V-09",
+      "name": "Admin SLO Dashboard",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "As V-08 (query-driven, tested; panel record + shared tokens)",
+      "source": ""
+    },
+    {
+      "id": "V-10",
+      "name": "FinOps Dashboard",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "As V-08",
+      "source": ""
+    },
+    {
+      "id": "V-11",
+      "name": "Comprehensive Admin Dashboard",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Precondition named by the register: the route/nav census decides which admin overview survives; the survivor takes the binding",
+      "source": ""
+    },
+    {
+      "id": "V-12",
+      "name": "Dashboard Analytics",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Real fetch + JSON export already; folds as a panel record over accountAnalytics",
+      "source": "",
+      "route": "/analytics"
+    },
+    {
+      "id": "V-13",
+      "name": "Workspace Analytics",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Canonical workspace analytics; panel record + shared tokens",
+      "source": ""
+    },
+    {
+      "id": "V-14",
+      "name": "Workspace Analytics (legacy page)",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "FOLDED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Retired — removal executed (register EXEC-1); V-13 is the line",
+      "source": ""
+    },
+    {
+      "id": "V-15",
+      "name": "components/Analytics.tsx mock",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "FOLDED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Retired — removal executed (mock placeholder; the fabrication class)",
+      "source": ""
+    },
+    {
+      "id": "V-16",
+      "name": "Dynamic Knowledge Graph",
+      "kind": "registered",
+      "modalities": [
+        "M-04"
+      ],
+      "foldInState": "FOLDED",
+      "description": "Relationship census — who/what connects to what, with a stated counting rule",
+      "insight": "",
+      "foldInDetail": "Delegates verbatim to the canonical renderer (V-02 embedded) — the fold-in pattern itself",
+      "source": ""
+    },
+    {
+      "id": "V-17",
+      "name": "Terminal Graph",
+      "kind": "registered",
+      "modalities": [
+        "M-03",
+        "M-04"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Self-owned scroll/viewport regions for tables & graphs (contract class dense) · Relationship census — who/what connects to what, with a stated counting rule",
+      "insight": "",
+      "foldInDetail": "Domain renderer over a typed service; binding = terminal-family data sharing with R-14/R-07 macro board (§4)",
+      "source": "",
+      "route": "/visualizations/terminals"
+    },
+    {
+      "id": "V-18",
+      "name": "Codebase Map",
+      "kind": "registered",
+      "modalities": [
+        "M-04"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Relationship census — who/what connects to what, with a stated counting rule",
+      "insight": "",
+      "foldInDetail": "Binding = snapshot-record description + the register's snapshot-date badge (precondition: the JSON's provenance fields verified)",
+      "source": ""
+    },
+    {
+      "id": "V-19",
+      "name": "Wizard graph family",
+      "kind": "registered",
+      "modalities": [
+        "M-02",
+        "M-04"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Node/canvas tools that shell chrome would fight (classified canvas in the surface-layout contract) · Relationship census — who/what connects to what, with a stated counting rule",
+      "insight": "",
+      "foldInDetail": "Binding named by the register: utils/graph-adapters.ts maps wizard shapes ↔ master-graph shapes",
+      "source": ""
+    },
+    {
+      "id": "V-20",
+      "name": "Orchestration-patterns visualizer",
+      "kind": "registered",
+      "modalities": [
+        "M-04"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Relationship census — who/what connects to what, with a stated counting rule",
+      "insight": "",
+      "foldInDetail": "Presentational, props-driven; binding = consume master-graph types via the V-19 adapter when it lands",
+      "source": ""
+    },
+    {
+      "id": "V-21",
+      "name": "ui/graph-visualization.tsx",
+      "kind": "registered",
+      "modalities": [
+        "M-04"
+      ],
+      "foldInState": "GAP",
+      "description": "Relationship census — who/what connects to what, with a stated counting rule",
+      "insight": "",
+      "foldInDetail": "Barrel-export reachability cannot be settled by import search; until the consumer census runs, no binding can be designed (target unknown). Reason named in the register and unchanged",
+      "source": ""
+    },
+    {
+      "id": "V-22",
+      "name": "Graph demo",
+      "kind": "registered",
+      "modalities": [
+        "M-04"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Relationship census — who/what connects to what, with a stated counting rule",
+      "insight": "",
+      "foldInDetail": "Path = retire into V-02 (Daniel's word, register item 9); the binding is the retirement itself",
+      "source": "",
+      "route": "/graph-demo"
+    },
+    {
+      "id": "V-23",
+      "name": "Memory Visualizer",
+      "kind": "registered",
+      "modalities": [
+        "M-04"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Relationship census — who/what connects to what, with a stated counting rule",
+      "insight": "",
+      "foldInDetail": "Domain component with a real parent data flow; binding = family fold with R-08 (the standalone memory graph) over one memory data line",
+      "source": ""
+    },
+    {
+      "id": "V-24",
+      "name": "AIModelObservatory",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Binding = shared llm-intel data line with the recovered rankings family (R-03/R-04)",
+      "source": ""
+    },
+    {
+      "id": "V-25",
+      "name": "Charts/LineChart",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Named canonical wrapper family; the binding is the rule (register's own): new chart work extends this family",
+      "source": ""
+    },
+    {
+      "id": "V-26",
+      "name": "ChartSystem (2nd chart system)",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "FOLDED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Retired — removal executed (zero consumers)",
+      "source": ""
+    },
+    {
+      "id": "V-27",
+      "name": "ui/charts.tsx (empty)",
+      "kind": "registered",
+      "modalities": [],
+      "foldInState": "FOLDED",
+      "description": "",
+      "insight": "",
+      "foldInDetail": "Retired — removal executed",
+      "source": ""
+    },
+    {
+      "id": "V-28",
+      "name": "Chat charting (Chartable)",
+      "kind": "registered",
+      "modalities": [
+        "M-14"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Charts inside messages — visualization at the point of conversation",
+      "insight": "",
+      "foldInDetail": "Message-embedded function; binding = consume the V-25 wrapper family's renderers inside messages",
+      "source": ""
+    },
+    {
+      "id": "V-29",
+      "name": "SystemMetrics ×2 implementations",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Binding = the register's consolidation lane: survivor (chosen by data-source reality) consumes the sources Live Ops already polls",
+      "source": ""
+    },
+    {
+      "id": "V-30",
+      "name": "PerformanceMetrics ×2",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Same lane as V-29",
+      "source": ""
+    },
+    {
+      "id": "V-31",
+      "name": "components/system-metrics.tsx",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "FOLDED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Retired — removal executed (zero importers)",
+      "source": ""
+    },
+    {
+      "id": "V-32",
+      "name": "components/performance-metrics.tsx",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "FOLDED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Retired — removal executed (zero importers)",
+      "source": ""
+    },
+    {
+      "id": "V-33",
+      "name": "AgentMonitoringDashboard stub",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "FOLDED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Retired — removal executed (zero importers)",
+      "source": ""
+    },
+    {
+      "id": "V-34",
+      "name": "Performance monitors ×2",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Both KEEP (different scopes); binding = the register's rename (DevPerformanceMonitor) so the family censuses cleanly",
+      "source": ""
+    },
+    {
+      "id": "V-35",
+      "name": "Monitoring dashboards cluster",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Folds in the V-29/V-30 lane: one monitoring family sourced from Live Ops' endpoints",
+      "source": ""
+    },
+    {
+      "id": "V-36",
+      "name": "AgentsRevolution",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Route/nav census (with V-37) decides the surviving agent-list surface; survivor takes the panel binding",
+      "source": "",
+      "route": "/agents"
+    },
+    {
+      "id": "V-37",
+      "name": "AI Agent Dashboard",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Same census as V-36",
+      "source": ""
+    },
+    {
+      "id": "V-38",
+      "name": "Agent Dashboard (dashboard)",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "The action-bearing surface (start/stop); panel record + shared tokens",
+      "source": ""
+    },
+    {
+      "id": "V-39",
+      "name": "Agent Dashboard (component)",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Wrapper; follows V-38's binding",
+      "source": ""
+    },
+    {
+      "id": "V-40",
+      "name": "Avatar surfaces cluster",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "GAP",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "The binding targets don't exist yet: the shared portrait resolver (G-10) and registry generator (G-11) are in-flight in other lanes. A fold-in designed now would bind to shapes those lanes are still changing. Reason: wait for G-10/G-11 to land, then bind to the resolver + registry",
+      "source": ""
+    },
+    {
+      "id": "V-41",
+      "name": "Poker table rendering",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "FOLDED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Real game state over the casin8 lines Live Ops also reads; the register's \"consistent by construction\" class. (Fold at the data line; its layout is describable by §6 like any surface)",
+      "source": "",
+      "route": "https://poker.ai-arcade.xyz",
+      "external": true
+    },
+    {
+      "id": "V-42",
+      "name": "Hand Replayer",
+      "kind": "registered",
+      "modalities": [
+        "M-15"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "A recorded process re-run in order — hands, passes, transitions; the *sequence* is the insight",
+      "insight": "",
+      "foldInDetail": "Seats already resolve through the shared avatar resolver (G-06 fix); binding = replay records described in the snapshot's temporal section",
+      "source": ""
+    },
+    {
+      "id": "V-43",
+      "name": "Spectator Board",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "FOLDED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "Same casin8 session API as Live Ops — consistent by construction (register §7)",
+      "source": ""
+    },
+    {
+      "id": "V-44",
+      "name": "Leaderboard",
+      "kind": "registered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "FOLDED",
+      "description": "Task-shaped views over live API answers",
+      "insight": "",
+      "foldInDetail": "The identical endpoint Live Ops' poker panel consumes — the acceptable duplication (shared source, two renderings)",
+      "source": ""
+    },
+    {
+      "id": "V-45",
+      "name": "Arena data surfaces (casin8)",
+      "kind": "registered",
+      "modalities": [
+        "M-23"
+      ],
+      "foldInState": "FOLDED",
+      "description": "State as validated JSON artifacts; coordinates and refs *are* the navigation",
+      "insight": "",
+      "foldInDetail": "The source half of the quadrant; Live Ops + poker room are its renderers",
+      "source": ""
+    },
+    {
+      "id": "V-46",
+      "name": "Document World",
+      "kind": "registered",
+      "modalities": [
+        "M-05",
+        "M-15",
+        "M-23"
+      ],
+      "foldInState": "FOLDED",
+      "description": "A whole corpus as navigable terrain; verification state as geography; fog for the unexamined · A recorded process re-run in order — hands, passes, transitions; the *sequence* is the insight · State as validated JSON artifacts; coordinates and refs *are* the navigation",
+      "insight": "",
+      "foldInDetail": "Built on the generated indexes + reserved token bindings; the reference implementation of the fold-in pattern",
+      "source": ""
+    },
+    {
+      "id": "V-47",
+      "name": "Control Panels",
+      "kind": "registered",
+      "modalities": [
+        "M-06",
+        "M-09"
+      ],
+      "foldInState": "FOLDED",
+      "description": "One panel open at a time; the set visible as a table of contents · Several panels simultaneously, browser-tabs-in-one-window style",
+      "insight": "",
+      "foldInDetail": "The panel schema's reference implementation; consumes V-46's exact token table; its layout state is the seed of §6",
+      "source": ""
+    },
+    {
+      "id": "R-01",
+      "name": "SynapticNexus",
+      "kind": "recovered",
+      "modalities": [
+        "M-10"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "apps/frontend/src/pages/SynapticNexus.tsx (2,291 lines, routed /workflows/nexus) + SystemObservatory.tsx redirect shim. V2 only (absent from tnf-monorepo and V3)",
+      "insight": "M-10 layer-switching: the same system through 7 lenses (Topology, Semantic, Forge, Memory, Lexicon, Activity, Metrics). The register discussed \"Nexus\" as retired background but never gave it an entry — it is live, routed code in V2",
+      "foldInDetail": "BINDING DESIGNED — the 7 lenses fold as view modes over the canonical census (V-02) + Live Ops data lines (V-01); V2 is frozen, so the binding is design-only, executed wherever the lenses are rebuilt",
+      "source": "apps/frontend/src/pages/SynapticNexus.tsx; /workflows/nexus; SystemObservatory.tsx",
+      "route": "/workflows/nexus"
+    },
+    {
+      "id": "R-02",
+      "name": "Phase 7 Directive Conversion Dashboard",
+      "kind": "recovered",
+      "modalities": [
+        "M-18",
+        "M-21"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": ".tnf/dashboard/index.html (25,442 B, both V2 trees; absent in V3)",
+      "insight": "M-18/M-21 kin: the only surface showing the directive funnel (689 directives → conversion/blocked/landed) plus harness locks and PIDs",
+      "foldInDetail": "BINDING DESIGNED — build-on: folds as a generated static panel (data file → single-file HTML), exactly the V-46/V-47 generation pattern; keep the minimal-tech form",
+      "source": ".tnf/dashboard/index.html"
+    },
+    {
+      "id": "R-03",
+      "name": "llm-rankings-tui",
+      "kind": "recovered",
+      "modalities": [
+        "M-20"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "scripts/llm-intel/llm-rankings-tui.cjs (208 lines, both V2 trees)",
+      "insight": "M-20: the only true TUI found; reads data/llm-intel/*.json directly",
+      "foldInDetail": "BINDING DESIGNED — already consumes JSON artifacts (M-23 discipline); binding = register the TUI modality + name its artifacts as its indexes",
+      "source": "scripts/llm-intel/llm-rankings-tui.cjs"
+    },
+    {
+      "id": "R-04",
+      "name": "LLMRankingsDashboard",
+      "kind": "recovered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "apps/frontend/src/pages/LLMRankingsDashboard.tsx (356 lines, both V2 trees)",
+      "insight": "M-01 over the same llm-intel data line as R-03",
+      "foldInDetail": "BINDING DESIGNED — folds with V-24 (observatory) over one shared llm-intel data line",
+      "source": "apps/frontend/src/pages/LLMRankingsDashboard.tsx",
+      "route": "/llm-rankings"
+    },
+    {
+      "id": "R-05",
+      "name": "LLM Rankings Dashboard (HTML)",
+      "kind": "recovered",
+      "modalities": [
+        "M-18"
+      ],
+      "foldInState": "GAP",
+      "description": "data/llm-intel/dashboard.html, git-history only: added 3bed2c5d9, deleted 1e680a210 (artifacts migrated out of repo); recoverable via git show 1e680a210^:data/llm-intel/dashboard.html (11,698 B)",
+      "insight": "M-18: panels/tabs/score bars in pure HTML over the rankings pipeline",
+      "foldInDetail": "GAP — deleted; no fold-in path exists until/unless it is restored from history. Reason: restoration is a decision, not a default",
+      "source": "data/llm-intel/dashboard.html; 3bed2c5d9; 1e680a210"
+    },
+    {
+      "id": "R-06",
+      "name": "VisualizationSurfaceViewer",
+      "kind": "recovered",
+      "modalities": [
+        "M-19"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "apps/frontend/src/pages/VisualizationSurfaceViewer.tsx (+ test). In V3 (verified first-hand), and both V2 trees",
+      "insight": "M-19: the whitelisting iframe host for the entire static cluster — the cluster's front door inside the app",
+      "foldInDetail": "BINDING DESIGNED — folds as the static-cluster host of record: cluster members become panel-describable surfaces (§6) served through it",
+      "source": "apps/frontend/src/pages/VisualizationSurfaceViewer.tsx",
+      "route": "/visualizations"
+    },
+    {
+      "id": "R-07",
+      "name": "The static visualizations cluster",
+      "kind": "recovered",
+      "modalities": [
+        "M-12",
+        "M-11",
+        "M-04",
+        "M-13"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "apps/frontend/public/visualizations/ (~35 files; in V3, both V2 trees, and the staged V2 snapshot). Members: Concordance Visualizer (204 KB, M-12) · Intelligence Density Dashboard (234 KB, M-11) · Unified Semantic Graph Explorer + semantic hub + wordcount report (31,377 nodes / 78,436 edges across 11 systems, M-04) · agent-relationship subgraphs ×7 + DACC role×platform axes (M-04) · agent-communication-flow (message-flow) · service-architecture-map (M-13 treemap) · workflow-dependencies + workflow-preview · bundle-size-analyzer (M-13) · dashboard.html hub · Terminal Macro Board (terminal-fleet rollup + safety telemetry) · monitoring-dashboard.html",
+      "insight": "The pre-React generation of TNF data-viz, all standalone; several modalities exist *only* here (M-11, M-12, M-13)",
+      "foldInDetail": "BINDING DESIGNED — members fold as static snapshot surfaces described by §6 records and served via R-06, each with its data provenance stated on the record. Exception: monitoring-dashboard.html is GAP — its title literally says \"(Simulated Data)\"; the fabrication class folds only after its data line is made honest or it is retired",
+      "source": "apps/frontend/public/visualizations/; dashboard.html; monitoring-dashboard.html",
+      "route": "/visualizations/surface?src=/visualizations/dashboard.html",
+      "embed": "/visualizations/dashboard.html"
+    },
+    {
+      "id": "R-08",
+      "name": "Compounding Memory — Live Graph",
+      "kind": "recovered",
+      "modalities": [
+        "M-18"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "data/memory-viz.html (4.4 KB, both V2 trees)",
+      "insight": "M-18: a zero-build standalone memory graph, vs V-23's props-fed React component",
+      "foldInDetail": "BINDING DESIGNED — family fold with V-23 over one memory data line",
+      "source": "data/memory-viz.html"
+    },
+    {
+      "id": "R-09",
+      "name": "MacroTimeline family",
+      "kind": "recovered",
+      "modalities": [
+        "M-17"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "pages/Timeline/MacroTimelinePage.tsx + features/timeline/ (TimelineView, EnhancedTimelineView, TimelineSlider, ActivityFeed; both V2 trees)",
+      "insight": "M-17: horizon/timeline rendering; the register's only timeline entry was V-06 (process cadence), a different surface",
+      "foldInDetail": "BINDING DESIGNED — folds over the unified-ledger TimelineEvent stream (the durable chronological record, §6 domain 9)",
+      "source": "pages/Timeline/MacroTimelinePage.tsx; features/timeline/",
+      "route": "/macro-timeline"
+    },
+    {
+      "id": "R-10",
+      "name": "PlatformParityDashboard",
+      "kind": "recovered",
+      "modalities": [
+        "M-01"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "pages/Parity/PlatformParityDashboard.tsx (88 lines, both V2 trees)",
+      "insight": "M-01: platform feature-parity grid",
+      "foldInDetail": "BINDING DESIGNED — folds as a panel fed by the daily platform-specs pass (its data is the parity register's)",
+      "source": "pages/Parity/PlatformParityDashboard.tsx",
+      "route": "/platform-parity"
+    },
+    {
+      "id": "R-11",
+      "name": "LostFunctionsDashboard",
+      "kind": "recovered",
+      "modalities": [],
+      "foldInState": "BINDING DESIGNED",
+      "description": "pages/Admin/LostFunctionsDashboard.tsx (1,111 lines, V2 only)",
+      "insight": "Regression cartography: lost/regressed functions as a visual surface — no analogue anywhere in the register",
+      "foldInDetail": "BINDING DESIGNED — folds as a Live Ops panel class (regression state beside live state); V2-only code, design-only binding",
+      "source": "pages/Admin/LostFunctionsDashboard.tsx"
+    },
+    {
+      "id": "R-12",
+      "name": "MetricsDashboard (standalone page)",
+      "kind": "recovered",
+      "modalities": [],
+      "foldInState": "GAP",
+      "description": "pages/MetricsDashboard.tsx (203 lines, V2 only)",
+      "insight": "A third metrics page, distinct from V-07 and the V-29/V-30 widgets",
+      "foldInDetail": "GAP — its fold-in cannot be designed until the V-29/V-30/V-35 consolidation picks the surviving metrics implementation. Reason: binding target undecided",
+      "source": "pages/MetricsDashboard.tsx"
+    },
+    {
+      "id": "R-13",
+      "name": "FairtableDashboard",
+      "kind": "recovered",
+      "modalities": [],
+      "foldInState": "BINDING DESIGNED",
+      "description": "pages/fairtable/FairtableDashboard.tsx (592 lines, both V2 trees)",
+      "insight": "Poker-adjacent operations (adapter bridge / reconnect tasks) — distinct from the game-state surfaces V-41…V-44",
+      "foldInDetail": "BINDING DESIGNED — folds with the poker family over casin8 data lines",
+      "source": "pages/fairtable/FairtableDashboard.tsx",
+      "route": "/fairtable"
+    },
+    {
+      "id": "R-14",
+      "name": "TerminalMirror family",
+      "kind": "recovered",
+      "modalities": [],
+      "foldInState": "BINDING DESIGNED",
+      "description": "pages/TerminalMirrorPage.tsx + components/control-surface/TerminalMirror/* (both V2 trees)",
+      "insight": "Live mirroring of actual terminal windows as cards — the terminals *themselves*, vs V-17's topology data and R-07's aggregate board",
+      "foldInDetail": "BINDING DESIGNED — terminal-family fold with V-17 + macro board: topology / aggregate / mirror as three lenses on one terminal data line",
+      "source": "pages/TerminalMirrorPage.tsx; components/control-surface/TerminalMirror/*",
+      "route": "/terminals/mirror"
+    },
+    {
+      "id": "R-15",
+      "name": "NetworkTopology component",
+      "kind": "recovered",
+      "modalities": [],
+      "foldInState": "GAP",
+      "description": "components/NetworkTopology.tsx (39 lines, V2 only)",
+      "insight": "Minor topology component named in no register entry",
+      "foldInDetail": "GAP — no data-line record exists for it; binding waits on the V-11/V-37 route/nav census. Reason named",
+      "source": "components/NetworkTopology.tsx"
+    },
+    {
+      "id": "R-16",
+      "name": "CommandCenterDashboard",
+      "kind": "recovered",
+      "modalities": [],
+      "foldInState": "GAP",
+      "description": "components/CommandCenter/CommandCenterDashboard.tsx (65 lines, both V2 trees)",
+      "insight": "Minor command-center shell",
+      "foldInDetail": "GAP — same census dependency as R-15",
+      "source": "components/CommandCenter/CommandCenterDashboard.tsx"
+    },
+    {
+      "id": "R-17",
+      "name": "Extension Message Inspector",
+      "kind": "recovered",
+      "modalities": [
+        "M-22"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "scripts/message-inspector-dashboard.html (31.5 KB, both V2 trees)",
+      "insight": "M-22: raw Chrome-extension message traffic, auto-refreshing — a debug modality no dashboard has",
+      "foldInDetail": "BINDING DESIGNED — folds as a local-tool panel in the R-24 local family pattern",
+      "source": "scripts/message-inspector-dashboard.html"
+    },
+    {
+      "id": "R-18",
+      "name": "Codebase Pathway Graph report",
+      "kind": "recovered",
+      "modalities": [
+        "M-18"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "docs/protocols/reports/CODEBASE_PATHWAY_GRAPH_2026-07-24.html (99.6 KB, tnf-monorepo only)",
+      "insight": "M-18: a dated, self-contained pathway graph — distinct from V-18's React snapshot map",
+      "foldInDetail": "BINDING DESIGNED — folds by snapshot-record description beside V-18 (same class treatment as M-24)",
+      "source": "docs/protocols/reports/CODEBASE_PATHWAY_GRAPH_2026-07-24.html"
+    },
+    {
+      "id": "R-19",
+      "name": "AgentMetrics",
+      "kind": "recovered",
+      "modalities": [
+        "M-18"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "data/core-graphs/agentmetrics/index.html (9 KB, tnf-monorepo only)",
+      "insight": "M-18 standalone agent business-intelligence page",
+      "foldInDetail": "BINDING DESIGNED — folds as a static snapshot panel with provenance on the record",
+      "source": "data/core-graphs/agentmetrics/index.html"
+    },
+    {
+      "id": "R-20",
+      "name": "Fleet Live Visualizer",
+      "kind": "recovered",
+      "modalities": [
+        "M-04",
+        "M-23"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "apps/fleet-live-visualizer/ (in V3; single index.html + live.json, D3 force graph, served by python3 -m http.server, data exported by scripts/fleet/export-fleet-visualizer-data.cjs)",
+      "insight": "M-04/M-23: agent communication flow over a generated JSON artifact — the export-then-render pattern, already headless-clean. Present in the register's own repo yet never registered",
+      "foldInDetail": "BINDING DESIGNED — live.json is already an index-class artifact; binding = a master-graph-shaped adapter (the V-19 pattern) + a panel record",
+      "source": "apps/fleet-live-visualizer/; index.html; live.json"
+    },
+    {
+      "id": "R-21",
+      "name": "TNF Cross-Repo Map",
+      "kind": "recovered",
+      "modalities": [
+        "M-24"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Muse space ts-spaces/tnf-cross-repo-map/ (static, 2026-11-21)",
+      "insight": "M-24: cross-repo divergence rendered spatially; a *missing* flow drawn as a first-class element — the only surface showing repo-to-repo lineage",
+      "foldInDetail": "BINDING DESIGNED — folds by class with V-03: snapshot-record description, never read as live",
+      "source": "ts-spaces/tnf-cross-repo-map/"
+    },
+    {
+      "id": "R-22",
+      "name": "TNF Depot Process Map",
+      "kind": "recovered",
+      "modalities": [
+        "M-24"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Muse space ts-spaces/tnf-depot-process-map/ (static, 2026-11-21)",
+      "insight": "M-24: the only visualization of the CLNP depot protocol anatomy itself (components, claim/sign cycle) — the substrate every other surface depends on",
+      "foldInDetail": "BINDING DESIGNED — as R-21",
+      "source": "ts-spaces/tnf-depot-process-map/"
+    },
+    {
+      "id": "R-23",
+      "name": "TNF Fleet and Compute Map",
+      "kind": "recovered",
+      "modalities": [
+        "M-24"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "Muse space ts-spaces/tnf-fleet-and-compute-map/ (static, 2026-11-21)",
+      "insight": "M-24: the only fleet-and-compute *capacity* picture (where free capacity sits), vs V-01's live process state",
+      "foldInDetail": "BINDING DESIGNED — as R-21",
+      "source": "ts-spaces/tnf-fleet-and-compute-map/"
+    },
+    {
+      "id": "R-24",
+      "name": "Browser Control + Federation Node",
+      "kind": "recovered",
+      "modalities": [
+        "M-22"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "scripts/local-ui/static/browser-control.html + companion JS, served by scripts/local-ui/serve-browser-control.cjs (V2-tree clones)",
+      "insight": "M-22: a framework-free operator panel grid (Goals, Next Cron Fires, Terminals, Services, Terminal Mirror, federation channels) over the local relay — the direct ancestor of V-47's panel concept",
+      "foldInDetail": "BINDING DESIGNED — folds as the *local edge* of the panel system: same panel records, local transport",
+      "source": "scripts/local-ui/static/browser-control.html; scripts/local-ui/serve-browser-control.cjs"
+    },
+    {
+      "id": "R-25",
+      "name": "A2A Truth Monitor",
+      "kind": "recovered",
+      "modalities": [
+        "M-22",
+        "M-21"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "scripts/local-ui/static/a2a-truth.html (5,461 B; last commit 2026-09-14)",
+      "insight": "M-22/M-21 kin: the epistemically strict observer — only received relay frames render. The closest surviving relative of the must-find TUI",
+      "foldInDetail": "BINDING DESIGNED — build-on: the minimal-tech reference implementation for the local edge; its observer discipline is adopted as a stated rule for local surfaces",
+      "source": "scripts/local-ui/static/a2a-truth.html"
+    },
+    {
+      "id": "R-26",
+      "name": "Loki Mode Dashboard",
+      "kind": "recovered",
+      "modalities": [],
+      "foldInState": "GAP",
+      "description": ".agent/skills/antigravity/loki-mode/autonomy/.loki/dashboard/index.html (vendored skill artifact)",
+      "insight": "Agent task-queue board, but third-party/vendored, not TNF-native",
+      "foldInDetail": "GAP — folding in a vendored surface is an adoption decision, not a binding design. Reason named",
+      "source": ".agent/skills/antigravity/loki-mode/autonomy/.loki/dashboard/index.html"
+    },
+    {
+      "id": "R-27",
+      "name": "Poker Asset Browser / Gallery / Priority-7 Viewer",
+      "kind": "recovered",
+      "modalities": [
+        "M-18"
+      ],
+      "foldInState": "BINDING DESIGNED",
+      "description": "fleet-agent-bridge/…/docs/POKER_ASSET_BROWSER_REPORT.html, poker_asset_gallery.html, poker_priority7_viewer.html",
+      "insight": "M-18: visualizes *asset production state* (the GUI asset pipeline), not game state",
+      "foldInDetail": "BINDING DESIGNED — folds as panels over the asset pipeline, beside the V-41 family",
+      "source": "fleet-agent-bridge/…/docs/POKER_ASSET_BROWSER_REPORT.html; poker_asset_gallery.html; poker_priority7_viewer.html"
+    },
+    {
+      "id": "R-28",
+      "name": "ui-consolidated standalone set",
+      "kind": "recovered",
+      "modalities": [],
+      "foldInState": "GAP",
+      "description": "packages/ui-consolidated/{dashboard,agents,tasks,showcase}.html (both V2 trees)",
+      "insight": "Legacy standalone UI generation, superseded by packages/ui",
+      "foldInDetail": "GAP — no live data line; retirement-class. Reason: superseded, nothing to bind to",
+      "source": "packages/ui-consolidated/{dashboard,agents,tasks,showcase}.html"
+    },
+    {
+      "id": "R-29",
+      "name": "Live-demo scoreboards",
+      "kind": "recovered",
+      "modalities": [],
+      "foldInState": "GAP",
+      "description": "docs/audits/live-demo-pack-20260308{,-v3}/scoreboard.html",
+      "insight": "Demo artifacts (917 B)",
+      "foldInDetail": "GAP — demo class, same treatment as V-22: no binding; retirement is a decision",
+      "source": "docs/audits/live-demo-pack-20260308{,-v3}/scoreboard.html"
+    },
+    {
+      "id": "R-30",
+      "name": "The DOS quadrant TUI (must-find)",
+      "kind": "recovered",
+      "modalities": [
+        "M-21"
+      ],
+      "foldInState": "REALIZED",
+      "description": "implemented around its pattern per Daniel's instruction: quadrant-tui-2026-12-13.html + adjacent quadrant-tui-state.json, generator files/tools/world/build_quadrant_tui.py (bridge goal files). Full evidence in the visualization-quadrant register's R-30 update",
+      "insight": "M-21: quadranted colored boxes, nested logic, total state in one glanceable frame at minimal technology cost",
+      "foldInDetail": "not located on this VM (§4.1), nor in any repo or Drive (2026-12-13 repo search, see register)",
+      "source": "",
+      "route": "/visualizations/surface?src=/visualizations/quadrant-tui-2026-12-13.html",
+      "embed": "/visualizations/quadrant-tui-2026-12-13.html",
+      "stateSummary": {
+        "schema": "tnf.quadrant-tui.state/1",
+        "generatedAtUtc": "2026-12-13T15:46:56Z",
+        "quadrants": [
+          "FLEET & DRIVERS",
+          "LEDGER & REGISTER",
+          "REVIEW GATE",
+          "LOOPS · BOOT · REPOS"
+        ]
+      }
+    }
+  ]
+}

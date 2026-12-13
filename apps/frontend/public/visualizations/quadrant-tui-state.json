@@ -1,0 +1,386 @@
+{
+ "schema": "tnf.quadrant-tui.state/1",
+ "generated_at_utc": "2026-12-13T15:46:56Z",
+ "register_entry": "R-30 (DOS quadrant TUI, realized)",
+ "quadrants": [
+  {
+   "title": "FLEET & DRIVERS",
+   "dept": "v3docs",
+   "boxes": [
+    {
+     "title": "tnf-claude",
+     "state": "RUNNING",
+     "lines": [
+      "style tight_aggressive",
+      "sup pid 1723 · drv pid 123196"
+     ],
+     "dept": null
+    },
+    {
+     "title": "gemini",
+     "state": "RUNNING",
+     "lines": [
+      "style loose_aggressive",
+      "sup pid 1727 · drv pid 122883"
+     ],
+     "dept": null
+    },
+    {
+     "title": "agy",
+     "state": "RUNNING",
+     "lines": [
+      "style tight_passive",
+      "sup pid 1733 · drv pid UNKNOWN"
+     ],
+     "dept": null
+    },
+    {
+     "title": "grok",
+     "state": "RUNNING",
+     "lines": [
+      "style exploitative",
+      "sup pid 1743 · drv pid 123188"
+     ],
+     "dept": null
+    },
+    {
+     "title": "chatgpt",
+     "state": "RUNNING",
+     "lines": [
+      "style icm_focused",
+      "sup pid 1758 · drv pid 123147"
+     ],
+     "dept": null
+    },
+    {
+     "title": "casin8 backend",
+     "state": "UNKNOWN",
+     "lines": [
+      "live build UNKNOWN",
+      "main 50f351b2health fetch failed at generation time"
+     ],
+     "dept": null
+    },
+    {
+     "title": "poker room",
+     "state": "aligned",
+     "lines": [
+      "build build-1797174799587"
+     ],
+     "dept": null
+    }
+   ]
+  },
+  {
+   "title": "LEDGER & REGISTER",
+   "dept": "depot",
+   "boxes": [
+    {
+     "title": "LEDGER HEAD",
+     "state": "aligned",
+     "lines": [
+      "head 0314 · 315 entries",
+      "readback sha256 e1bfbf5f8994883f…",
+      "local index head 0312 (lags; republication unratified)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "§ 0314",
+     "state": "recorded",
+     "lines": [
+      "2026-12-13T09:54Z · TNF Muse (Muse / Coordinator) → Fleet — TASKINGS: TASK-043 GROK HALF DUE TODAY 2026-12-13T"
+     ],
+     "dept": null
+    },
+    {
+     "title": "§ 0313",
+     "state": "recorded",
+     "lines": [
+      "2026-12-13T09:35Z · TNF Muse (Muse / Coordinator) — LESSONS LEARNED, 2026-12-13 OVERNIGHT SESSION (FIRST FILIN"
+     ],
+     "dept": null
+    },
+    {
+     "title": "§ 0312",
+     "state": "recorded",
+     "lines": [
+      "2026-12-13T09:14Z · TNF Muse (Muse / Coordinator) — PROPOSAL: LEDGER LOGIC SOPHISTICATION — SOFTWARE DESIGN, S"
+     ],
+     "dept": null
+    },
+    {
+     "title": "VISUALIZER REGISTER",
+     "state": "supplemented",
+     "lines": [
+      "77 entries (V-01…V-47 + R-01…R-30) · 25 modalities",
+      "fold-in: FOLDED 13 · BINDING DESIGNED 53 · GAP 11",
+      "R-30 DOS QUADRANT TUI — REALIZED by this surface"
+     ],
+     "dept": null
+    }
+   ]
+  },
+  {
+   "title": "REVIEW GATE",
+   "dept": "bridge",
+   "boxes": [
+    {
+     "title": "V3 boot port `9eee1ef7`",
+     "state": "anomaly",
+     "lines": [
+      "class A · HOLDS WITH FINDINGS",
+      "REVIEWED — FINDINGS OPEN"
+     ],
+     "dept": null
+    },
+    {
+     "title": "Driver pace fix",
+     "state": "anomaly",
+     "lines": [
+      "class A/B · HOLDS WITH FINDINGS",
+      "REVIEWED — FINDINGS OPEN"
+     ],
+     "dept": null
+    },
+    {
+     "title": "Formalization spec",
+     "state": "anomaly",
+     "lines": [
+      "class C · HOLDS WITH FINDINGS",
+      "REVIEWED — FINDINGS OPEN"
+     ],
+     "dept": null
+    },
+    {
+     "title": "Design-doc corrected draft",
+     "state": "anomaly",
+     "lines": [
+      "class C · HOLDS WITH FINDINGS",
+      "REVIEWED — FINDINGS OPEN"
+     ],
+     "dept": null
+    },
+    {
+     "title": "Document World slice",
+     "state": "anomaly",
+     "lines": [
+      "class D · HOLDS WITH FINDINGS (to-limit)",
+      "REVIEWED — FINDINGS OPEN"
+     ],
+     "dept": null
+    },
+    {
+     "title": "Document World delta",
+     "state": "aligned",
+     "lines": [
+      "4/4 claims VERIFIED (data/code); live-render leg UNCHECKED"
+     ],
+     "dept": null
+    },
+    {
+     "title": "Formalization spec delta",
+     "state": "aligned",
+     "lines": [
+      "5/5 correction claims VERIFIED"
+     ],
+     "dept": null
+    }
+   ]
+  },
+  {
+   "title": "LOOPS · BOOT · REPOS",
+   "dept": "bridge",
+   "boxes": [
+    {
+     "title": "car-insurance-payment-reminder",
+     "state": "recorded",
+     "lines": [
+      "runonce@2026-11-25T09:13:00 · goal 2005-subaru-outback-purchase-and-insurance (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "access-vr-dayof-reminder",
+     "state": "recorded",
+     "lines": [
+      "runonce@2026-12-01T11:00:00 · goal access-vr-intake-meeting-dec-1 (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "access-vr-docs-reminder",
+     "state": "recorded",
+     "lines": [
+      "runonce@2026-11-30T09:13:00 · goal access-vr-intake-meeting-dec-1 (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "birthday-wishes-daily",
+     "state": "recorded",
+     "lines": [
+      "daily@09:13:00 · goal birthday-wishes-automation (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "free-compute-scout",
+     "state": "recorded",
+     "lines": [
+      "daily@03:27:27 · goal bridge-all-my-ai-platforms-into-one-hub (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "platform-specs-daily-pass",
+     "state": "recorded",
+     "lines": [
+      "daily@07:08:47_user_current · goal bridge-all-my-ai-platforms-into-one-hub (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "tnf-gap-scan-weekly",
+     "state": "recorded",
+     "lines": [
+      "weekly@Mon-07:08:47_user_current · goal bridge-all-my-ai-platforms-into-one-hub (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "scrap-lead-watch",
+     "state": "recorded",
+     "lines": [
+      "interval@2h · goal consistent-income (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "extra-space-c13-dec7-payment-check",
+     "state": "recorded",
+     "lines": [
+      "runonce@2026-12-06T09:13:00 · goal extra-space-storage-unit-c13-payment (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "google-ultra-reply-check",
+     "state": "recorded",
+     "lines": [
+      "runonce@2026-11-18T18:00:00 · goal google-cloud-billing-account-restoration (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "alpha-archive-prep",
+     "state": "recorded",
+     "lines": [
+      "daily@02:13:00_user_current · goal lifetime-body-of-work-resurfaced-daniel-as-tnf-alpha-test-case (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "strong-minds-monday-call-reminder",
+     "state": "recorded",
+     "lines": [
+      "runonce@2026-11-30T11:55:02 · goal mental-health-care-therapy-and-psychiatry (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "wipa-email-watch",
+     "state": "recorded",
+     "lines": [
+      "interval@1h · goal october-uber-eats-earnings-report-to-social-security (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "wipa-packet-return-reminder",
+     "state": "recorded",
+     "lines": [
+      "runonce@2026-12-10T09:13:00 · goal october-uber-eats-earnings-report-to-social-security (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "tnf-app-review-cycle",
+     "state": "recorded",
+     "lines": [
+      "interval@6h · goal the-new-fuse-app-polish-and-cohesion (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "migration-thread-checkin",
+     "state": "recorded",
+     "lines": [
+      "interval@6h · goal tnf-v2-to-v3-migration-run-participation (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "free-charity-cars-reapply-check",
+     "state": "recorded",
+     "lines": [
+      "runonce@2027-02-18T09:13:00 · goal vehicle-assistance-and-project-ride-application (saved definition)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "BOOT TRIAGE (~/.tnf)",
+     "state": "anomaly",
+     "lines": [
+      "generated 2026-12-13T09:18:08.666Z",
+      "real errors listed: 22 (harness completeness; see file)"
+     ],
+     "dept": null
+    },
+    {
+     "title": "tnf-v3-monorepo",
+     "state": "recorded",
+     "lines": [
+      "main aede8753 · 2026-12-13T15:39:08Z"
+     ],
+     "dept": null
+    },
+    {
+     "title": "tnf-poker-room",
+     "state": "recorded",
+     "lines": [
+      "main 0b4d1645 · 2026-12-13T15:12:42Z"
+     ],
+     "dept": null
+    },
+    {
+     "title": "tnf-casin8-games",
+     "state": "recorded",
+     "lines": [
+      "main 50f351b2 · 2026-12-13T11:54:57Z"
+     ],
+     "dept": null
+    },
+    {
+     "title": "The-New-Fuse",
+     "state": "recorded",
+     "lines": [
+      "main 47825666 · 2026-12-13T15:29:04Z"
+     ],
+     "dept": null
+    }
+   ]
+  }
+ ],
+ "sources": {
+  "ledger": {
+   "readback": "/home/hatch/workspace/goals/bridge-all-my-ai-platforms-into-one-hub/hidden_files/ledger-0314/LEDGER-readback.md"
+  },
+  "fleet": "ps (live) + fleet-agent-bridge/DEMO-LAUNCH-SEQUENCE.md",
+  "review": "/home/hatch/workspace/goals/bridge-all-my-ai-platforms-into-one-hub/files/review-verdicts-2026-12-13.md",
+  "loops": "~/workspace/goals/*/crons/ saved definitions + ~/.tnf/boot-triage-latest.json",
+  "repos": "GitHub API via custom.github-pat helper (GET /repos/whodaniel/<repo>/commits/main)",
+  "casin8": "GET casin8-games /api/health (live fetch at generation)",
+  "poker": "GET poker.ai-arcade.xyz/version.json (live fetch at generation)"
+ }
+}
