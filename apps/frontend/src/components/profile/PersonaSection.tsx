@@ -6,8 +6,16 @@ import {
   type PersonaRecord,
   type PersonaRunModeScope,
 } from '@/utils/persona';
+import {
+  createServerPersona,
+  deleteServerPersona,
+  fetchServerPersonas,
+  loadPersonaServerIds,
+  savePersonaServerIds,
+  updateServerPersona,
+} from '@/utils/personaServer';
 import { Hammer, Plus, Sparkles, Trash2 } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 
@@ -30,8 +38,16 @@ const RUN_MODE_LABELS: Record<PersonaRunModeScope, string> = {
  * a.k.a. brand identity accounts). A user can hold multiple personas;
  * each is a repeatable record (name + trait customization) owned by the
  * user, and forging one hands it to the CreateAgent wizard — creating a
- * persona and creating an agent are the same logic. Nothing is created
- * server-side until the user submits the wizard.
+ * persona and creating an agent are the same logic.
+ *
+ * Storage: personas have a server-side home (GET/POST/PATCH/DELETE
+ * /api/users/me/personas). On load the section tries the API: when it
+ * answers, local personas are migrated up (upload-then-mark — the
+ * local→server id mark is written only after the server confirms, and
+ * local copies are never deleted before that confirmation) and every
+ * mutation goes to the server, mirrored locally. When the API doesn't
+ * answer yet (pre-deploy window), the section behaves exactly as it did
+ * before the backend existed: localStorage only.
  */
 const PersonaSection: React.FC<PersonaSectionProps> = ({
   ownerKey,
@@ -42,14 +58,85 @@ const PersonaSection: React.FC<PersonaSectionProps> = ({
 }) => {
   const navigate = useNavigate();
   const [personas, setPersonas] = useState<PersonaRecord[]>([]);
+  const [serverBacked, setServerBacked] = useState(false);
+  /** Ids that live on the server (server records + migrated/created ones). */
+  const serverIdsRef = useRef<Set<string>>(new Set());
+  const patchTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const pendingPatchesRef = useRef<Map<string, Partial<PersonaRecord>>>(new Map());
 
   useEffect(() => {
-    setPersonas(loadPersonas(ownerKey));
+    const local = loadPersonas(ownerKey);
+    setPersonas(local);
+    setServerBacked(false);
+    serverIdsRef.current = new Set();
+    let cancelled = false;
+    (async () => {
+      const server = await fetchServerPersonas();
+      if (cancelled || server === null) return; // API not live yet — local mode.
+      const marks = loadPersonaServerIds(ownerKey);
+      const onServer = new Set(server.map((p) => p.id));
+      const merged: PersonaRecord[] = [...server];
+      let marksChanged = false;
+      for (const localPersona of local) {
+        const markedId = marks[localPersona.id];
+        if (markedId && onServer.has(markedId)) continue; // already migrated.
+        if (onServer.has(localPersona.id)) {
+          // A mirrored server record — mark it so it is never re-uploaded.
+          if (!markedId) {
+            marks[localPersona.id] = localPersona.id;
+            marksChanged = true;
+          }
+          continue;
+        }
+        const created = await createServerPersona(localPersona);
+        if (created) {
+          // Upload confirmed — only now is the mark written.
+          marks[localPersona.id] = created.id;
+          marksChanged = true;
+          merged.push(created);
+        } else {
+          // Upload failed: keep the local record visible; it retries on
+          // the next load. Local copies are never deleted unconfirmed.
+          merged.push(localPersona);
+        }
+      }
+      if (cancelled) return;
+      if (marksChanged) savePersonaServerIds(ownerKey, marks);
+      serverIdsRef.current = new Set(
+        merged.filter((p) => onServer.has(p.id) || Object.values(marks).includes(p.id)).map((p) => p.id)
+      );
+      setServerBacked(true);
+      setPersonas(merged);
+      // Mirror the server-confirmed list locally (post-confirmation only).
+      savePersonas(ownerKey, merged);
+    })();
+    return () => {
+      cancelled = true;
+      patchTimersRef.current.forEach((timer) => clearTimeout(timer));
+      patchTimersRef.current.clear();
+      pendingPatchesRef.current.clear();
+    };
   }, [ownerKey]);
 
   const persist = (next: PersonaRecord[]) => {
     setPersonas(next);
     savePersonas(ownerKey, next);
+  };
+
+  /** Debounced server PATCH for edit-as-you-type fields (server mode). */
+  const queueServerPatch = (id: string, patch: Partial<PersonaRecord>) => {
+    pendingPatchesRef.current.set(id, { ...pendingPatchesRef.current.get(id), ...patch });
+    const existing = patchTimersRef.current.get(id);
+    if (existing) clearTimeout(existing);
+    patchTimersRef.current.set(
+      id,
+      setTimeout(() => {
+        patchTimersRef.current.delete(id);
+        const toSend = pendingPatchesRef.current.get(id);
+        pendingPatchesRef.current.delete(id);
+        if (toSend) void updateServerPersona(id, toSend);
+      }, 700)
+    );
   };
 
   const updatePersona = (id: string, patch: Partial<PersonaRecord>) => {
@@ -58,6 +145,21 @@ const PersonaSection: React.FC<PersonaSectionProps> = ({
         p.id === id ? { ...p, ...patch, updatedAt: new Date().toISOString() } : p
       )
     );
+    if (serverBacked && serverIdsRef.current.has(id)) queueServerPatch(id, patch);
+  };
+
+  /** Append a new persona: server create when backed, local otherwise. */
+  const addPersona = async (record: PersonaRecord) => {
+    if (serverBacked) {
+      const created = await createServerPersona(record);
+      if (created) {
+        serverIdsRef.current.add(created.id);
+        persist([...personas, created]);
+        return;
+      }
+      // Server create failed — keep it locally; migration retries later.
+    }
+    persist([...personas, record]);
   };
 
   const addFromProfile = () => {
@@ -67,28 +169,33 @@ const PersonaSection: React.FC<PersonaSectionProps> = ({
       bio,
       preferences: preferences ?? undefined,
     });
-    persist([...personas, seed]);
+    void addPersona(seed);
     toast.success(`Persona "${seed.name}" seeded from your profile`);
   };
 
   const addBlank = () => {
     const now = new Date().toISOString();
-    persist([
-      ...personas,
-      {
-        id: `persona-${Date.now().toString(36)}`,
-        name: 'New Persona',
-        systemPrompt: '',
-        soul: '# SOUL\n- Identity: (edit me)\n- Traits: (edit me)\n- Mission: (edit me)',
-        traits: [],
-        runModeScope: 'any',
-        createdAt: now,
-        updatedAt: now,
-      },
-    ]);
+    void addPersona({
+      id: `persona-${Date.now().toString(36)}`,
+      name: 'New Persona',
+      systemPrompt: '',
+      soul: '# SOUL\n- Identity: (edit me)\n- Traits: (edit me)\n- Mission: (edit me)',
+      traits: [],
+      runModeScope: 'any',
+      createdAt: now,
+      updatedAt: now,
+    });
   };
 
-  const removePersona = (id: string) => {
+  const removePersona = async (id: string) => {
+    if (serverBacked && serverIdsRef.current.has(id)) {
+      const deleted = await deleteServerPersona(id);
+      if (!deleted) {
+        toast.error('Could not delete that persona on the server — it is still saved to your account.');
+        return;
+      }
+      serverIdsRef.current.delete(id);
+    }
     persist(personas.filter((p) => p.id !== id));
   };
 
@@ -109,6 +216,11 @@ const PersonaSection: React.FC<PersonaSectionProps> = ({
             Your trait customizations — sub-accounts / brand identities. Forge any persona to
             create an agent from it; the wizard pre-fills and you confirm before anything is
             created.
+          </p>
+          <p className="text-xs text-gray-500">
+            {serverBacked
+              ? 'Saved to your account — personas sync with the server.'
+              : 'Saved in this browser on this device.'}
           </p>
         </div>
       </div>
@@ -168,7 +280,7 @@ const PersonaSection: React.FC<PersonaSectionProps> = ({
                 <Hammer className="w-4 h-4" /> Forge as my agent
               </button>
               <button
-                onClick={() => removePersona(persona.id)}
+                onClick={() => void removePersona(persona.id)}
                 className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-white/10 hover:bg-red-500/30 text-white text-sm"
                 aria-label={`Delete persona ${persona.name}`}
               >

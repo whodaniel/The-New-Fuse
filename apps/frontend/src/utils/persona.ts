@@ -14,9 +14,13 @@
  * never per-surface copies.
  *
  * A user can hold MULTIPLE personas (a.k.a. sub-accounts, a.k.a. brand
- * identity accounts). Persona records are owned by the user and stored
- * locally (localStorage, keyed by user) — there is no backend persona table
- * yet; forging is what persists a persona server-side, as an agent.
+ * identity accounts). Persona records are owned by the user. They have a
+ * server-side home — user_personas (migration 0039) behind
+ * GET/POST/PATCH/DELETE /api/users/me/personas, which answers in exactly
+ * this module's PersonaRecord shape (see utils/personaServer.ts); the
+ * Profile section syncs with it when it answers and falls back to
+ * localStorage (keyed by user) when it doesn't. Forging persists a persona
+ * a second way: as an agent.
  */
 
 export type PersonaRunModeScope = 'any' | 'local' | 'lockstep';
