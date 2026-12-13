@@ -37,6 +37,7 @@ const TasksPage = lazy(() => import('./pages/Tasks/TasksPage'));
 const ActivityTimeline = lazy(() => import('./pages/ActivityTimeline'));
 const DurableTasksPage = lazy(() => import('./pages/durable-tasks/DurableTasksPage'));
 const DurableRunsPage = lazy(() => import('./pages/durable-tasks/RunsPage'));
+const JobsPage = lazy(() => import('./pages/jobs/JobsPage'));
 const DurableRunDetailPage = lazy(() => import('./pages/durable-tasks/RunDetailPage'));
 const DurableSchedulesPage = lazy(() => import('./pages/durable-tasks/SchedulesPage'));
 const AgencyDashboard = lazy(() => import('./pages/Agency/AgencyDashboard'));
@@ -1095,6 +1096,14 @@ export default function ComprehensiveRouter({ isApp: _isApp = false }: Comprehen
                 element={
                   <RequireMemberAccess>
                     <DurableRunsPage />
+                  </RequireMemberAccess>
+                }
+              />
+              <Route
+                path="/jobs"
+                element={
+                  <RequireMemberAccess>
+                    <JobsPage />
                   </RequireMemberAccess>
                 }
               />

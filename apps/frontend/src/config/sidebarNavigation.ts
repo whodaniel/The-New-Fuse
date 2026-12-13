@@ -194,6 +194,13 @@ export const SIDEBAR_NAVIGATION: SidebarNavItem[] = [
     access: 'authenticated',
   },
   {
+    name: 'Jobs',
+    href: '/jobs',
+    icon: Briefcase,
+    section: 'forge',
+    access: 'authenticated',
+  },
+  {
     name: 'Schedules',
     href: '/schedules',
     icon: Clock,

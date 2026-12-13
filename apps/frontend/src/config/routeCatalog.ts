@@ -130,6 +130,11 @@ const RAW_PAGES_CATALOG: PageInfo[] = [
     description: 'Cloud DurableTask definitions (TNF compute plane)',
   },
   { name: 'Durable Runs', path: '/runs', description: 'Cloud DurableTask run history' },
+  {
+    name: 'Jobs',
+    path: '/jobs',
+    description: 'Chronological merged view of runs, tasks, and workflow executions',
+  },
   { name: 'Durable Run Detail', path: '/runs/:runId', description: 'Single DurableTask run' },
   {
     name: 'Durable Schedules',
