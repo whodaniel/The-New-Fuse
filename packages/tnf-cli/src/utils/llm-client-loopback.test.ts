@@ -109,3 +109,24 @@ try {
 } finally {
   globalThis.fetch = originalFetch;
 }
+
+// Preserve authenticated native Gemini compatibility using a mock, never a hosted call.
+let nativeCalls = 0;
+globalThis.fetch = async (input, init) => {
+  const url = new URL(String(input));
+  assert.equal(url.origin, 'https://generativelanguage.googleapis.com');
+  assert.equal(url.pathname, '/v1beta/models/fixture:generateContent');
+  assert.ok(JSON.parse(String(init?.body)).contents);
+  nativeCalls++;
+  return Response.json({
+    candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'native chat' }] } }],
+  });
+};
+try {
+  const native = await client('https://generativelanguage.googleapis.com/v1beta', 'fixture-key');
+  assert.equal(native.providerName, 'gemini');
+  assert.equal(await native.chatCompletePinned(msgs), 'native chat');
+  assert.equal(nativeCalls, 1);
+} finally {
+  globalThis.fetch = originalFetch;
+}
