@@ -22092,6 +22092,27 @@ async function startInteractiveAgent(options?: TuiAgentOptions): Promise<void> {
 
   syncHomeHandoffCache();
   const voiceTty = lockVoiceGroundInputToThisSession('tnf-cli');
+  // Resolve any piped or explicit stdin seed before creating readline. Both
+  // readers would otherwise see the same bytes and submit the seed twice.
+  let pendingInitialPrompt: string | null = null;
+  try {
+    const seed = await resolvePrompt({
+      task: options?.task || options?.initialPrompt,
+      taskFile: options?.taskFile,
+      positional: options?.positional,
+    });
+    if (seed?.text?.trim()) {
+      pendingInitialPrompt = seed.text.trim();
+      console.log(
+        chalk.dim(
+          `  Seeded initial prompt from ${seed.source} (${pendingInitialPrompt.length} chars)`
+        )
+      );
+    }
+  } catch (err: any) {
+    console.log(chalk.yellow(`  Initial prompt resolve skipped: ${err?.message ?? err}`));
+  }
+  const stdinAlreadyEnded = process.stdin.readableEnded;
   const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
@@ -22113,7 +22134,8 @@ async function startInteractiveAgent(options?: TuiAgentOptions): Promise<void> {
       );
     },
   });
-  let rlClosed = false;
+  // The seed read may have consumed EOF before readline could observe it.
+  let rlClosed = stdinAlreadyEnded;
   rl.on('close', () => {
     rlClosed = true;
     try {
@@ -22435,26 +22457,7 @@ async function startInteractiveAgent(options?: TuiAgentOptions): Promise<void> {
       process.stdin.on('keypress', onKey);
     });
 
-  // Optional seed prompt from --task / --task-file / positional (peer CLI parity).
-  let pendingInitialPrompt: string | null = null;
   let pendingQueuedPrompt: string | null = null;
-  try {
-    const seed = await resolvePrompt({
-      task: options?.task || options?.initialPrompt,
-      taskFile: options?.taskFile,
-      positional: options?.positional,
-    });
-    if (seed?.text?.trim()) {
-      pendingInitialPrompt = seed.text.trim();
-      console.log(
-        chalk.dim(
-          `  Seeded initial prompt from ${seed.source} (${pendingInitialPrompt.length} chars)`
-        )
-      );
-    }
-  } catch (err: any) {
-    console.log(chalk.yellow(`  Initial prompt resolve skipped: ${err?.message ?? err}`));
-  }
   if (options?.mode && options.mode !== 'agent') {
     console.log(chalk.dim(`  Mode: ${options.mode} (shell auto-exec disabled)`));
   }
