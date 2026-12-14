@@ -1,0 +1,20 @@
+name: Downstream local chat fixture
+on:
+  push:
+    branches: ['dot-audit/downstream-local-chat-32f9600f']
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '32f9600ff9e4ae3f168e64bd793f3c61795a5ab4'
+          persist-credentials: false
+      - name: Test standalone local-only entrypoint
+        run: |
+          test "$(git rev-parse HEAD)" = '32f9600ff9e4ae3f168e64bd793f3c61795a5ab4'
+          node --check scripts/tnf-local-chat.cjs
+          node --test scripts/tnf-local-chat.test.cjs
