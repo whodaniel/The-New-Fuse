@@ -1,0 +1,82 @@
+# RETIRED AS A DEPLOY SOURCE — G-24 staged fix, 2026-12-14.
+#
+# Canonical deploy source for the Cloudflare Pages project "thenewfuse-main"
+# (app.thenewfuse.com, thenewfuse.com, www.thenewfuse.com) is the V3 monorepo,
+# whodaniel/tnf-v3-monorepo: its dispatch-only deploy-frontend-pages.yml is the
+# manual deploy path until the Pages git connection to that repo lands
+# (cloudflare/README.md inventory, "thenewfuse-main" row). This public repo
+# RECEIVES the frontend; it does not originate deploys.
+#
+# This copy previously auto-deployed thenewfuse-main on every push to main
+# touching apps/frontend/** — a second, competing deploy source for the same
+# Pages project (the two-source overwrite hazard named in G-24). The push
+# trigger is removed and the deploy step is replaced by a fail-loud tombstone:
+# this workflow can still be dispatched manually to verify the frontend builds
+# and embeds the production auth config, but it CANNOT deploy, and it ends red
+# so no run of it can ever be mistaken for a deploy.
+name: Frontend Build Check (deploy retired — canonical source is tnf-v3-monorepo)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: frontend-build-check
+  cancel-in-progress: false
+
+jobs:
+  build-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile --prefer-offline
+
+      - name: Build workspace packages
+        run: pnpm run build:packages
+
+      - name: Build frontend
+        working-directory: apps/frontend
+        env:
+          ENVIRONMENT: production
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_API_GATEWAY_URL: ${{ vars.VITE_API_GATEWAY_URL }}
+          VITE_WS_URL: ${{ vars.VITE_WS_URL }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+          VITE_AUTH_REQUIRE_TURNSTILE: ${{ vars.VITE_AUTH_REQUIRE_TURNSTILE }}
+          VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH }}
+        run: pnpm run build
+
+      - name: Verify production auth config embedded (Finding 29 guard)
+        working-directory: apps/frontend
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "::error::VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY repo variables must be set — aborting to prevent Finding 29 regression."
+            exit 1
+          fi
+          HOST="$(printf '%s' "$VITE_SUPABASE_URL" | sed -E 's#^https?://([^/]+).*#\1#')"
+          if ! grep -rq "$HOST" dist/assets; then
+            echo "::error::Built bundle dist/assets does not contain $HOST — aborting."
+            exit 1
+          fi
+          echo "Verified production Supabase host ($HOST) present in dist/assets."
+
+      - name: Deploy retired (fail-loud tombstone)
+        run: |
+          echo "::error::This repo (whodaniel/The-New-Fuse) is NOT a deploy source for thenewfuse-main. Canonical deploy path: whodaniel/tnf-v3-monorepo, workflow deploy-frontend-pages.yml (workflow_dispatch). See G-24."
+          exit 1
