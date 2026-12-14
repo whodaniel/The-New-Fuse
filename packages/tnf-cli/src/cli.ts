@@ -156,6 +156,12 @@ import { resolvePrompt, sanitizeUtf8Prompt } from './utils/prompt-input.js';
 import { CommandExitError, CommandTimeoutError, spawnWithTimeout } from './utils/run-command.js';
 import { safeReadJson, writeFileAtomic } from './utils/safe-fs.js';
 import { persistSuperAdminTokenRotation } from './utils/super-admin-env.js';
+import {
+  assertCanonicalTuiOnboard,
+  prepareTuiAgent,
+  runCanonicalOnboardAttempt,
+  TuiAgentNotReadyError,
+} from './utils/tui-startup-readiness.js';
 import { createTuiInputCollector } from './utils/tui-input-collector.js';
 import { renderTuiMarkdown } from './utils/tui-markdown-renderer.js';
 import { expandPromptMentions } from './utils/tui-mention-expander.js';
@@ -420,21 +426,24 @@ async function ensureCanonicalOnboard(
       '\n[TNF Harness] Canonical onboarding before LLM interaction (pnpm run tnf:onboard)\n'
     )
   );
-  try {
-    await runCommand('pnpm', pnpmArgs);
-    hasRanCanonicalOnboardInProcess = true;
-    process.env.TNF_ONBOARD_COMPLETED = '1';
-    return true;
-  } catch (err: any) {
+  // A requested rerun invalidates any previously completed receipt in this process.
+  hasRanCanonicalOnboardInProcess = false;
+  delete process.env.TNF_ONBOARD_COMPLETED;
+  const attempt = await runCanonicalOnboardAttempt(
+    () => runCommand('pnpm', pnpmArgs, { cwd: process.cwd() }),
+    () => {
+      hasRanCanonicalOnboardInProcess = true;
+      process.env.TNF_ONBOARD_COMPLETED = '1';
+    }
+  );
+  if (!attempt.ok) {
     console.warn(
       chalk.yellow(
-        `[TNF Harness] Canonical onboarding warning (${err?.message ?? err}); proceeding to LLM session.`
+        `[TNF Harness] Canonical onboarding failed (${attempt.error instanceof Error ? attempt.error.message : String(attempt.error)}). Check the repository-pinned package manager and Turn Zero diagnostics.`
       )
     );
-    hasRanCanonicalOnboardInProcess = true;
-    process.env.TNF_ONBOARD_COMPLETED = '1';
-    return false;
   }
+  return attempt.ok;
 }
 
 async function runTurnZeroOnboardSurface(
@@ -447,14 +456,6 @@ async function runTurnZeroOnboardSurface(
   await runCommand('pnpm', pnpmArgs);
   hasRanCanonicalOnboardInProcess = true;
   process.env.TNF_ONBOARD_COMPLETED = '1';
-}
-
-async function ensureTurnZeroForAgentEntrypoint(task?: string): Promise<void> {
-  await ensureCanonicalOnboard({ task });
-  // Fresh TNF software / onboarded operators get Voice+KWS by default.
-  if (process.env.VOICE_KWS_ALWAYS_ON !== '0') {
-    await ensureVoiceKwsAlwaysOn();
-  }
 }
 
 function isTruthyEnv(value: string | undefined): boolean {
@@ -6126,7 +6127,12 @@ program
           console.log(
             chalk.cyan('Attaching TNF Agent operator lane. Use /exit to return to the shell.')
           );
-          await startInteractiveAgent();
+          try {
+            await startInteractiveAgent();
+          } catch (error) {
+            if (!(error instanceof TuiAgentNotReadyError)) throw error;
+            console.warn(chalk.yellow(`Stack booted; agent attachment skipped. ${error.message}`));
+          }
         } else if (options.attachAgent === false) {
           console.log(chalk.dim('Interactive TNF Agent attach skipped (--no-attach-agent).'));
         } else if (options.nonInteractive) {
@@ -6312,22 +6318,12 @@ program
             outputFormat: options.outputFormat || 'text',
             model: options.model,
             enableTools: permissions.enableTools,
+            forceOnboard: Boolean(options.onboard || options.repair),
           });
           return;
         }
 
         console.log(chalk.dim(`  ⚿ Permissions — ${permissions.summary}`));
-
-        // First interaction point connecting with backend LLM: ensure canonical onboarding has run
-        await ensureCanonicalOnboard({
-          task:
-            options.task ||
-            (promptParts && promptParts.length > 0 ? promptParts.join(' ') : undefined),
-          force: Boolean(options.onboard || options.repair),
-        });
-        if (!options.skipVoiceKws && process.env.VOICE_KWS_ALWAYS_ON !== '0') {
-          await ensureVoiceKwsAlwaysOn();
-        }
 
         const shouldResume = Boolean(options.continue || options.resume !== undefined);
         let resumeId: string | undefined =
@@ -6355,6 +6351,8 @@ program
           taskFile: options.taskFile,
           positional: promptParts,
           permissions,
+          forceOnboard: Boolean(options.onboard || options.repair),
+          startVoiceKws: !options.skipVoiceKws,
         });
       } catch (err: any) {
         console.error(chalk.red(`Error: ${err.message}`));
@@ -21944,6 +21942,9 @@ type TuiAgentOptions = {
   task?: string;
   taskFile?: string;
   positional?: string[];
+  forceOnboard?: boolean;
+  startVoiceKws?: boolean;
+  showTuiBanner?: boolean;
   /** Resolved tool policy for this session. Absent means unrestricted. */
   permissions?: PermissionResolution;
 };
@@ -22013,6 +22014,7 @@ async function runTuiOneshot(options: {
   outputFormat?: string;
   model?: string;
   enableTools?: string;
+  forceOnboard?: boolean;
 }): Promise<void> {
   if (options.model) {
     process.env.TNF_LLM_MODEL = options.model;
@@ -22034,7 +22036,9 @@ async function runTuiOneshot(options: {
   }
 
   // First interaction point connecting with backend LLM: ensure canonical onboarding has run
-  await ensureCanonicalOnboard({ task: resolved.text });
+  assertCanonicalTuiOnboard(
+    await ensureCanonicalOnboard({ task: resolved.text, force: options.forceOnboard })
+  );
 
   const { runAgentsRun } = await import('./commands/agents-run.js');
   const format = String(options.outputFormat || 'text').toLowerCase();
@@ -22059,8 +22063,32 @@ async function runTuiOneshot(options: {
 }
 
 async function startInteractiveAgent(options?: TuiAgentOptions): Promise<void> {
-  // First interaction point before making connection with backend LLM:
-  await ensureCanonicalOnboard({ task: options?.task });
+  if (options?.model) {
+    process.env.TNF_LLM_MODEL = options.model;
+  }
+  const client = await prepareTuiAgent(
+    () =>
+      ensureCanonicalOnboard({
+        task: options?.task || options?.positional?.join(' '),
+        force: options?.forceOnboard,
+      }),
+    async () => {
+      const { LLMClient } = await import('./utils/llm-client.js');
+      return LLMClient.create('orchestrator');
+    }
+  );
+
+  if (options?.startVoiceKws && process.env.VOICE_KWS_ALWAYS_ON !== '0') {
+    await ensureVoiceKwsAlwaysOn();
+  }
+  if (options?.showTuiBanner) {
+    if (!wantsSilentPreflight(process.argv) && process.stdout.isTTY) {
+      console.clear();
+      await renderSplash({ compact: true, animate: false });
+    }
+    console.log(chalk.bold.cyan('\n  ⚡ TNF TUI — model provider configured (not connection-tested)'));
+    printProtocolAgentRosterSafe(repoRoot);
+  }
 
   syncHomeHandoffCache();
   const voiceTty = lockVoiceGroundInputToThisSession('tnf-cli');
@@ -22137,14 +22165,6 @@ async function startInteractiveAgent(options?: TuiAgentOptions): Promise<void> {
   });
 
   const systemPrompt = await loadTnfSystemPrompt();
-
-  if (options?.model) {
-    process.env.TNF_LLM_MODEL = options.model;
-  }
-
-  const { LLMClient } = await import('./utils/llm-client.js');
-  const client = await LLMClient.create('orchestrator');
-
   const messages: ChatMessage[] = [{ role: 'system', content: systemPrompt }];
 
   // --continue / --resume: hydrate transcript from SessionManager when available.
@@ -23080,17 +23100,7 @@ function loadVoiceGroundSituation(voiceTurn: number | null): string {
 }
 
 async function startTuiAgent(options?: TuiAgentOptions): Promise<void> {
-  const silent = wantsSilentPreflight(process.argv);
-  if (!silent && process.stdout.isTTY) {
-    console.clear();
-    await renderSplash({ compact: true, animate: false });
-  }
-  console.log('');
-  console.log(chalk.bold.cyan('  ⚡ TNF TUI Agent — Always-on LLM session'));
-  console.log(chalk.dim('  ─────────────────────────────────────────────'));
-  // Clear ACTIVE / INACTIVE view of every agent known on the TNF protocol bus.
-  printProtocolAgentRosterSafe(repoRoot);
-  await startInteractiveAgent(options);
+  await startInteractiveAgent({ ...options, showTuiBanner: true });
 }
 
 async function startGatewayService(): Promise<void> {
@@ -23305,7 +23315,7 @@ async function main(): Promise<void> {
   // before a command mutates state. Two gates exist:
   //   1. `TNF_SKIP_TURN_ZERO_ONBOARD=1` — operator/CI opt-out documented in
   //      packages/tnf-cli/README.md and used by scripts/agents/*.sh. Honoured
-  //      by `ensureTurnZeroForAgentEntrypoint()` for the interactive path, but
+  //      by `ensureCanonicalOnboard()` for the interactive path, but
   //      historically NOT for this preflight — causing scripts that export the
   //      env var to still emit Turn Zero noise on every `tnf` call (verified
   //      live 2026-08-04 with `TNF_SKIP_TURN_ZERO_ONBOARD=1 tnf doctor`). Skip
@@ -23343,16 +23353,15 @@ async function main(): Promise<void> {
     // Preflight in main() already ran Turn Zero checks. The full onboard script
     // (scripts/tnf-onboard.cjs) is opt-in — it duplicated the bootstrap wall
     // on every bare `tnf` and added ~10s before the first prompt.
-    if (isTruthyEnv(process.env.TNF_FORCE_ONBOARD)) {
-      await ensureTurnZeroForAgentEntrypoint();
-    } else if (!isTruthyEnv(process.env.TNF_SKIP_TURN_ZERO_ONBOARD)) {
+    const forceOnboard = isTruthyEnv(process.env.TNF_FORCE_ONBOARD);
+    if (!forceOnboard && !isTruthyEnv(process.env.TNF_SKIP_TURN_ZERO_ONBOARD)) {
       console.log(
         chalk.dim(
           '[TNF] Interactive session — type /help for commands. Full onboard: `tnf tui --onboard` or TNF_FORCE_ONBOARD=1'
         )
       );
     }
-    await startInteractiveAgent();
+    await startInteractiveAgent({ forceOnboard, startVoiceKws: forceOnboard });
     return;
   }
   if (argv[2]?.startsWith('/')) {

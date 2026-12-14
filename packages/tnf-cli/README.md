@@ -80,6 +80,18 @@ tnf menu --full
 tnf paths --json
 ```
 
+A working CLI (`tnf --version` or `tnf --help`) is not evidence that a
+model-ready agent can start. For a TUI session, canonical Turn Zero must pass
+(unless deliberately skipped for CI), and the chosen model provider must have
+completion credentials resolved. Provider configuration is not a network
+connectivity test. TNF account sign-in does not supply model-provider credentials.
+
+If Turn Zero fails, match the checkout's pinned `packageManager` and run
+`pnpm run tnf:onboard -- --json` from that checkout. Resolve the reported
+origin, handoff, or hydration blockers under the canonical protocol; a downstream
+distribution checkout passing CLI/help tests is not evidence of canonical
+workspace readiness. The TUI will not start a model session on a failed gate.
+
 ## Slash Commands
 
 TNF exposes a standard slash-command surface in direct CLI mode, `tnf tui`, and

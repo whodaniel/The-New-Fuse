@@ -401,8 +401,20 @@ function applyToolPayload(
  * All providers except Gemini-native use the OpenAI-compatible chat/completions
  * endpoint. Gemini-native is kept as a legacy fallback only.
  */
+function isNumericHttpLoopback(raw: string): boolean {
+  if (!/^http:\/\/(?:127(?:\.\d{1,3}){3}|\[::1\])(?=[:/]|$)/i.test(raw)) return false;
+  try {
+    const url = new URL(raw);
+    return !url.username && !url.password && !url.search && !url.hash &&
+      (url.hostname === '[::1]' || url.hostname.startsWith('127.'));
+  } catch {
+    return false;
+  }
+}
+
 export class LLMClient {
   private apiKey!: string;
+  private anonymousLoopback = false;
   public baseUrl!: string;
   public model!: string;
   public providerName!: string;
@@ -505,6 +517,7 @@ export class LLMClient {
     evidence?: string
   ): Promise<void> {
     if (
+      this.anonymousLoopback ||
       this.role === 'reviewer' ||
       process.env.TNF_AGENT_ROLE === 'critic' ||
       options.signal?.aborted
@@ -604,14 +617,19 @@ export class LLMClient {
 
   /** Resolve the LLM provider configuration. Returns a promise that resolves when resolution is complete. */
   public async resolveProvider(): Promise<void> {
+    this.anonymousLoopback = false;
     // ─── Strategy 1: Explicit TNF_LLM env vars ───────────────────────
     const explicitBaseUrl = this.getEnv('TNF_LLM_BASE_URL');
     const explicitApiKey = this.getEnv('TNF_LLM_API_KEY');
     const explicitModel = this.getEnv('TNF_LLM_MODEL');
 
-    if (explicitBaseUrl && explicitApiKey) {
+    const explicitAnonymous = Boolean(
+      explicitBaseUrl && explicitModel && !explicitApiKey && isNumericHttpLoopback(explicitBaseUrl)
+    );
+    if (explicitBaseUrl && (explicitApiKey || explicitAnonymous)) {
+      this.anonymousLoopback = explicitAnonymous;
       this.baseUrl = explicitBaseUrl;
-      this.apiKey = explicitApiKey;
+      this.apiKey = explicitApiKey || '';
       this.model = explicitModel || 'model-auto';
       this.providerName = this.detectProviderFromUrl(explicitBaseUrl);
       this.supportsToolChoice = providerSupportsToolChoice(explicitBaseUrl);
@@ -642,6 +660,8 @@ export class LLMClient {
           .map((env) => this.getEnv(env))
           .find((value) => Boolean(value));
         if (credential || def.type === 'local' || def.authOptional) {
+          this.anonymousLoopback = !credential && def.type === 'local' &&
+            (def.authOptional || def.authStyle === 'none') && isNumericHttpLoopback(def.baseUrl);
           this.baseUrl = def.baseUrl;
           this.apiKey = credential || '';
           this.model = persisted.model;
@@ -777,6 +797,18 @@ export class LLMClient {
     return true; // Optimistic — actual failures caught at call time
   }
 
+  /** Configured locally; does not imply a reachable model or a valid remote credential. */
+  hasCompletionCredentials(): boolean {
+    return Boolean(this.apiKey && this.apiKey !== 'missing-key') || this.anonymousLoopback;
+  }
+
+  private completionHeaders(): Record<string, string> {
+    return {
+      'Content-Type': 'application/json',
+      ...(!this.anonymousLoopback ? { Authorization: 'Bearer ' + this.apiKey } : {}),
+    };
+  }
+
   // ── Chat completion ──────────────────────────────────────────────────
 
   async chatComplete(messages: LLMMessage[], options: LLMOptions = {}): Promise<string> {
@@ -790,10 +822,10 @@ export class LLMClient {
     messages: LLMMessage[],
     options: LLMOptions = {}
   ): Promise<string> {
-    if (!this.apiKey || this.apiKey === 'missing-key') {
+    if (!this.hasCompletionCredentials()) {
       // Re-resolve in case env was just loaded
       await this.resolveProvider();
-      if (!this.apiKey || this.apiKey === 'missing-key') {
+      if (!this.hasCompletionCredentials()) {
         throw new Error(
           'LLM API key not found. Set one of: NVIDIA_API_KEY, GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, OPENAI_API_KEY, or TNF_LLM_API_KEY'
         );
@@ -844,9 +876,9 @@ export class LLMClient {
     messages: LLMMessage[],
     options: LLMOptions = {}
   ): AsyncGenerator<string, void, unknown> {
-    if (!this.apiKey || this.apiKey === 'missing-key') {
+    if (!this.hasCompletionCredentials()) {
       await this.resolveProvider();
-      if (!this.apiKey || this.apiKey === 'missing-key') {
+      if (!this.hasCompletionCredentials()) {
         throw new Error(
           'LLM API key not found. Set one of: NVIDIA_API_KEY, GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, OPENAI_API_KEY, or TNF_LLM_API_KEY'
         );
@@ -1166,15 +1198,13 @@ export class LLMClient {
     applyToolPayload(payload, this.supportsToolChoice, options, this._builtinToolsProvider);
 
     const url = `${this.baseUrl}/chat/completions`;
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      Authorization: 'Bearer ' + this.apiKey,
-    };
+    const headers = this.completionHeaders();
     const res = await fetchWithRetry(
       url,
       {
         method: 'POST',
         headers,
+        ...(this.anonymousLoopback ? { redirect: 'error' as const } : {}),
         signal: combineAbortSignals(
           options.signal,
           options.timeoutMs ?? defaultProviderTimeoutMs()
@@ -1208,10 +1238,7 @@ export class LLMClient {
     timeoutMs: number
   ): Promise<Response> {
     const url = `${this.baseUrl}/chat/completions`;
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      Authorization: 'Bearer ' + this.apiKey,
-    };
+    const headers = this.completionHeaders();
 
     let bodyJson = JSON.stringify(payload);
     let response = await fetchWithRetry(
@@ -1219,6 +1246,7 @@ export class LLMClient {
       {
         method: 'POST',
         headers,
+        ...(this.anonymousLoopback ? { redirect: 'error' as const } : {}),
         signal: combineAbortSignals(options.signal, timeoutMs),
         body: bodyJson,
       },
@@ -1257,6 +1285,7 @@ export class LLMClient {
       {
         method: 'POST',
         headers,
+        ...(this.anonymousLoopback ? { redirect: 'error' as const } : {}),
         signal: combineAbortSignals(options.signal, timeoutMs),
         body: bodyJson,
       },
@@ -1476,6 +1505,7 @@ export class LLMClient {
   ): Promise<{ ok: boolean; body: unknown }> {
     // Operator interrupt: never walk the fallback chain — the turn is over.
     if (options.signal?.aborted) throw userAbortError();
+    if (this.anonymousLoopback) return this._callProviderRaw(messages, options);
     let lastNotOk: { ok: boolean; body: unknown } | null = null;
     try {
       const primary = await this._callProviderRaw(messages, options);
@@ -1537,7 +1567,7 @@ export class LLMClient {
   ): Promise<string | null> {
     // Operator interrupt: never walk the fallback chain — the turn is over.
     if (options.signal?.aborted) return null;
-    if (this.providers.length === 0) return null;
+    if (this.anonymousLoopback || this.providers.length === 0) return null;
 
     const sorted = [...this.providers].sort((a, b) => (a.priority ?? 99) - (b.priority ?? 99));
 
