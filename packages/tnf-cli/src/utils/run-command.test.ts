@@ -9,7 +9,7 @@
  *
  * Run: pnpm --filter @the-new-fuse/tnf-cli test
  */
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { CommandExitError, CommandTimeoutError, spawnWithTimeout } from './run-command.js';
 
 let pass = 0;
@@ -22,6 +22,17 @@ function check(name: string, cond: boolean, detail = ''): void {
   } else {
     console.log(`  FAIL  ${name} ${detail}`);
     fail += 1;
+  }
+}
+
+function findSurvivors(marker: string): string {
+  // A shell would contain the marker in its own command line, matching itself.
+  try {
+    return execFileSync('pgrep', ['-fl', marker], { encoding: 'utf8' }).trim();
+  } catch (err) {
+    // pgrep exits 1 for no matches; inability to inspect must fail the test.
+    if ((err as { status?: number }).status === 1) return '';
+    throw err;
   }
 }
 
@@ -86,7 +97,7 @@ async function main(): Promise<void> {
     /* expected */
   }
   await new Promise((resolve) => setTimeout(resolve, 600));
-  const survivors = execSync(`pgrep -fl "${marker}" || true`, { encoding: 'utf8' }).trim();
+  const survivors = findSurvivors(marker);
   check('child process is actually reaped', survivors === '', `leftover: ${survivors}`);
 
   // Nested children must die with the timed-out process group — otherwise
@@ -102,9 +113,7 @@ async function main(): Promise<void> {
     /* expected */
   }
   await new Promise((resolve) => setTimeout(resolve, 800));
-  const nestedSurvivors = execSync(`pgrep -fl "${nestedMarker}" || true`, {
-    encoding: 'utf8',
-  }).trim();
+  const nestedSurvivors = findSurvivors(nestedMarker);
   check(
     'nested child process group is reaped',
     nestedSurvivors === '',
