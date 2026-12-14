@@ -13,3 +13,7 @@ This proves local model interaction only: not the existing full `tnf tui`, not s
 ```sh
 node --test scripts/tnf-local-chat.test.cjs
 ```
+
+## VM smoke evidence
+
+The exact candidate `32f9600ff9e4ae3f168e64bd793f3c61795a5ab4` ran in a real terminal on the VM against checksummed, loopback-only llama.cpp serving SmolLM2. The model answered the arithmetic prompt with `3+4 = 7.`, the terminal refused `/status`, and `.exit` exited with status 0. This is model-only interaction, not a full TNF boot or canonical onboarding.
