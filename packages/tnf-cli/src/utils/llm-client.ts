@@ -401,12 +401,23 @@ function applyToolPayload(
  * All providers except Gemini-native use the OpenAI-compatible chat/completions
  * endpoint. Gemini-native is kept as a legacy fallback only.
  */
-function isNumericHttpLoopback(raw: string): boolean {
-  if (!/^http:\/\/(?:127(?:\.\d{1,3}){3}|\[::1\])(?=[:/]|$)/i.test(raw)) return false;
+function numericHttpLoopbackOrigin(raw: string): string | undefined {
+  if (!/^http:\/\/(?:127(?:\.\d{1,3}){3}|\[::1\])(?=[:/]|$)/i.test(raw)) return undefined;
   try {
     const url = new URL(raw);
-    return !url.username && !url.password && !url.search && !url.hash &&
-      (url.hostname === '[::1]' || url.hostname.startsWith('127.'));
+    if (
+      url.protocol === 'http:' && !url.username && !url.password && !url.search && !url.hash &&
+      (url.hostname === '[::1]' || url.hostname.startsWith('127.'))
+    ) return url.origin;
+  } catch {
+    // Invalid URLs have no allowed origin.
+  }
+  return undefined;
+}
+
+function isNativeGeminiUrl(raw: string): boolean {
+  try {
+    return new URL(raw).origin === 'https://generativelanguage.googleapis.com';
   } catch {
     return false;
   }
@@ -414,7 +425,10 @@ function isNumericHttpLoopback(raw: string): boolean {
 
 export class LLMClient {
   private apiKey!: string;
-  private anonymousLoopback = false;
+  private anonymousLoopbackOrigin: string | undefined;
+  private get anonymousLoopback(): boolean {
+    return this.anonymousLoopbackOrigin !== undefined;
+  }
   public baseUrl!: string;
   public model!: string;
   public providerName!: string;
@@ -466,11 +480,15 @@ export class LLMClient {
       .filter(Boolean)
       .map((key) => client.getEnv(key!))
       .find(Boolean);
-    if (!credential && def.type !== 'local' && !def.authOptional)
-      throw new Error('Critic provider credentials unavailable');
-    if (def.baseUrl.includes('generativelanguage.googleapis.com') && model.includes('/')) {
+    const anonymousOrigin =
+      !credential && def.type === 'local' && (def.authOptional || def.authStyle === 'none')
+        ? numericHttpLoopbackOrigin(def.baseUrl)
+        : undefined;
+    if (!credential && !anonymousOrigin) throw new Error('Critic provider credentials unavailable');
+    if (isNativeGeminiUrl(def.baseUrl) && model.includes('/')) {
       throw new Error('Critic Gemini model must be a native model ID');
     }
+    client.anonymousLoopbackOrigin = anonymousOrigin;
     client.baseUrl = def.baseUrl;
     client.apiKey = credential || '';
     client.model = model;
@@ -617,21 +635,22 @@ export class LLMClient {
 
   /** Resolve the LLM provider configuration. Returns a promise that resolves when resolution is complete. */
   public async resolveProvider(): Promise<void> {
-    this.anonymousLoopback = false;
+    this.anonymousLoopbackOrigin = undefined;
     // ─── Strategy 1: Explicit TNF_LLM env vars ───────────────────────
     const explicitBaseUrl = this.getEnv('TNF_LLM_BASE_URL');
     const explicitApiKey = this.getEnv('TNF_LLM_API_KEY');
     const explicitModel = this.getEnv('TNF_LLM_MODEL');
 
-    const explicitAnonymous = Boolean(
-      explicitBaseUrl && explicitModel && !explicitApiKey && isNumericHttpLoopback(explicitBaseUrl)
-    );
-    if (explicitBaseUrl && (explicitApiKey || explicitAnonymous)) {
-      this.anonymousLoopback = explicitAnonymous;
+    const explicitAnonymousOrigin =
+      explicitBaseUrl && explicitModel && !explicitApiKey
+        ? numericHttpLoopbackOrigin(explicitBaseUrl)
+        : undefined;
+    if (explicitBaseUrl && (explicitApiKey || explicitAnonymousOrigin)) {
+      this.anonymousLoopbackOrigin = explicitAnonymousOrigin;
       this.baseUrl = explicitBaseUrl;
       this.apiKey = explicitApiKey || '';
       this.model = explicitModel || 'model-auto';
-      this.providerName = this.detectProviderFromUrl(explicitBaseUrl);
+      this.providerName = explicitAnonymousOrigin ? 'local' : this.detectProviderFromUrl(explicitBaseUrl);
       this.supportsToolChoice = providerSupportsToolChoice(explicitBaseUrl);
       // We consider explicit config as working even if the model is not alive;
       // the caller will handle errors at call time.
@@ -659,9 +678,12 @@ export class LLMClient {
           .filter((env): env is string => Boolean(env))
           .map((env) => this.getEnv(env))
           .find((value) => Boolean(value));
+        const anonymousOrigin =
+          !credential && def.type === 'local' && (def.authOptional || def.authStyle === 'none')
+            ? numericHttpLoopbackOrigin(def.baseUrl)
+            : undefined;
         if (credential || def.type === 'local' || def.authOptional) {
-          this.anonymousLoopback = !credential && def.type === 'local' &&
-            (def.authOptional || def.authStyle === 'none') && isNumericHttpLoopback(def.baseUrl);
+          this.anonymousLoopbackOrigin = anonymousOrigin;
           this.baseUrl = def.baseUrl;
           this.apiKey = credential || '';
           this.model = persisted.model;
@@ -744,7 +766,7 @@ export class LLMClient {
   private detectProviderFromUrl(url: string): string {
     if (url.includes('nvidia.com')) return 'nvidia';
     if (url.includes('groq.com')) return 'groq';
-    if (url.includes('generativelanguage.googleapis')) return 'gemini';
+    if (isNativeGeminiUrl(url)) return 'gemini';
     if (url.includes('openrouter.ai')) return 'openrouter';
     if (url.includes('deepseek.com')) return 'deepseek';
     if (url.includes('api.openai.com')) return 'openai';
@@ -802,10 +824,26 @@ export class LLMClient {
     return Boolean(this.apiKey && this.apiKey !== 'missing-key') || this.anonymousLoopback;
   }
 
-  private completionHeaders(): Record<string, string> {
+  private useGeminiNative(): boolean {
+    return !this.anonymousLoopback && isNativeGeminiUrl(this.baseUrl);
+  }
+
+  private openAICompletionRequest(): {
+    url: string;
+    headers: Record<string, string>;
+    redirect?: RequestRedirect;
+  } {
+    const pinnedOrigin = this.anonymousLoopbackOrigin;
+    if (pinnedOrigin !== undefined && numericHttpLoopbackOrigin(this.baseUrl) !== pinnedOrigin) {
+      throw new Error('Anonymous model URL must stay on the configured loopback origin');
+    }
     return {
-      'Content-Type': 'application/json',
-      ...(!this.anonymousLoopback ? { Authorization: 'Bearer ' + this.apiKey } : {}),
+      url: `${this.baseUrl.replace(/\/$/, '')}/chat/completions`,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(pinnedOrigin === undefined ? { Authorization: 'Bearer ' + this.apiKey } : {}),
+      },
+      ...(pinnedOrigin !== undefined ? { redirect: 'error' as const } : {}),
     };
   }
 
@@ -842,10 +880,13 @@ export class LLMClient {
       return buffer;
     }
 
-    // Try primary provider
+    // An anonymous request must not enter the fallback chain, even if provider
+    // configuration changes while the local call is in flight.
+    const localOnly = this.anonymousLoopback;
     try {
       return await this._callProvider(messages, options);
     } catch (primaryErr: any) {
+      if (localOnly) throw primaryErr;
       // If primary fails, try fallback chain
       const fallbackResult = await this._tryFallbacks(messages, options, primaryErr);
       if (fallbackResult !== null) return fallbackResult;
@@ -886,16 +927,18 @@ export class LLMClient {
     }
 
     // Gemini doesn't support streaming in the same way — fall back to non-streaming
-    if (this.baseUrl.includes('generativelanguage.googleapis.com')) {
+    if (this.useGeminiNative()) {
       const full = await this.chatCompleteCore(messages, { ...options, stream: false });
       yield full;
       return;
     }
 
-    // OpenAI-compatible streaming
+    // Anonymous sessions stay on the requested local transport and surface failures.
+    const localOnly = this.anonymousLoopback;
     try {
       yield* this._streamOpenAICompatible(messages, options);
     } catch (err) {
+      if (localOnly) throw err;
       // Fall back to non-streaming on streaming errors
       const full = await this.chatCompleteCore(messages, { ...options, stream: false });
       yield full;
@@ -925,6 +968,7 @@ export class LLMClient {
     messages: LLMMessage[],
     options: LLMOptions = {}
   ): Promise<string> {
+    if (this.anonymousLoopback) return this.chatComplete(messages, options);
     messages = await this.withCriticFeedback(messages);
     const calls = providers.map((p) => async () => {
       const url = `${p.baseUrl.replace(/\/$/, '')}/chat/completions`;
@@ -1197,14 +1241,12 @@ export class LLMClient {
     };
     applyToolPayload(payload, this.supportsToolChoice, options, this._builtinToolsProvider);
 
-    const url = `${this.baseUrl}/chat/completions`;
-    const headers = this.completionHeaders();
+    const { url, ...request } = this.openAICompletionRequest();
     const res = await fetchWithRetry(
       url,
       {
         method: 'POST',
-        headers,
-        ...(this.anonymousLoopback ? { redirect: 'error' as const } : {}),
+        ...request,
         signal: combineAbortSignals(
           options.signal,
           options.timeoutMs ?? defaultProviderTimeoutMs()
@@ -1237,16 +1279,14 @@ export class LLMClient {
     options: LLMOptions,
     timeoutMs: number
   ): Promise<Response> {
-    const url = `${this.baseUrl}/chat/completions`;
-    const headers = this.completionHeaders();
+    const { url, ...request } = this.openAICompletionRequest();
 
     let bodyJson = JSON.stringify(payload);
     let response = await fetchWithRetry(
       url,
       {
         method: 'POST',
-        headers,
-        ...(this.anonymousLoopback ? { redirect: 'error' as const } : {}),
+        ...request,
         signal: combineAbortSignals(options.signal, timeoutMs),
         body: bodyJson,
       },
@@ -1284,8 +1324,7 @@ export class LLMClient {
       url,
       {
         method: 'POST',
-        headers,
-        ...(this.anonymousLoopback ? { redirect: 'error' as const } : {}),
+        ...request,
         signal: combineAbortSignals(options.signal, timeoutMs),
         body: bodyJson,
       },
@@ -1369,7 +1408,7 @@ export class LLMClient {
   /** Route to the correct API format for the current baseUrl */
   private async _callProvider(messages: LLMMessage[], options: LLMOptions): Promise<string> {
     // Gemini native API (legacy)
-    if (this.baseUrl.includes('generativelanguage.googleapis.com')) {
+    if (this.useGeminiNative()) {
       // Validate model name is actually a Gemini model
       if (this.model.includes('/')) {
         // Cross-provider mismatch! Model looks like NVIDIA/OpenRouter format
@@ -1439,6 +1478,7 @@ export class LLMClient {
 
   /** Gemini native API (generateContent endpoint) */
   private async callGemini(messages: LLMMessage[], options: LLMOptions): Promise<string> {
+    if (!this.useGeminiNative()) throw new Error('Native Gemini transport requires its HTTPS origin');
     const geminiMessages = messages
       .filter((m) => m.role !== 'system') // Gemini doesn't support system role in contents
       .map((m) => ({
@@ -1620,7 +1660,7 @@ export class LLMClient {
     if (!this.apiKey) return [];
 
     // Gemini has a different models endpoint structure
-    if (this.baseUrl.includes('generativelanguage.googleapis.com')) {
+    if (this.useGeminiNative()) {
       try {
         const response = await fetch(`${this.baseUrl}/models?key=${this.apiKey}`);
         if (!response.ok) return [];
