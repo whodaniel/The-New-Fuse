@@ -6,6 +6,19 @@ export async function onRequest(context) {
   const isLandingDomain = host === 'thenewfuse.com' || host === 'www.thenewfuse.com';
   const isAppDomain = !isLandingDomain; // Treat everything else as app subdomain
 
+  // Proxy this exact public document to the same canonical API as /api/onboarding/agent.
+  // Do not copy browser cookies or Authorization into this public request.
+  if (path === '/.well-known/tnf-agent-onboarding') {
+    const method = context.request.method;
+    if (method !== 'GET' && method !== 'HEAD') {
+      return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+    }
+    return fetch(new Request('https://api.thenewfuse.com/api/onboarding/agent', {
+      method,
+      headers: { Accept: 'application/json' },
+    }));
+  }
+
   // Public machine-readable endpoints must not fall through to an HTML SPA shell.
   if (path === '/health' || path === '/status') {
     return Response.json({
@@ -18,8 +31,7 @@ export async function onRequest(context) {
   if (
     path === '/robots.txt' ||
     path === '/sitemap.xml' ||
-    path === '/.well-known/security.txt' ||
-    path === '/.well-known/tnf-agent-onboarding'
+    path === '/.well-known/security.txt'
   ) {
     return context.env.ASSETS.fetch(context.request);
   }
