@@ -1,0 +1,51 @@
+name: Native TUI offline integration
+on:
+  pull_request:
+    paths:
+      - 'packages/tnf-cli/**'
+      - 'packages/core/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/native-tui-offline.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'packages/tnf-cli/**'
+      - 'packages/core/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/native-tui-offline.yml'
+permissions:
+  contents: read
+jobs:
+  local-stdin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.22.3
+      - name: Build the CLI with pinned dependencies
+        run: |
+          corepack enable
+          test "$(pnpm --version)" = "10.22.0"
+          pnpm install --filter '@the-new-fuse/tnf-cli...' --frozen-lockfile --ignore-scripts
+          pnpm --filter '@the-new-fuse/tnf-cli...' run build
+      - name: Verify harness rejects an internet-capable runner
+        shell: bash
+        run: |
+          if out=$(node packages/tnf-cli/scripts/test-tui-stdin.mjs 2>&1); then
+            echo 'Expected fixture to refuse execution outside a loopback-only network namespace'
+            exit 1
+          fi
+          grep -F 'Refusing to run with external network interfaces' <<<"$out"
+      - name: Test actual bundled TUI without external networking
+        shell: bash
+        run: |
+          sudo unshare --net -- bash -ceu '
+            ip link set dev lo up
+            test -z "$(ip route show default)"
+            exec runuser -u "$1" -- env PATH="$2" HOME="$3" COREPACK_ENABLE_NETWORK=0 \
+              pnpm --filter "@the-new-fuse/tnf-cli" run test:tui:offline
+          ' bash "$(id -un)" "$PATH" "$HOME"
