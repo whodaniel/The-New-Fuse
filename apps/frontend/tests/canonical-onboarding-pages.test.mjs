@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const source = readFileSync(new URL('../[[path]].js', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../functions/[[path]].js', import.meta.url), 'utf8');
 const { onRequest } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 
 test('Pages routes only the exact well-known agent discovery to canonical API', async () => {
