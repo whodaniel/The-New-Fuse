@@ -207,10 +207,12 @@ try {
   assert.equal((await reviewAgentTurn({ ...turn('critic'), source: 'critic' })).status, 'skipped');
   assert.equal(modelRequests.length, 1);
   pass('disabled and critic-origin turns never recurse or call provider');
-  const worker = await LLMClient.createForModel('critic-test', 'working-flash');
-  // Exercise the real public worker completion path, with the fixture only replacing the remote server.
-  (worker as any).role = 'worker';
-  (worker as any).apiKey = 'local-test';
+  // Use the ordinary configured worker path. The critic's anonymous local client is separate;
+  // mutating its private fields would not turn its pinned origin into a credentialed route.
+  process.env.TNF_LLM_BASE_URL = base;
+  process.env.TNF_LLM_API_KEY = 'local-test';
+  process.env.TNF_LLM_MODEL = 'working-flash';
+  const worker = await LLMClient.create('worker');
   const history: any[] = [{ role: 'user', content: 'First turn' }];
   assert.equal(
     await worker.chatComplete(history, { stream: false, builtinTools: 'none' }),
