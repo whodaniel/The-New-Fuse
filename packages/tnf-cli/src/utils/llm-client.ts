@@ -777,6 +777,11 @@ export class LLMClient {
     return true; // Optimistic — actual failures caught at call time
   }
 
+  /** Configured locally; does not imply a reachable model or a valid remote credential. */
+  hasCompletionCredentials(): boolean {
+    return Boolean(this.apiKey && this.apiKey !== 'missing-key');
+  }
+
   // ── Chat completion ──────────────────────────────────────────────────
 
   async chatComplete(messages: LLMMessage[], options: LLMOptions = {}): Promise<string> {
@@ -790,10 +795,10 @@ export class LLMClient {
     messages: LLMMessage[],
     options: LLMOptions = {}
   ): Promise<string> {
-    if (!this.apiKey || this.apiKey === 'missing-key') {
+    if (!this.hasCompletionCredentials()) {
       // Re-resolve in case env was just loaded
       await this.resolveProvider();
-      if (!this.apiKey || this.apiKey === 'missing-key') {
+      if (!this.hasCompletionCredentials()) {
         throw new Error(
           'LLM API key not found. Set one of: NVIDIA_API_KEY, GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, OPENAI_API_KEY, or TNF_LLM_API_KEY'
         );
@@ -844,9 +849,9 @@ export class LLMClient {
     messages: LLMMessage[],
     options: LLMOptions = {}
   ): AsyncGenerator<string, void, unknown> {
-    if (!this.apiKey || this.apiKey === 'missing-key') {
+    if (!this.hasCompletionCredentials()) {
       await this.resolveProvider();
-      if (!this.apiKey || this.apiKey === 'missing-key') {
+      if (!this.hasCompletionCredentials()) {
         throw new Error(
           'LLM API key not found. Set one of: NVIDIA_API_KEY, GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, OPENAI_API_KEY, or TNF_LLM_API_KEY'
         );
