@@ -128,6 +128,8 @@ function publicHeartbeatConfig() {
 const state = new Map();
 let cycle = 0;
 let loopTimer = null;
+let wakeAttemptInFlight = null;
+const completedWakeAttempts = [];
 
 function parsePositiveInt(value, fallback) {
   const parsed = Number.parseInt(String(value || ''), 10);
@@ -233,7 +235,6 @@ function classifyStatus({ agentLike, busy, activityAgeMs, interactiveReady }) {
 
 async function ensureDirectories() {
   await fsp.mkdir(config.stateDir, { recursive: true });
-  await fsp.mkdir(config.relayOutboxDir, { recursive: true });
 }
 
 function resolvePath(fileName) {
@@ -291,6 +292,7 @@ function buildMarkdown(payload) {
     `- Idle: ${payload.summary.idleSessions}`,
     `- Stalled: ${payload.summary.stalledSessions}`,
     `- Wake pings emitted: ${payload.summary.wakePingsEmitted}`,
+    `- Wake publish failures: ${payload.summary.wakePublishFailures}`,
     '',
     '## Functional Gaps',
     '',
@@ -445,23 +447,36 @@ async function resolveCwd(shellPid) {
   }
 }
 
-async function emitWakePing(nowIso, sessionKey, sessionState, terminal) {
-  const previousWakeAt = sessionState.lastWakePingAt
-    ? new Date(sessionState.lastWakePingAt).getTime()
-    : 0;
-  const nowMs = new Date(nowIso).getTime();
-  if (previousWakeAt && nowMs - previousWakeAt < config.wakePingCooldownMs) {
-    return null;
-  }
+function startWakeAttempt(candidates) {
+  if (wakeAttemptInFlight) return;
+  const nowMs = Date.now();
+  // One bounded relay operation globally, no accumulating queues. Prefer a
+  // never-attempted or least-recently attempted stalled session.
+  const candidate = candidates
+    .filter(({ sessionState }) =>
+      sessionState.lastWakeAttemptAt == null ||
+      nowMs - sessionState.lastWakeAttemptAt >= config.wakePingCooldownMs
+    )
+    .sort((a, b) =>
+      (a.sessionState.lastWakeAttemptAt ?? 0) - (b.sessionState.lastWakeAttemptAt ?? 0)
+    )[0];
+  if (!candidate) return;
 
-  const wakeId = `wake-${sessionState.agentId}-${Date.now()}`;
-  await publishWakePingToRelay({
-    wakeId,
-    nowIso,
-    sessionKey,
-    sessionState,
-    terminal,
+  candidate.sessionState.lastWakeAttemptAt = nowMs;
+  wakeAttemptInFlight = recordWakeAttempt(candidate, nowMs).finally(() => {
+    wakeAttemptInFlight = null;
   });
+}
+
+async function recordWakeAttempt({ sessionKey, sessionState, terminal }, nowMs) {
+  const wakeId = `wake-${sessionState.agentId}-${nowMs}`;
+  const nowIso = new Date(nowMs).toISOString();
+  let outcome = 'published';
+  try {
+    await publishWakePingToRelay({ wakeId, nowIso, sessionKey, sessionState, terminal });
+  } catch {
+    outcome = 'publish-failed';
+  }
 
   const record = {
     id: wakeId,
@@ -474,9 +489,19 @@ async function emitWakePing(nowIso, sessionKey, sessionState, terminal) {
     transport: 'relay-ws',
     relayUrl: config.relayUrl,
     relayChannel: config.relayChannel,
+    outcome,
   };
-  await fsp.appendFile(resolvePath('local-subdirector-wake-events.jsonl'), `${JSON.stringify(record)}\n`);
-  return record;
+  completedWakeAttempts.push(record);
+  const current = state.get(sessionKey);
+  if (outcome === 'published' && current?.firstSeenAt === sessionState.firstSeenAt) {
+    current.lastWakePingAt = nowIso;
+    current.wakePingCount += 1;
+  }
+  try {
+    await fsp.appendFile(resolvePath('local-subdirector-wake-events.jsonl'), `${JSON.stringify(record)}\n`);
+  } catch {
+    console.error('[local-subdirector] could not append wake attempt to local journal');
+  }
 }
 
 async function publishWakePingToRelay({ wakeId, nowIso, sessionKey, sessionState, terminal }) {
@@ -552,26 +577,32 @@ async function publishWakePingToRelay({ wakeId, nowIso, sessionKey, sessionState
     };
 
     socket.onopen = () => {
-      socket.send(
-        JSON.stringify({
-          type: 'AGENT_REGISTER',
-          source: relayAgentId,
-          payload: {
-            agent: {
-              id: relayAgentId,
-              name: 'Local Sub-Director',
-              platform: 'daemon',
-              status: 'active',
-              capabilities: ['stall-defense', 'wake-publisher'],
-              channels: [],
+      if (settled) return;
+      try {
+        socket.send(
+          JSON.stringify({
+            type: 'AGENT_REGISTER',
+            source: relayAgentId,
+            payload: {
+              agent: {
+                id: relayAgentId,
+                name: 'Local Sub-Director',
+                platform: 'daemon',
+                status: 'active',
+                capabilities: ['stall-defense', 'wake-publisher'],
+                channels: [],
+              },
             },
-          },
-        })
-      );
-      socket.send(JSON.stringify(directPayload));
-      socket.send(JSON.stringify(auditPayload));
-      setTimeout(() => finalize(null), 150);
+          })
+        );
+        socket.send(JSON.stringify(directPayload));
+        socket.send(JSON.stringify(auditPayload));
+        setTimeout(() => finalize(null), 150);
+      } catch (error) {
+        finalize(error);
+      }
     };
+    socket.onclose = () => finalize(new Error('relay closed before publish completed'));
 
     socket.onerror = (event) => {
       const error = event && typeof event.message === 'string' ? event.message : 'relay socket error';
@@ -611,7 +642,7 @@ async function scanOnce() {
   const processFallbackTerminals =
     terminalWindows.length === 0 ? buildProcessFallbackTerminals(processTable) : [];
   const terminals = terminalWindows.length > 0 ? terminalWindows : processFallbackTerminals;
-  const wakePings = [];
+  const wakeCandidates = [];
   const sessions = [];
   const seenKeys = new Set();
 
@@ -654,6 +685,7 @@ async function scanOnce() {
           lastSeenAt: nowIso,
           lastActivityAt: nowIso,
           lastWakePingAt: null,
+          lastWakeAttemptAt: null,
           lastSignature: signature,
           noChangeCycles: 0,
           wakePingCount: 0,
@@ -669,12 +701,7 @@ async function scanOnce() {
     const status = rawStatus;
 
     if (status === 'stalled') {
-      const wakePing = await emitWakePing(nowIso, sessionKey, nextState, terminal);
-      if (wakePing) {
-        nextState.lastWakePingAt = wakePing.createdAt;
-        nextState.wakePingCount += 1;
-        wakePings.push(wakePing);
-      }
+      wakeCandidates.push({ sessionKey, sessionState: nextState, terminal });
     }
 
     state.set(sessionKey, nextState);
@@ -705,6 +732,8 @@ async function scanOnce() {
 
   pruneMissingSessions(seenKeys);
 
+  const wakeAttempts = completedWakeAttempts.slice();
+  const wakePings = wakeAttempts.filter((attempt) => attempt.outcome === 'published');
   const summary = {
     observedSessions: sessions.length,
     agentSessions: sessions.filter((session) => session.agentLike).length,
@@ -712,6 +741,7 @@ async function scanOnce() {
     idleSessions: sessions.filter((session) => session.status === 'idle').length,
     stalledSessions: sessions.filter((session) => session.status === 'stalled').length,
     wakePingsEmitted: wakePings.length,
+    wakePublishFailures: wakeAttempts.length - wakePings.length,
     processFallbackActive: processFallbackTerminals.length > 0 ? 1 : 0,
     processFallbackSessions: processFallbackTerminals.length,
   };
@@ -734,6 +764,7 @@ async function scanOnce() {
     summary,
     sessions,
     wakePings,
+    wakeAttempts,
     functionalGaps: [
       'Wake transport now uses direct TNF relay delivery, but terminal wake action still depends on resident per-agent relay consumers.',
       'Lane ownership still depends on separate coordination artifacts; this loop establishes liveness and stall defense, not semantic task understanding.',
@@ -752,7 +783,12 @@ async function scanOnce() {
     ],
   };
 
+  // Land local liveness first. A relay error or timeout must not block
+  // this scan or the next one; completed attempts appear on a later tick.
   await writeHeartbeat(payload);
+  completedWakeAttempts.splice(0, wakeAttempts.length);
+  startWakeAttempt(wakeCandidates);
+  return true;
   } finally {
     scanInFlight = false;
   }
@@ -768,8 +804,11 @@ async function main() {
   }
   loopTimer = setInterval(() => {
     void scanOnce()
-      .then(() => {
-        if (config.maxCycles > 0 && cycle >= config.maxCycles) {
+      .then(async (scanned) => {
+        if (scanned && config.maxCycles > 0 && cycle >= config.maxCycles) {
+          clearInterval(loopTimer);
+          loopTimer = null;
+          await wakeAttemptInFlight;
           shutdown();
         }
       })
